@@ -24,7 +24,17 @@ export async function GET() {
       FROM information_schema.tables
       WHERE table_schema = 'public'
         AND table_type = 'BASE TABLE'
-        AND table_name = ANY(${requiredTables})
+        AND table_name IN (
+          'customers',
+          'admin_users',
+          'auth_sessions',
+          'products',
+          'orders',
+          'order_items',
+          'appointments',
+          'discounts',
+          'audit_logs'
+        )
     `;
 
     const existing = new Set(rows.map((row) => String(row.table_name)));
