@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
     const rows = await sql`
       INSERT INTO customers (full_name, email, password_hash, phone, country, preferred_language)
       VALUES (${fullName}, ${email}, ${passwordHash}, ${phone}, ${country}, ${preferredLanguage})
-      RETURNING id, full_name, email, preferred_language
+      RETURNING id, full_name, email, preferred_language, email_verified_at
     `;
 
     const customer = rows[0];
