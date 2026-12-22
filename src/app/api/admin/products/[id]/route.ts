@@ -33,21 +33,21 @@ export async function PATCH(request: NextRequest, context: Context) {
       return NextResponse.json({ error: "Please provide valid product details." }, { status: 400 });
     }
     const sql = getDb();
-    const rows = await sql\`
+    const rows = await sql`
       UPDATE products SET
-        name_en = \${nameEn}, name_es = \${nameEs},
-        description_en = \${descriptionEn}, description_es = \${descriptionEs},
-        category = \${category}, price_eur = \${priceEUR}, price_ngn = \${priceNGN},
-        stock_quantity = \${stock}, image_url = \${imageUrl || null},
-        is_active = \${body.isActive !== false}, is_featured = \${body.isFeatured === true}
-      WHERE id = \${id}::uuid RETURNING *
-    \`;
+        name_en = ${nameEn}, name_es = ${nameEs},
+        description_en = ${descriptionEn}, description_es = ${descriptionEs},
+        category = ${category}, price_eur = ${priceEUR}, price_ngn = ${priceNGN},
+        stock_quantity = ${stock}, image_url = ${imageUrl || null},
+        is_active = ${body.isActive !== false}, is_featured = ${body.isFeatured === true}
+      WHERE id = ${id}::uuid RETURNING *
+    `;
     if (!rows.length) return NextResponse.json({ error: "Product not found." }, { status: 404 });
-    await sql\`
+    await sql`
       INSERT INTO audit_logs (actor_admin_id, action, entity_type, entity_id, details)
-      VALUES (\${admin.id}::uuid, 'product_updated', 'product', \${id}::uuid,
-        jsonb_build_object('name_en', \${nameEn}))
-    \`;
+      VALUES (${admin.id}::uuid, 'product_updated', 'product', ${id}::uuid,
+        jsonb_build_object('name_en', ${nameEn}))
+    `;
     return NextResponse.json({ ok: true, product: rows[0] });
   } catch {
     return NextResponse.json({ error: "Unable to update product." }, { status: 500 });
@@ -63,12 +63,12 @@ export async function DELETE(_request: NextRequest, context: Context) {
   }
   try {
     const sql = getDb();
-    const rows = await sql\`UPDATE products SET is_active = FALSE WHERE id = \${id}::uuid RETURNING id\`;
+    const rows = await sql`UPDATE products SET is_active = FALSE WHERE id = ${id}::uuid RETURNING id`;
     if (!rows.length) return NextResponse.json({ error: "Product not found." }, { status: 404 });
-    await sql\`
+    await sql`
       INSERT INTO audit_logs (actor_admin_id, action, entity_type, entity_id)
-      VALUES (\${admin.id}::uuid, 'product_archived', 'product', \${id}::uuid)
-    \`;
+      VALUES (${admin.id}::uuid, 'product_archived', 'product', ${id}::uuid)
+    `;
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Unable to archive product." }, { status: 500 });
