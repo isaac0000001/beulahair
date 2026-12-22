@@ -6,6 +6,7 @@ const links=[
   {href:"/about",label:"Nosotros"},
   {href:"/services",label:"Servicios"},
   {href:"/appointments",label:"Citas"},
+  {href:"/orders",label:"Pedidos"},
   {href:"/contact",label:"Contacto"},
   {href:"/faq",label:"Ayuda"}
 ];
