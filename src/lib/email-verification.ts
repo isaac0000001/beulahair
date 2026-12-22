@@ -16,22 +16,22 @@ export async function createEmailVerificationToken(customerId: string) {
   const tokenHash = digest(token);
   const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
   const sql = getDb();
-  await sql\`DELETE FROM email_verification_tokens WHERE customer_id = \${customerId}::uuid AND used_at IS NULL\`;
-  await sql\`
+  await sql`DELETE FROM email_verification_tokens WHERE customer_id = ${customerId}::uuid AND used_at IS NULL`;
+  await sql`
     INSERT INTO email_verification_tokens (customer_id, token_hash, expires_at)
-    VALUES (\${customerId}::uuid, \${tokenHash}, \${expiresAt.toISOString()}::timestamptz)
-  \`;
+    VALUES (${customerId}::uuid, ${tokenHash}, ${expiresAt.toISOString()}::timestamptz)
+  `;
   return token;
 }
 
 export async function verifyCustomerEmail(token: string) {
   if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) return false;
   const sql = getDb();
-  const rows = await sql\`
+  const rows = await sql`
     WITH matched AS (
       UPDATE email_verification_tokens
       SET used_at = NOW()
-      WHERE token_hash = \${digest(token)}
+      WHERE token_hash = ${digest(token)}
         AND used_at IS NULL
         AND expires_at > NOW()
       RETURNING customer_id
@@ -41,7 +41,7 @@ export async function verifyCustomerEmail(token: string) {
     FROM matched
     WHERE c.id = matched.customer_id
     RETURNING c.id
-  \`;
+  `;
   return rows.length > 0;
 }
 
@@ -55,10 +55,7 @@ export async function sendVerificationEmail(email: string, fullName: string, tok
   const safeName = escapeHtml(fullName);
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: {
-      Authorization: "Bearer " + apiKey,
-      "Content-Type": "application/json",
-    },
+    headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
     body: JSON.stringify({
       from,
       to: [email],
