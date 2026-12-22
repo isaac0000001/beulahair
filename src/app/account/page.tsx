@@ -8,6 +8,7 @@ type Customer = {
   fullName: string;
   email: string;
   preferredLanguage: "en" | "es";
+  emailVerified?: boolean;
 };
 
 export default function AccountPage() {
@@ -18,6 +19,7 @@ export default function AccountPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [resending, setResending] = useState(false);
 
   const t = language === "en" ? {
     title: "My Account",
@@ -50,6 +52,10 @@ export default function AccountPage() {
   };
 
   useEffect(() => {
+    const verification = new URLSearchParams(window.location.search).get("verification");
+    if (verification === "success") setNotice("Your email address has been verified.");
+    else if (verification === "invalid") setError("This verification link is invalid or has expired.");
+    else if (verification === "unavailable") setError("Email verification is temporarily unavailable.");
     let active = true;
     fetch("/api/auth/me", { cache: "no-store" })
       .then((response) => response.json())
@@ -98,11 +104,32 @@ export default function AccountPage() {
 
       setCustomer(data.customer as Customer);
       setForm({ name: "", email: "", password: "" });
-      setNotice(language === "en" ? "Your account is ready." : "Tu cuenta está lista.");
+      setNotice(mode === "register"
+        ? (data.verificationEmailSent
+            ? (language === "en" ? "Your account is ready. Please check your email to verify your address." : "Tu cuenta está lista. Revisa tu correo para verificar la dirección.")
+            : (language === "en" ? "Your account is ready, but email delivery is not configured yet." : "Tu cuenta está lista, pero el envío de correos aún no está configurado."))
+        : (language === "en" ? "Welcome back." : "Te damos la bienvenida."));
     } catch {
       setError(language === "en" ? "Unable to connect. Please try again." : "No se pudo conectar. Inténtalo de nuevo.");
     } finally {
       setBusy(false);
+    }
+  }
+
+
+  async function resendVerification() {
+    setResending(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch("/api/auth/resend-verification", { method: "POST" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to send verification email.");
+      setNotice(language === "en" ? "Verification email sent. Please check your inbox." : "Correo de verificación enviado. Revisa tu bandeja de entrada.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to send verification email.");
+    } finally {
+      setResending(false);
     }
   }
 
@@ -160,6 +187,11 @@ export default function AccountPage() {
               <p className="text-gray-600">{t.signedIn}</p>
               <p className="mt-2 font-medium text-[#542536]">{customer.fullName}</p>
               <p className="text-sm text-gray-500">{customer.email}</p>
+              {!customer.emailVerified && (
+                <button type="button" onClick={resendVerification} disabled={resending} className="mt-5 w-full border border-[#542536] py-3 text-sm text-[#542536] disabled:opacity-60">
+                  {resending ? "..." : (language === "en" ? "Resend verification email" : "Reenviar correo de verificación")}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleLogout}
