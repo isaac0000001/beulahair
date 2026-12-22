@@ -28,11 +28,11 @@ export async function POST(request: NextRequest) {
     const normalized = items.map((item: unknown) => {
       const value = item as { productId?: unknown; quantity?: unknown };
       return {
-        productId: typeof value.productId === "string" ? value.productId : "",
+        product_id: typeof value.productId === "string" ? value.productId : "",
         quantity: Number(value.quantity),
       };
     });
-    if (normalized.some((item) => !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.productId) ||
+    if (normalized.some((item) => !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.product_id) ||
         !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20)) {
       return NextResponse.json({ error: "Your cart contains an invalid product or quantity." }, { status: 400 });
     }
