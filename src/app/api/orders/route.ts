@@ -5,6 +5,8 @@ import { getDb } from "@/lib/db";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+type NormalizedOrderItem = { product_id: string; quantity: number };
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -15,7 +17,7 @@ export async function POST(request: NextRequest) {
     const address = typeof body.address === "string" ? body.address.trim() : "";
     const city = typeof body.city === "string" ? body.city.trim() : "";
     const notes = typeof body.notes === "string" ? body.notes.trim().slice(0, 2000) : "";
-    const items = Array.isArray(body.items) ? body.items : [];
+    const items: unknown[] = Array.isArray(body.items) ? body.items : [];
 
     if (name.length < 2 || name.length > 160 ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
@@ -25,14 +27,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Please complete your contact and delivery details and check your cart." }, { status: 400 });
     }
 
-    const normalized = items.map((item: unknown) => {
-      const value = item as { productId?: unknown; quantity?: unknown };
+    const normalized: NormalizedOrderItem[] = items.map((item: unknown) => {
+      const value = item as { productId?: unknown; quantity?: unknown } | null;
       return {
-        product_id: typeof value.productId === "string" ? value.productId : "",
-        quantity: Number(value.quantity),
+        product_id: value && typeof value.productId === "string" ? value.productId : "",
+        quantity: Number(value?.quantity),
       };
     });
-    if (normalized.some((item) => !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.product_id) ||
+    if (normalized.some((item: NormalizedOrderItem) => !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.product_id) ||
         !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20)) {
       return NextResponse.json({ error: "Your cart contains an invalid product or quantity." }, { status: 400 });
     }
