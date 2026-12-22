@@ -52,6 +52,7 @@ export async function POST(request: NextRequest) {
         fullName: customer.full_name,
         email: customer.email,
         preferredLanguage: customer.preferred_language,
+        emailVerified: Boolean(customer.email_verified_at),
       },
     }, { status: 201 });
   } catch (error) {
