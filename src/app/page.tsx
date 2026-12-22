@@ -1,241 +1,74 @@
-
 "use client";
 
 import { useState } from "react";
 
-const content = {
+const copy = {
   en: {
-    home: "Home",
-    shop: "Shop",
-    about: "About",
-    services: "Services",
-    contact: "Contact",
-    tagline: "Luxury Hair. Timeless Beauty.",
-    intro: "Discover the beauty of exceptional hair.",
-    description:
-      "Explore our exclusive collection of wigs, extensions and premium hair care products.",
-    shopNow: "Explore Collection",
-    book: "Book an Appointment",
-    collection: "Our Collections",
-    wigs: "Luxury Wigs",
-    extensions: "Hair Extensions",
-    care: "Hair Care",
-    accessories: "Accessories",
-    welcome: "Welcome to Beulahairs",
-    aboutText:
-      "We believe every woman deserves to feel beautiful, confident and exceptional.",
-    appointment: "Your Beauty Appointment",
-    contactText: "Experience luxury beauty with Beulahairs.",
-    order: "Shop Without Online Payment",
-    footer: "Beauty in every detail."
+    home:"Home", shop:"Collections", about:"Our story", services:"The salon", contact:"Contact",
+    eyebrow:"THE ART OF BEAUTIFUL HAIR", title:"Your beauty.\nYour signature.", intro:"Discover considered luxury in wigs, extensions and hair care, selected to help you feel effortlessly confident.", explore:"Discover the collection", appointment:"Book a private consultation",
+    note:"Complimentary personal guidance · Spain", collections:"A collection for every expression", collectionsIntro:"Thoughtfully selected pieces. Exceptional finishes. Beauty that feels like you.",
+    wigs:"Luxury wigs", extensions:"Hair extensions", care:"Hair rituals", accessories:"Finishing touches",
+    storyEyebrow:"THE BEULAHAIRS EXPERIENCE", storyTitle:"Beauty is personal. So is our approach.", story:"At Beulahairs, we believe great hair should feel as individual as the woman wearing it. Discover a warm, considered experience built around quality, confidence and the details that matter.",
+    salonEyebrow:"A MOMENT FOR YOU", salonTitle:"Your hair, cared for beautifully.", salonText:"From a personal consultation to styling and care, our salon experience is designed around you.", book:"Reserve your appointment",
+    contactTitle:"Let’s find your perfect look.", contactText:"Questions about a style, product or appointment? We would love to help.", contact:"Get in touch", footer:"Luxury hair, thoughtfully chosen."
   },
   es: {
-    home: "Inicio",
-    shop: "Comprar",
-    about: "Nosotros",
-    services: "Servicios",
-    contact: "Contacto",
-    tagline: "Cabello de lujo. Belleza eterna.",
-    intro: "Descubre la belleza de un cabello excepcional.",
-    description:
-      "Explora nuestra colección exclusiva de pelucas, extensiones y productos premium para el cuidado del cabello.",
-    shopNow: "Explorar colección",
-    book: "Reservar una cita",
-    collection: "Nuestras colecciones",
-    wigs: "Pelucas de lujo",
-    extensions: "Extensiones de cabello",
-    care: "Cuidado del cabello",
-    accessories: "Accesorios",
-    welcome: "Bienvenida a Beulahairs",
-    aboutText:
-      "Creemos que cada mujer merece sentirse bella, segura y especial.",
-    appointment: "Tu cita de belleza",
-    contactText: "Disfruta de la belleza de lujo con Beulahairs.",
-    order: "Compra sin pago en línea",
-    footer: "Belleza en cada detalle."
+    home:"Inicio", shop:"Colecciones", about:"Nuestra esencia", services:"El salón", contact:"Contacto",
+    eyebrow:"EL ARTE DE UN CABELLO BELLO", title:"Tu belleza.\nTu sello personal.", intro:"Descubre el lujo en pelucas, extensiones y cuidado capilar, seleccionados para que te sientas segura y auténtica.", explore:"Descubrir la colección", appointment:"Reservar una consulta",
+    note:"Asesoramiento personal · España", collections:"Una colección para cada estilo", collectionsIntro:"Piezas seleccionadas con mimo. Acabados excepcionales. Belleza que habla de ti.",
+    wigs:"Pelucas de lujo", extensions:"Extensiones", care:"Rituales capilares", accessories:"Detalles finales",
+    storyEyebrow:"LA EXPERIENCIA BEULAHAIRS", storyTitle:"La belleza es personal. Nuestra atención también.", story:"En Beulahairs creemos que un cabello extraordinario debe reflejar la personalidad de quien lo lleva. Te ofrecemos una experiencia cercana y cuidada, centrada en la calidad, la confianza y los pequeños detalles.",
+    salonEyebrow:"UN MOMENTO PARA TI", salonTitle:"Tu cabello, cuidado con mimo.", salonText:"Desde una consulta personal hasta el peinado y el cuidado capilar, diseñamos cada experiencia pensando en ti.", book:"Reserva tu cita",
+    contactTitle:"Vamos a encontrar tu estilo ideal.", contactText:"¿Tienes dudas sobre un estilo, producto o cita? Estaremos encantados de ayudarte.", contact:"Contactar", footer:"Cabello de lujo, elegido con mimo."
   }
 };
 
-const products = [
-  {
-    name: "Luxury Human Hair Wigs",
-    image:
-      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900",
-    category: "WIGS"
-  },
-  {
-    name: "Premium Hair Extensions",
-    image:
-      "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=900",
-    category: "EXTENSIONS"
-  },
-  {
-    name: "Professional Hair Care",
-    image:
-      "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=900",
-    category: "HAIR CARE"
-  },
-  {
-    name: "Beauty Accessories",
-    image:
-      "https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=900",
-    category: "ACCESSORIES"
-  }
-];
+const categories = [
+  { key:"wigs", href:"/shop", image:"https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1000&q=85", alt:"Luxury beauty portrait" },
+  { key:"extensions", href:"/shop", image:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=85", alt:"Elegant hair and fashion portrait" },
+  { key:"care", href:"/shop", image:"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1000&q=85", alt:"Premium hair care products" },
+  { key:"accessories", href:"/shop", image:"https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=1000&q=85", alt:"Elegant beauty accessories" }
+] as const;
 
 export default function Home() {
-  const [language, setLanguage] = useState<"en" | "es">("en");
-  const t = content[language];
-
-  return (
-    <main>
-      <div className="bg-[#542536] text-white text-center pt-20 pb-2 text-xs tracking-widest">
-        {t.order}
+  const [language,setLanguage] = useState<"en"|"es">("es");
+  const t = copy[language];
+  return <main className="min-h-screen overflow-hidden">
+    <div className="announcement-bar">{t.note}</div>
+    <header className="site-header">
+      <a href="#home" className="brand-mark" aria-label="Beulahairs home">BEULAHAIRS<span>BEAUTY, REFINED</span></a>
+      <nav className="main-nav" aria-label="Main navigation">
+        <a href="#home">{t.home}</a><a href="#shop">{t.shop}</a><a href="#about">{t.about}</a><a href="#services">{t.services}</a><a href="#contact">{t.contact}</a>
+      </nav>
+      <div className="header-actions">
+        <button className="language-switch" onClick={()=>setLanguage(language==="es"?"en":"es")} aria-label="Change language">{language==="es"?"EN":"ES"}</button>
+        <a className="header-link" href="/account">{language==="es"?"Cuenta":"Account"}</a>
+        <a className="bag-link" href="/cart" aria-label="Shopping bag">♡ <span>{language==="es"?"Cesta":"Bag"}</span></a>
       </div>
-
-      <header className="fixed top-3 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-[1200px] -translate-x-1/2 rounded-full border border-[#eadfd8] bg-[#FAF7F2]/95 px-4 md:px-7 py-3 shadow-lg backdrop-blur-md flex flex-wrap justify-between items-center gap-3">
-        <a href="#home" className="hidden sm:block text-xl md:text-2xl font-serif tracking-[4px] text-[#542536]">
-          BEULAHAIRS
-        </a>
-
-        <nav className="flex min-w-0 flex-1 items-center justify-start sm:justify-end gap-4 md:gap-5 overflow-x-auto whitespace-nowrap text-[10px] md:text-xs tracking-widest uppercase">
-          <a href="#home">{t.home}</a>
-          <a href="#shop">{t.shop}</a>
-          <a href="#about">{t.about}</a>
-          <a href="#services">{t.services}</a>
-          <a href="#contact">{t.contact}</a>
-          <a href="/account">{language === "en" ? "Account" : "Cuenta"}</a>
-          <a href="/cart">{language === "en" ? "Bag" : "Cesta"}</a>
-          <a href="/orders">{language === "en" ? "Track Order" : "Seguimiento"}</a>
-
-          <button
-            onClick={() =>
-              setLanguage(language === "en" ? "es" : "en")
-            }
-            className="border border-[#542536] px-3 py-2 text-[#542536]"
-          >
-            {language === "en" ? "ESPAÑOL" : "ENGLISH"}
-          </button>
-        </nav>
-      </header>
-
-      <section
-        id="home"
-        className="min-h-[650px] flex items-center bg-cover bg-center px-8 md:px-20"
-        style={{
-          backgroundImage:
-            "linear-gradient(90deg, rgba(40,20,25,.75), rgba(40,20,25,.08)), url('https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=1800')"
-        }}
-      >
-        <div className="max-w-xl text-white py-24">
-          <p className="tracking-[5px] text-sm mb-6">
-            BEULAHAIRS LUXURY COLLECTION
-          </p>
-
-          <h1 className="text-5xl md:text-7xl font-serif leading-tight">
-            {t.tagline}
-          </h1>
-
-          <p className="mt-7 text-lg leading-8">
-            {t.intro}
-          </p>
-
-          <p className="mt-3 text-sm leading-7">
-            {t.description}
-          </p>
-
-          <a
-            href="#shop"
-            className="inline-block mt-9 bg-[#D9A6A7] text-white px-9 py-4 tracking-widest text-xs"
-          >
-            {t.shopNow}
-          </a>
-        </div>
-      </section>
-
-      <section id="shop" className="py-24 px-6 md:px-16">
-        <div className="text-center mb-14">
-          <p className="text-[#B18A70] tracking-[4px] text-xs">
-            BEULAHAIRS
-          </p>
-          <h2 className="text-4xl font-serif mt-4 text-[#542536]">
-            {t.collection}
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7">
-          {products.map((product, index) => (
-            <a
-              href="/shop"
-              key={index}
-              className="group"
-            >
-              <div className="overflow-hidden bg-white">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="w-full h-[350px] object-cover group-hover:scale-105 transition duration-500"
-                />
-              </div>
-
-              <p className="text-xs tracking-widest text-[#B18A70] mt-5">
-                {product.category}
-              </p>
-
-              <h3 className="font-serif text-xl mt-2">
-                {index === 0 ? t.wigs :
-                 index === 1 ? t.extensions :
-                 index === 2 ? t.care : t.accessories}
-              </h3>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      <section
-        id="about"
-        className="bg-[#F0E7DE] py-24 px-8 text-center"
-      >
-        <h2 className="text-4xl font-serif text-[#542536]">
-          {t.welcome}
-        </h2>
-        <p className="max-w-2xl mx-auto mt-7 leading-8">
-          {t.aboutText}
-        </p>
-      </section>
-
-      <section
-        id="services"
-        className="py-24 text-center px-6"
-      >
-        <h2 className="text-4xl font-serif text-[#542536]">
-          {t.appointment}
-        </h2>
-        <p className="mt-5 text-gray-600">
-          {t.contactText}
-        </p>
-        <a
-          href="/appointments"
-          className="inline-block mt-8 bg-[#542536] text-white px-10 py-4 text-xs tracking-widest"
-        >
-          {t.book}
-        </a>
-      </section>
-
-      <footer
-        id="contact"
-        className="bg-[#542536] text-white py-14 text-center"
-      >
-        <h2 className="text-3xl font-serif tracking-[5px]">
-          BEULAHAIRS
-        </h2>
-        <p className="mt-5 text-sm">
-          {t.footer}
-        </p>
-        <p className="mt-5 text-xs text-[#E8D8C3]">
-          © 2026 Beulahairs. All rights reserved.
-        </p>
-      </footer>
-    </main>
-  );
+    </header>
+    <section id="home" className="hero-section">
+      <div className="hero-image" role="img" aria-label="Luxury hair and beauty editorial portrait" />
+      <div className="hero-shade" />
+      <div className="hero-content">
+        <p className="eyebrow light">{t.eyebrow}</p>
+        <h1>{t.title.split("\n").map((line,i)=><span key={i}>{line}</span>)}</h1>
+        <p className="hero-copy">{t.intro}</p>
+        <div className="hero-buttons"><a className="button-light" href="/shop">{t.explore}</a><a className="button-outline-light" href="/appointments">{t.appointment}</a></div>
+      </div>
+      <span className="hero-index">01 / 04</span>
+    </section>
+    <section className="trust-strip"><span>01 · QUALITY FIRST</span><span>02 · PERSONAL SERVICE</span><span>03 · MADE TO FEEL LIKE YOU</span></section>
+    <section id="shop" className="collection-section section-pad">
+      <div className="section-heading"><p className="eyebrow">{t.eyebrow}</p><h2>{t.collections}</h2><p>{t.collectionsIntro}</p></div>
+      <div className="collection-grid">{categories.map((item)=><a href={item.href} className="collection-card" key={item.key}><div className="collection-image"><img src={item.image} alt={item.alt} loading="lazy"/><span className="collection-arrow">↗</span></div><div className="collection-caption"><h3>{t[item.key]}</h3><span>EXPLORE</span></div></a>)}</div>
+      <div className="center-action"><a className="button-dark" href="/shop">{t.explore}</a></div>
+    </section>
+    <section id="about" className="story-section">
+      <div className="story-photo" role="img" aria-label="Editorial beauty portrait" />
+      <div className="story-copy"><p className="eyebrow">{t.storyEyebrow}</p><h2>{t.storyTitle}</h2><p>{t.story}</p><a className="text-link" href="/contact">{t.contact} <span>↗</span></a></div>
+    </section>
+    <section id="services" className="salon-section"><p className="eyebrow">{t.salonEyebrow}</p><h2>{t.salonTitle}</h2><p>{t.salonText}</p><a className="button-light" href="/appointments">{t.book}</a></section>
+    <section id="contact" className="contact-section"><p className="eyebrow">{t.contact}</p><h2>{t.contactTitle}</h2><p>{t.contactText}</p><a className="button-dark" href="/contact">{t.contact}</a></section>
+    <footer className="site-footer"><a href="#home" className="footer-brand">BEULAHAIRS</a><p>{t.footer}</p><div className="footer-links"><a href="/shop">{t.shop}</a><a href="/appointments">{t.services}</a><a href="/contact">{t.contact}</a><a href="/orders">{language==="es"?"Seguimiento de pedido":"Order tracking"}</a></div><small>© {new Date().getFullYear()} Beulahairs. {language==="es"?"Todos los derechos reservados.":"All rights reserved."}</small></footer>
+  </main>;
 }
