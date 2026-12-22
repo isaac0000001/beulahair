@@ -1,4 +1,3 @@
-import Link from "next/link";
 import SiteHeader from "@/components/site-header";
 const questions=[
  {q:"¿Dónde opera Beulahairs?",a:"Beulahairs está desarrollando su tienda y sus servicios para clientes en España."},
