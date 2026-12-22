@@ -13,14 +13,14 @@ export async function POST(request: NextRequest) {
     const phone = typeof body.phone === "string" ? body.phone.trim() : "";
     const country = body.country === "Spain" ? "Spain" : "";
     const service = typeof body.service === "string" ? body.service.trim() : "";
-    const appointmentAt = typeof body.appointmentAt === "string" ? new Date(body.appointmentAt) : null;
+    const appointmentLocal = typeof body.appointmentLocal === "string" ? body.appointmentLocal.trim() : "";
     const notes = typeof body.notes === "string" ? body.notes.trim().slice(0, 2000) : null;
 
     if (name.length < 2 || name.length > 160 ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
         phone.length < 6 || phone.length > 40 ||
         !country || service.length < 2 || service.length > 180 ||
-        !appointmentAt || Number.isNaN(appointmentAt.getTime()) || appointmentAt.getTime() <= Date.now()) {
+        !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$/.test(appointmentLocal)) {
       return NextResponse.json({ error: "Please complete all required fields with a future appointment date." }, { status: 400 });
     }
 
@@ -32,9 +32,13 @@ export async function POST(request: NextRequest) {
         (customer_id, customer_name, customer_email, customer_phone, country, service, appointment_at, timezone, notes)
       VALUES
         (${customer?.id ?? null}::uuid, ${name}, ${email}, ${phone}, ${country}, ${service},
-         ${appointmentAt.toISOString()}::timestamptz, ${timezone}, ${notes})
+         (${appointmentLocal}::timestamp AT TIME ZONE ${timezone}), ${timezone}, ${notes})
+      WHERE (${appointmentLocal}::timestamp AT TIME ZONE ${timezone}) > NOW()
       RETURNING id, appointment_at, status
     `;
+    if (!rows.length) {
+      return NextResponse.json({ error: "Please select a future appointment date and time in Spain." }, { status: 400 });
+    }
     return NextResponse.json({ ok: true, appointment: rows[0] }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "We could not save your appointment. Please try again." }, { status: 500 });
