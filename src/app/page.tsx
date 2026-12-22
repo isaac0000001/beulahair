@@ -104,6 +104,9 @@ export default function Home() {
           <a href="#about">{t.about}</a>
           <a href="#services">{t.services}</a>
           <a href="#contact">{t.contact}</a>
+          <a href="/account">{language === "en" ? "Account" : "Cuenta"}</a>
+          <a href="/cart">{language === "en" ? "Bag" : "Cesta"}</a>
+          <a href="/orders">{language === "en" ? "Track Order" : "Seguimiento"}</a>
 
           <button
             onClick={() =>
