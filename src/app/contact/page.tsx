@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import Link from "next/link";
 import SiteHeader from "@/components/site-header";
 
 export default function ContactPage() {
