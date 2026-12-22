@@ -89,16 +89,16 @@ export default function Home() {
 
   return (
     <main>
-      <div className="bg-[#542536] text-white text-center py-2 text-xs tracking-widest">
+      <div className="bg-[#542536] text-white text-center pt-20 pb-2 text-xs tracking-widest">
         {t.order}
       </div>
 
-      <header className="bg-[#FAF7F2] px-6 md:px-16 py-6 flex flex-wrap justify-between items-center gap-5">
-        <a href="#" className="text-3xl font-serif tracking-[5px] text-[#542536]">
+      <header className="fixed top-3 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-[1200px] -translate-x-1/2 rounded-full border border-[#eadfd8] bg-[#FAF7F2]/95 px-4 md:px-7 py-3 shadow-lg backdrop-blur-md flex flex-wrap justify-between items-center gap-3">
+        <a href="#home" className="hidden sm:block text-xl md:text-2xl font-serif tracking-[4px] text-[#542536]">
           BEULAHAIRS
         </a>
 
-        <nav className="flex flex-wrap items-center gap-5 text-xs tracking-widest uppercase">
+        <nav className="flex min-w-0 flex-1 items-center justify-start sm:justify-end gap-4 md:gap-5 overflow-x-auto whitespace-nowrap text-[10px] md:text-xs tracking-widest uppercase">
           <a href="#home">{t.home}</a>
           <a href="#shop">{t.shop}</a>
           <a href="#about">{t.about}</a>
