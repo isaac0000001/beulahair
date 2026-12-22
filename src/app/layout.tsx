@@ -1,21 +1,26 @@
-
 import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Beulahairs | Luxury Hair & Beauty",
-  description:
-    "Discover luxury wigs, human hair extensions, hair care and beauty services at Beulahairs. Shop in English or Spanish."
+  metadataBase: new URL("https://beulahair.com"),
+  title: {
+    default: "Beulahairs | Luxury Hair & Beauty in Spain",
+    template: "%s | Beulahairs"
+  },
+  description: "Discover luxury wigs, human hair extensions, premium hair care and personal salon services at Beulahairs. A refined bilingual beauty experience in Spain.",
+  applicationName: "Beulahairs",
+  keywords: ["luxury wigs Spain", "human hair extensions Spain", "hair care", "pelucas de lujo", "extensiones de cabello", "salón"],
+  openGraph: {
+    type: "website",
+    locale: "es_ES",
+    alternateLocale: "en_GB",
+    siteName: "Beulahairs",
+    title: "Beulahairs | Luxury Hair & Beauty",
+    description: "Luxury hair, thoughtfully chosen."
+  },
+  robots: { index: true, follow: true }
 };
 
-export default function RootLayout({
-  children
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="en">
-      <body>{children}</body>
-    </html>
-  );
+export default function RootLayout({children}:{children:React.ReactNode}) {
+  return <html lang="es"><body>{children}</body></html>;
 }
