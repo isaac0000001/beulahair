@@ -1,0 +1,44 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createCustomerSession, verifyPassword } from "@/lib/auth";
+import { getDb } from "@/lib/db";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const password = typeof body.password === "string" ? body.password : "";
+
+    if (!email || !password || email.length > 254 || password.length > 128) {
+      return NextResponse.json({ error: "Email or password is incorrect." }, { status: 401 });
+    }
+
+    const sql = getDb();
+    const rows = await sql`
+      SELECT id, full_name, email, password_hash, preferred_language
+      FROM customers
+      WHERE email = ${email} AND status = 'active'
+      LIMIT 1
+    `;
+
+    const customer = rows[0];
+    if (!customer || !(await verifyPassword(password, String(customer.password_hash)))) {
+      return NextResponse.json({ error: "Email or password is incorrect." }, { status: 401 });
+    }
+
+    await createCustomerSession(String(customer.id));
+    return NextResponse.json({
+      ok: true,
+      customer: {
+        id: customer.id,
+        fullName: customer.full_name,
+        email: customer.email,
+        preferredLanguage: customer.preferred_language,
+      },
+    });
+  } catch {
+    return NextResponse.json({ error: "Sign in is temporarily unavailable. Please try again." }, { status: 500 });
+  }
+}
