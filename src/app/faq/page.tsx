@@ -1,49 +1,10 @@
-
 import Link from "next/link";
-
-const questions = [
-  {
-    q: "Where does Beulahairs operate?",
-    a: "Beulahairs is being developed to serve customers in Spain and Nigeria.",
-  },
-  {
-    q: "What products can I buy?",
-    a: "Our planned collection includes wigs, human hair, extensions, hair care products and accessories.",
-  },
-  {
-    q: "Can I book a salon appointment?",
-    a: "Yes. Use our appointment booking page to submit your preferred service, date and time. The team will need to confirm your booking.",
-  },
-  {
-    q: "Can I pay online?",
-    a: "No. Beulahairs does not currently accept online payments. After an order is submitted, the team will contact the customer to arrange payment and delivery.",
-  },
-  {
-    q: "How can I track my order?",
-    a: "Use the order tracking page and enter the email address used when submitting your order. Full tracking will be available once the central order system is connected.",
-  },
-  {
-    q: "Which currencies are supported?",
-    a: "The planned markets are Spain with EUR (€) and Nigeria with NGN (₦).",
-  },
+const questions=[
+ {q:"¿Dónde opera Beulahairs?",a:"Beulahairs está desarrollando su tienda y sus servicios para clientes en España."},
+ {q:"¿Qué productos puedo encontrar?",a:"La colección incluye pelucas, cabello humano, extensiones, productos de cuidado capilar y accesorios."},
+ {q:"¿Puedo reservar una cita?",a:"Sí. Puedes enviar tu servicio, fecha y hora preferidos desde la página de reservas. El equipo confirmará la disponibilidad."},
+ {q:"¿Puedo pagar online?",a:"Por el momento no se realizan pagos online. Después de recibir tu pedido, el equipo se pondrá en contacto para acordar el pago y la entrega."},
+ {q:"¿Cómo puedo consultar mi pedido?",a:"Utiliza la página de seguimiento e introduce el correo electrónico utilizado al realizar el pedido."},
+ {q:"¿En qué moneda están los precios?",a:"Los precios de la tienda se muestran en euros (€)."}
 ];
-
-export default function FAQPage() {
-  return (
-    <main className="min-h-screen bg-[#FAF7F2] px-5 py-12">
-      <div className="mx-auto max-w-3xl">
-        <Link href="/" className="text-sm text-[#542536]">← Beulahairs home</Link>
-        <p className="mt-10 text-sm uppercase tracking-widest text-[#C6A15B]">Help centre</p>
-        <h1 className="mt-3 text-4xl font-semibold">Frequently asked questions</h1>
-        <div className="mt-8 space-y-4">
-          {questions.map((item) => (
-            <details key={item.q} className="rounded-xl border border-[#E8D8C3] bg-white p-5">
-              <summary className="cursor-pointer font-semibold">{item.q}</summary>
-              <p className="mt-3 leading-7 text-gray-600">{item.a}</p>
-            </details>
-          ))}
-        </div>
-      </div>
-    </main>
-  );
-}
+export default function FAQPage(){return <main className="min-h-screen bg-[#faf7f2] px-5 py-12"><div className="mx-auto max-w-3xl"><div className="flex justify-between"><Link href="/" className="text-sm text-[#512333]">← Beulahairs</Link><Link href="/contact" className="text-sm text-[#512333]">Contacto</Link></div><p className="mt-12 text-[9px] tracking-[.25em] text-[#b99a6a]">CENTRO DE AYUDA</p><h1 className="mt-4 font-serif text-5xl text-[#512333]">Preguntas frecuentes</h1><div className="mt-10 space-y-4">{questions.map(item=><details key={item.q} className="border border-[#e9dfd5] bg-white p-6"><summary className="cursor-pointer font-serif text-xl text-[#512333]">{item.q}</summary><p className="mt-4 text-sm leading-7 text-[#756963]">{item.a}</p></details>)}</div></div></main>}
