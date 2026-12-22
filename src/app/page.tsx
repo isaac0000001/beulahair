@@ -10,7 +10,7 @@ const copy = {
     wigs:"Luxury wigs", extensions:"Hair extensions", care:"Hair rituals", accessories:"Finishing touches",
     storyEyebrow:"THE BEULAHAIRS EXPERIENCE", storyTitle:"Beauty is personal. So is our approach.", story:"At Beulahairs, we believe great hair should feel as individual as the woman wearing it. Discover a warm, considered experience built around quality, confidence and the details that matter.",
     salonEyebrow:"A MOMENT FOR YOU", salonTitle:"Your hair, cared for beautifully.", salonText:"From a personal consultation to styling and care, our salon experience is designed around you.", book:"Reserve your appointment",
-    contactTitle:"Let’s find your perfect look.", contactText:"Questions about a style, product or appointment? We would love to help.", contact:"Get in touch", footer:"Luxury hair, thoughtfully chosen."
+    contactTitle:"Let’s find your perfect look.", contactText:"Questions about a style, product or appointment? We would love to help.", footer:"Luxury hair, thoughtfully chosen."
   },
   es: {
     home:"Inicio", shop:"Colecciones", about:"Nuestra esencia", services:"El salón", contact:"Contacto",
@@ -19,7 +19,7 @@ const copy = {
     wigs:"Pelucas de lujo", extensions:"Extensiones", care:"Rituales capilares", accessories:"Detalles finales",
     storyEyebrow:"LA EXPERIENCIA BEULAHAIRS", storyTitle:"La belleza es personal. Nuestra atención también.", story:"En Beulahairs creemos que un cabello extraordinario debe reflejar la personalidad de quien lo lleva. Te ofrecemos una experiencia cercana y cuidada, centrada en la calidad, la confianza y los pequeños detalles.",
     salonEyebrow:"UN MOMENTO PARA TI", salonTitle:"Tu cabello, cuidado con mimo.", salonText:"Desde una consulta personal hasta el peinado y el cuidado capilar, diseñamos cada experiencia pensando en ti.", book:"Reserva tu cita",
-    contactTitle:"Vamos a encontrar tu estilo ideal.", contactText:"¿Tienes dudas sobre un estilo, producto o cita? Estaremos encantados de ayudarte.", contact:"Contactar", footer:"Cabello de lujo, elegido con mimo."
+    contactTitle:"Vamos a encontrar tu estilo ideal.", contactText:"¿Tienes dudas sobre un estilo, producto o cita? Estaremos encantados de ayudarte.", footer:"Cabello de lujo, elegido con mimo."
   }
 };
 
