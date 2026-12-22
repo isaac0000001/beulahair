@@ -1,0 +1,181 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+
+type Product = {
+  id: string; slug: string; name_en: string; name_es: string;
+  description_en: string; description_es: string; category: string;
+  price_eur: string | number; price_ngn: string | number;
+  stock_quantity: number; image_url: string | null; is_active: boolean; is_featured: boolean;
+};
+type Row = Record<string, any>;
+const blank = {
+  nameEn: "", nameEs: "", descriptionEn: "", descriptionEs: "",
+  category: "wigs", priceEUR: "", priceNGN: "", stock: "0", imageUrl: "",
+  isActive: true, isFeatured: false,
+};
+
+export default function AdminDashboard({ admin }: { admin: { full_name: string; email: string; role: string } }) {
+  const router = useRouter();
+  const [tab, setTab] = useState("Products");
+  const [products, setProducts] = useState<Product[]>([]);
+  const [orders, setOrders] = useState<Row[]>([]);
+  const [appointments, setAppointments] = useState<Row[]>([]);
+  const [customers, setCustomers] = useState<Row[]>([]);
+  const [discounts, setDiscounts] = useState<Row[]>([]);
+  const [messages, setMessages] = useState<Row[]>([]);
+  const [form, setForm] = useState(blank);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [discountForm, setDiscountForm] = useState({ code: "", type: "percentage", value: "", currency: "EUR", descriptionEn: "", descriptionEs: "" });
+
+  async function loadAll() {
+    setLoading(true);
+    try {
+      const paths = ["/api/admin/products", "/api/admin/orders", "/api/admin/appointments", "/api/admin/customers", "/api/admin/discounts", "/api/admin/messages"];
+      const responses = await Promise.all(paths.map(path => fetch(path, { cache: "no-store" })));
+      const data = await Promise.all(responses.map(async response => {
+        const value = await response.json();
+        if (!response.ok) throw new Error(value.error || "Unable to load administration data.");
+        return value;
+      }));
+      setProducts(data[0].products || []);
+      setOrders(data[1].orders || []);
+      setAppointments(data[2].appointments || []);
+      setCustomers(data[3].customers || []);
+      setDiscounts(data[4].discounts || []);
+      setMessages(data[5].messages || []);
+      setNotice("");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Unable to load data.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => { void loadAll(); }, []);
+
+  async function signOut() {
+    await fetch("/api/admin/logout", { method: "POST" });
+    router.replace("/admin/login");
+    router.refresh();
+  }
+
+  function editProduct(product: Product) {
+    setEditing(product.id);
+    setForm({
+      nameEn: product.name_en, nameEs: product.name_es,
+      descriptionEn: product.description_en || "", descriptionEs: product.description_es || "",
+      category: product.category, priceEUR: String(product.price_eur),
+      priceNGN: String(product.price_ngn), stock: String(product.stock_quantity),
+      imageUrl: product.image_url || "", isActive: product.is_active, isFeatured: product.is_featured,
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function saveProduct(event: FormEvent) {
+    event.preventDefault();
+    setNotice("");
+    const response = await fetch(editing ? \`/api/admin/products/\${editing}\` : "/api/admin/products", {
+      method: editing ? "PATCH" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(form),
+    });
+    const data = await response.json();
+    if (!response.ok) { setNotice(data.error || "Could not save product."); return; }
+    setForm(blank); setEditing(null); setNotice("Product saved."); await loadAll();
+  }
+
+  async function archiveProduct(id: string) {
+    if (!window.confirm("Hide this product from the shop?")) return;
+    const response = await fetch(\`/api/admin/products/\${id}\`, { method: "DELETE" });
+    const data = await response.json();
+    if (!response.ok) { setNotice(data.error || "Could not archive product."); return; }
+    setNotice("Product hidden from the shop."); await loadAll();
+  }
+
+  async function updateStatus(path: string, id: string, body: Row) {
+    const response = await fetch(\`\${path}/\${id}\`, {
+      method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    const data = await response.json();
+    if (!response.ok) { setNotice(data.error || "Update failed."); return; }
+    setNotice("Changes saved."); await loadAll();
+  }
+
+  async function createDiscount(event: FormEvent) {
+    event.preventDefault();
+    const response = await fetch("/api/admin/discounts", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(discountForm),
+    });
+    const data = await response.json();
+    if (!response.ok) { setNotice(data.error || "Could not create discount."); return; }
+    setDiscountForm({ code: "", type: "percentage", value: "", currency: "EUR", descriptionEn: "", descriptionEs: "" });
+    setNotice("Discount created."); await loadAll();
+  }
+
+  const tabs = ["Products", "Orders", "Appointments", "Customers", "Discounts", "Messages"];
+  return (
+    <main className="min-h-screen bg-[#FAF7F2] text-[#24191B]">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8D8C3] bg-white px-5 py-4">
+        <a href="/" className="text-2xl font-serif tracking-widest text-[#542536]">BEULAHAIRS</a>
+        <div className="flex items-center gap-4 text-sm">
+          <span className="hidden text-gray-600 sm:block">{admin.full_name} · {admin.role}</span>
+          <button onClick={signOut} className="rounded-lg border px-4 py-2">Sign out</button>
+        </div>
+      </header>
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <p className="text-xs uppercase tracking-[4px] text-[#C6A15B]">Business management</p>
+        <h1 className="mt-2 font-serif text-4xl text-[#542536]">Admin dashboard</h1>
+        <p className="mt-2 text-sm text-gray-600">Manage the Beulahairs shop, customers and salon bookings.</p>
+        <nav className="mt-7 flex gap-2 overflow-x-auto pb-2">
+          {tabs.map(item => <button key={item} onClick={() => setTab(item)} className={\`whitespace-nowrap rounded-lg px-4 py-3 text-sm \${tab === item ? "bg-[#542536] text-white" : "border bg-white"}\`}>{item}</button>)}
+        </nav>
+        {notice && <p role="status" className="my-4 rounded-lg bg-white p-3 text-sm">{notice}</p>}
+        {loading ? <p className="py-10 text-gray-600">Loading business data…</p> : (
+          <>
+            <div className="my-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+              {[["Products", products.length], ["Orders", orders.length], ["Appointments", appointments.length], ["Customers", customers.length]].map(([label, value]) => <div key={String(label)} className="rounded-xl border border-[#E8D8C3] bg-white p-5"><p className="text-sm text-gray-500">{label}</p><p className="mt-2 text-2xl font-semibold">{value}</p></div>)}
+            </div>
+            {tab === "Products" && <section className="grid gap-6 lg:grid-cols-[minmax(280px,0.8fr)_1.2fr]">
+              <form onSubmit={saveProduct} className="space-y-3 rounded-xl border border-[#E8D8C3] bg-white p-5">
+                <h2 className="text-xl font-semibold">{editing ? "Edit product" : "Add product"}</h2>
+                <input required placeholder="Product name (English)" value={form.nameEn} onChange={e => setForm({...form,nameEn:e.target.value})} className="w-full rounded-lg border p-3" />
+                <input required placeholder="Product name (Spanish)" value={form.nameEs} onChange={e => setForm({...form,nameEs:e.target.value})} className="w-full rounded-lg border p-3" />
+                <textarea placeholder="Description (English)" value={form.descriptionEn} onChange={e => setForm({...form,descriptionEn:e.target.value})} className="w-full rounded-lg border p-3" rows={3} />
+                <textarea placeholder="Description (Spanish)" value={form.descriptionEs} onChange={e => setForm({...form,descriptionEs:e.target.value})} className="w-full rounded-lg border p-3" rows={3} />
+                <select value={form.category} onChange={e => setForm({...form,category:e.target.value})} className="w-full rounded-lg border bg-white p-3">
+                  <option value="wigs">Wigs</option><option value="human-hair">Human hair</option><option value="extensions">Extensions</option><option value="hair-care">Hair care</option><option value="accessories">Accessories</option>
+                </select>
+                <div className="grid grid-cols-2 gap-3">
+                  <input required type="number" min="0" step="0.01" placeholder="Price EUR" value={form.priceEUR} onChange={e => setForm({...form,priceEUR:e.target.value})} className="min-w-0 rounded-lg border p-3" />
+                  <input required type="number" min="0" step="0.01" placeholder="Price NGN" value={form.priceNGN} onChange={e => setForm({...form,priceNGN:e.target.value})} className="min-w-0 rounded-lg border p-3" />
+                </div>
+                <input required type="number" min="0" step="1" placeholder="Stock quantity" value={form.stock} onChange={e => setForm({...form,stock:e.target.value})} className="w-full rounded-lg border p-3" />
+                <input type="url" placeholder="Product image URL (https)" value={form.imageUrl} onChange={e => setForm({...form,imageUrl:e.target.value})} className="w-full rounded-lg border p-3" />
+                <label className="flex gap-2 text-sm"><input type="checkbox" checked={form.isActive} onChange={e => setForm({...form,isActive:e.target.checked})} /> Visible in shop</label>
+                <label className="flex gap-2 text-sm"><input type="checkbox" checked={form.isFeatured} onChange={e => setForm({...form,isFeatured:e.target.checked})} /> Featured product</label>
+                <button className="w-full rounded-lg bg-[#542536] p-3 text-white">{editing ? "Save changes" : "Add product"}</button>
+                {editing && <button type="button" onClick={() => {setEditing(null);setForm(blank);}} className="w-full rounded-lg border p-3">Cancel</button>}
+              </form>
+              <div className="space-y-3">
+                {products.map(p => <article key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E8D8C3] bg-white p-4">
+                  <div className="min-w-0"><p className="font-semibold">{p.name_en}</p><p className="text-sm text-gray-500">{p.category} · €{Number(p.price_eur).toFixed(2)} · ₦{Number(p.price_ngn).toLocaleString()} · Stock {p.stock_quantity}</p><p className="text-xs text-gray-400">{p.is_active ? "Visible" : "Hidden"}</p></div>
+                  <div className="flex gap-2"><button onClick={() => editProduct(p)} className="rounded-lg border px-3 py-2 text-sm">Edit</button><button onClick={() => archiveProduct(p.id)} className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-700">Hide</button></div>
+                </article>)}
+                {!products.length && <p className="rounded-xl bg-white p-6 text-gray-500">No products yet. Add your first product.</p>}
+              </div>
+            </section>}
+            {tab === "Orders" && <section className="space-y-3">{orders.map(o => <article key={o.id} className="rounded-xl border bg-white p-5"><div className="flex flex-wrap justify-between gap-3"><div><h2 className="font-semibold">{o.order_number}</h2><p className="text-sm text-gray-600">{o.customer_name} · {o.customer_email} · {o.country}</p><p className="mt-1 text-sm font-semibold">{o.currency} {Number(o.total).toLocaleString()}</p><p className="mt-2 text-xs text-gray-500">{(o.items || []).map((i: Row) => \`\${i.productName} × \${i.quantity}\`).join(" · ")}</p></div><div className="flex flex-wrap gap-2"><select aria-label="Order status" defaultValue={o.status} onChange={e => updateStatus("/api/admin/orders",o.id,{status:e.target.value,paymentStatus:o.payment_status})} className="rounded-lg border p-2 text-sm">{["pending","confirmed","processing","shipped","completed","cancelled"].map(s=><option key={s}>{s}</option>)}</select><select aria-label="Payment status" defaultValue={o.payment_status} onChange={e => updateStatus("/api/admin/orders",o.id,{status:o.status,paymentStatus:e.target.value})} className="rounded-lg border p-2 text-sm">{["not_paid","payment_arranged","paid","refunded"].map(s=><option key={s}>{s}</option>)}</select></div></div></article>)}{!orders.length && <p className="rounded-xl bg-white p-6">No orders yet.</p>}</section>}
+            {tab === "Appointments" && <section className="space-y-3">{appointments.map(a=><article key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-5"><div><h2 className="font-semibold">{a.customer_name} · {a.service}</h2><p className="text-sm text-gray-600">{a.customer_email} · {a.customer_phone} · {a.country}</p><p className="text-sm">{new Date(a.appointment_at).toLocaleString()} ({a.timezone})</p></div><select aria-label="Appointment status" defaultValue={a.status} onChange={e=>updateStatus("/api/admin/appointments",a.id,{status:e.target.value})} className="rounded-lg border p-2 text-sm">{["pending","confirmed","completed","cancelled","no_show"].map(s=><option key={s}>{s}</option>)}</select></article>)}{!appointments.length && <p className="rounded-xl bg-white p-6">No appointments yet.</p>}</section>}
+            {tab === "Customers" && <section className="space-y-3">{customers.map(c=><article key={c.id} className="rounded-xl border bg-white p-4"><p className="font-semibold">{c.full_name}</p><p className="text-sm text-gray-600">{c.email} · {c.phone || "No phone"} · {c.country || "Country not set"}</p><p className="text-xs text-gray-500">Status: {c.status} · Email: {c.email_verified_at ? "Verified" : "Not verified"}</p></article>)}{!customers.length && <p className="rounded-xl bg-white p-6">No customers yet.</p>}</section>}
+            {tab === "Discounts" && <section className="grid gap-6 lg:grid-cols-[360px_1fr]"><form onSubmit={createDiscount} className="space-y-3 rounded-xl border bg-white p-5"><h2 className="text-xl font-semibold">Create discount</h2><input required placeholder="Code" value={discountForm.code} onChange={e=>setDiscountForm({...discountForm,code:e.target.value})} className="w-full rounded-lg border p-3" /><select value={discountForm.type} onChange={e=>setDiscountForm({...discountForm,type:e.target.value})} className="w-full rounded-lg border p-3"><option value="percentage">Percentage</option><option value="fixed">Fixed amount</option></select><input required type="number" min="0.01" step="0.01" placeholder="Discount value" value={discountForm.value} onChange={e=>setDiscountForm({...discountForm,value:e.target.value})} className="w-full rounded-lg border p-3" /><select value={discountForm.currency} onChange={e=>setDiscountForm({...discountForm,currency:e.target.value})} className="w-full rounded-lg border p-3"><option>EUR</option><option>NGN</option></select><input placeholder="Description English" value={discountForm.descriptionEn} onChange={e=>setDiscountForm({...discountForm,descriptionEn:e.target.value})} className="w-full rounded-lg border p-3" /><input placeholder="Description Spanish" value={discountForm.descriptionEs} onChange={e=>setDiscountForm({...discountForm,descriptionEs:e.target.value})} className="w-full rounded-lg border p-3" /><button className="w-full rounded-lg bg-[#542536] p-3 text-white">Create discount</button></form><div className="space-y-3">{discounts.map(d=><article key={d.id} className="rounded-xl border bg-white p-4"><p className="font-semibold">{d.code}</p><p className="text-sm text-gray-600">{d.discount_type} · {d.discount_value} {d.currency || "currency per market"} · {d.is_active ? "Active" : "Inactive"}</p></article>)}{!discounts.length && <p className="rounded-xl bg-white p-6">No discounts yet.</p>}</div></section>}
+            {tab === "Messages" && <section className="space-y-3">{messages.map(m=><article key={m.id} className="rounded-xl border bg-white p-5"><p className="font-semibold">{m.customer_name} · {m.topic}</p><p className="text-sm text-gray-500">{m.customer_email} · {m.customer_phone}</p><p className="mt-3 whitespace-pre-wrap text-sm">{m.message}</p></article>)}{!messages.length && <p className="rounded-xl bg-white p-6">No messages yet.</p>}</section>}
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
