@@ -65,7 +65,7 @@ export async function getCurrentCustomer() {
   const sql = getDb();
   const tokenHash = hashSessionToken(token);
   const rows = await sql`
-    SELECT c.id, c.full_name, c.email, c.phone, c.country, c.preferred_language
+    SELECT c.id, c.full_name, c.email, c.phone, c.country, c.preferred_language, c.email_verified_at
     FROM auth_sessions s
     INNER JOIN customers c ON c.id = s.customer_id
     WHERE s.token_hash = ${tokenHash}
