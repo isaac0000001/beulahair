@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import Link from "next/link";
+import SiteHeader from "@/components/site-header";
 
 type Order=Record<string,any>;
 export default function OrdersPage() {
@@ -22,7 +22,7 @@ export default function OrdersPage() {
   }
   return <main className="min-h-screen bg-[#FAF7F2] px-5 py-12">
     <div className="mx-auto max-w-2xl">
-      <Link href="/" className="text-sm text-[#542536]">← Beulahairs home</Link>
+      <SiteHeader />
       <h1 className="mt-8 font-serif text-4xl text-[#542536]">Track your order</h1>
       <p className="mt-3 text-gray-600">Enter the order number from your confirmation and the email address used at checkout.</p>
       <form onSubmit={searchOrders} className="mt-8 space-y-3 rounded-xl border border-[#E8D8C3] bg-white p-6">
