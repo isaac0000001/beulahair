@@ -23,17 +23,17 @@ export async function PATCH(request: NextRequest, context: Context) {
       return NextResponse.json({ error: "Invalid order or payment status." }, { status: 400 });
     }
     const sql = getDb();
-    const rows = await sql\`
-      UPDATE orders SET status = \${status}, payment_status = \${paymentStatus}
-      WHERE id = \${id}::uuid
+    const rows = await sql`
+      UPDATE orders SET status = ${status}, payment_status = ${paymentStatus}
+      WHERE id = ${id}::uuid
       RETURNING id, order_number, status, payment_status
-    \`;
+    `;
     if (!rows.length) return NextResponse.json({ error: "Order not found." }, { status: 404 });
-    await sql\`
+    await sql`
       INSERT INTO audit_logs (actor_admin_id, action, entity_type, entity_id, details)
-      VALUES (\${admin.id}::uuid, 'order_status_updated', 'order', \${id}::uuid,
-        jsonb_build_object('status', \${status}, 'payment_status', \${paymentStatus}))
-    \`;
+      VALUES (${admin.id}::uuid, 'order_status_updated', 'order', ${id}::uuid,
+        jsonb_build_object('status', ${status}, 'payment_status', ${paymentStatus}))
+    `;
     return NextResponse.json({ ok: true, order: rows[0] });
   } catch {
     return NextResponse.json({ error: "Unable to update order." }, { status: 500 });
