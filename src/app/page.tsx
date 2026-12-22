@@ -63,12 +63,6 @@ export default function Home() {
       <div className="collection-grid">{categories.map((item)=><a href={item.href} className="collection-card" key={item.key}><div className="collection-image"><img src={item.image} alt={item.alt} loading="lazy"/><span className="collection-arrow">↗</span></div><div className="collection-caption"><h3>{t[item.key]}</h3><span>EXPLORE</span></div></a>)}</div>
       <div className="center-action"><a className="button-dark" href="/shop">{t.explore}</a></div>
     </section>
-    <section id="about" className="story-section">
-      <div className="story-photo" role="img" aria-label="Editorial beauty portrait" />
-      <div className="story-copy"><p className="eyebrow">{t.storyEyebrow}</p><h2>{t.storyTitle}</h2><p>{t.story}</p><a className="text-link" href="/contact">{t.contact} <span>↗</span></a></div>
-    </section>
-    <section id="services" className="salon-section"><p className="eyebrow">{t.salonEyebrow}</p><h2>{t.salonTitle}</h2><p>{t.salonText}</p><a className="button-light" href="/appointments">{t.book}</a></section>
-    <section id="contact" className="contact-section"><p className="eyebrow">{t.contact}</p><h2>{t.contactTitle}</h2><p>{t.contactText}</p><a className="button-dark" href="/contact">{t.contact}</a></section>
     <footer className="site-footer"><a href="#home" className="footer-brand">BEULAHAIRS</a><p>{t.footer}</p><div className="footer-links"><a href="/shop">{t.shop}</a><a href="/about">{t.about}</a><a href="/services">{t.services}</a><a href="/contact">{t.contact}</a><a href="/faq">FAQ</a><a href="/orders">{language==="es"?"Seguimiento de pedido":"Order tracking"}</a></div><small>© {new Date().getFullYear()} Beulahairs. {language==="es"?"Todos los derechos reservados.":"All rights reserved."}</small></footer>
   </main>;
 }
