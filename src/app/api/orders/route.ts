@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
     const name = typeof body.name === "string" ? body.name.trim() : "";
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const phone = typeof body.phone === "string" ? body.phone.trim() : "";
-    const country = body.country === "Nigeria" ? "Nigeria" : body.country === "Spain" ? "Spain" : "";
+    const country = body.country === "Spain" ? "Spain" : "";
     const address = typeof body.address === "string" ? body.address.trim() : "";
     const city = typeof body.city === "string" ? body.city.trim() : "";
     const notes = typeof body.notes === "string" ? body.notes.trim().slice(0, 2000) : "";
@@ -38,12 +38,12 @@ export async function POST(request: NextRequest) {
     }
 
     const customer = await getCurrentCustomer();
-    const currency = country === "Spain" ? "EUR" : "NGN";
+    const currency = "EUR";
     const sql = getDb();
-    const result = await sql\`
+    const result = await sql`
       WITH requested_raw AS MATERIALIZED (
         SELECT product_id::uuid AS product_id, quantity::integer AS quantity
-        FROM jsonb_to_recordset(\${JSON.stringify(normalized)}::jsonb)
+        FROM jsonb_to_recordset(${JSON.stringify(normalized)}::jsonb)
           AS item(product_id text, quantity integer)
       ),
       requested AS MATERIALIZED (
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
         FROM requested_raw GROUP BY product_id
       ),
       locked_products AS MATERIALIZED (
-        SELECT p.id, p.name_en, p.price_eur, p.price_ngn, p.stock_quantity, r.quantity
+        SELECT p.id, p.name_en, p.price_eur, p.stock_quantity, r.quantity
         FROM requested r
         JOIN products p ON p.id = r.product_id
         WHERE p.is_active = TRUE
@@ -77,28 +77,28 @@ export async function POST(request: NextRequest) {
         )
         SELECT
           'BEU-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12)),
-          \${customer?.id ?? null}::uuid, \${name}, \${email}, \${phone},
-          \${city} || ', ' || \${address},
-          \${country}, \${currency},
-          SUM(CASE WHEN \${currency} = 'EUR' THEN v.price_eur ELSE v.price_ngn END * v.quantity),
+          ${customer?.id ?? null}::uuid, ${name}, ${email}, ${phone},
+          ${city} || ', ' || ${address},
+          ${country}, ${currency},
+          SUM(v.price_eur * v.quantity),
           0,
-          SUM(CASE WHEN \${currency} = 'EUR' THEN v.price_eur ELSE v.price_ngn END * v.quantity),
-          \${notes}
+          SUM(v.price_eur * v.quantity),
+          ${notes}
         FROM valid_products v
         WHERE (SELECT COUNT(*) FROM stock_updated) = (SELECT COUNT(*) FROM requested)
-        GROUP BY \${customer?.id ?? null}::uuid
+        GROUP BY ${customer?.id ?? null}::uuid
         RETURNING id, order_number, total, currency, status, payment_status, created_at
       ),
       items_created AS (
         INSERT INTO order_items (order_id, product_id, product_name, quantity, unit_price, line_total)
         SELECT o.id, v.id, v.name_en, v.quantity,
-          CASE WHEN \${currency} = 'EUR' THEN v.price_eur ELSE v.price_ngn END,
-          CASE WHEN \${currency} = 'EUR' THEN v.price_eur ELSE v.price_ngn END * v.quantity
+          v.price_eur,
+          v.price_eur * v.quantity
         FROM order_created o CROSS JOIN valid_products v
         RETURNING id
       )
       SELECT o.* FROM order_created o
-    \`;
+    `;
 
     if (!result.length) {
       return NextResponse.json({ error: "One or more items are unavailable or no longer have enough stock. Please refresh your cart." }, { status: 409 });
