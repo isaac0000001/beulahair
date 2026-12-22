@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     const code = typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
     const type = body.type === "fixed" ? "fixed" : body.type === "percentage" ? "percentage" : "";
     const value = Number(body.value);
-    const currency = body.currency === "EUR" || body.currency === "NGN" ? body.currency : null;
+    const currency = "EUR";
     const descriptionEn = typeof body.descriptionEn === "string" ? body.descriptionEn.trim() : "";
     const descriptionEs = typeof body.descriptionEs === "string" ? body.descriptionEs.trim() : "";
     const usageLimit = body.usageLimit === null || body.usageLimit === "" || body.usageLimit === undefined ? null : Number(body.usageLimit);
