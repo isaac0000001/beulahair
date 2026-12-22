@@ -1,0 +1,55 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createCustomerSession, hashPassword } from "@/lib/auth";
+import { getDb } from "@/lib/db";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    const phone = typeof body.phone === "string" ? body.phone.trim() : null;
+    const country = typeof body.country === "string" ? body.country.trim() : null;
+    const preferredLanguage = body.preferredLanguage === "es" ? "es" : "en";
+
+    if (fullName.length < 2 || fullName.length > 160) {
+      return NextResponse.json({ error: "Enter your full name." }, { status: 400 });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+      return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
+    }
+    if (password.length < 12 || password.length > 128) {
+      return NextResponse.json({ error: "Password must be between 12 and 128 characters." }, { status: 400 });
+    }
+
+    const passwordHash = await hashPassword(password);
+    const sql = getDb();
+    const rows = await sql`
+      INSERT INTO customers (full_name, email, password_hash, phone, country, preferred_language)
+      VALUES (${fullName}, ${email}, ${passwordHash}, ${phone}, ${country}, ${preferredLanguage})
+      RETURNING id, full_name, email, preferred_language
+    `;
+
+    const customer = rows[0];
+    await createCustomerSession(String(customer.id));
+
+    return NextResponse.json({
+      ok: true,
+      customer: {
+        id: customer.id,
+        fullName: customer.full_name,
+        email: customer.email,
+        preferredLanguage: customer.preferred_language,
+      },
+    }, { status: 201 });
+  } catch (error) {
+    const databaseError = error as { code?: string };
+    if (databaseError.code === "23505") {
+      return NextResponse.json({ error: "An account with this email may already exist. Try signing in." }, { status: 409 });
+    }
+    return NextResponse.json({ error: "We could not create your account. Please try again." }, { status: 500 });
+  }
+}
