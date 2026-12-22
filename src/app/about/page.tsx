@@ -1,28 +1,11 @@
-
 import Link from "next/link";
 
-export default function AboutPage() {
-  return (
-    <main className="min-h-screen bg-[#FAF7F2] px-5 py-16">
-      <div className="mx-auto max-w-4xl">
-        <Link href="/" className="text-sm text-[#542536]">← Beulahairs home</Link>
-        <p className="mt-12 text-sm uppercase tracking-widest text-[#C6A15B]">Our story</p>
-        <h1 className="mt-4 text-5xl font-semibold leading-tight">Beauty, confidence and elegance.</h1>
-        <p className="mt-8 max-w-2xl text-lg leading-8 text-gray-600">
-          Beulahairs is a luxury hair and beauty brand serving customers in Spain and Nigeria. We aim to make beautiful hair experiences accessible through carefully selected hair products and personalised salon services.
-        </p>
-        <div className="mt-12 grid gap-6 sm:grid-cols-2">
-          <div className="rounded-xl bg-white p-7">
-            <h2 className="text-2xl font-semibold">Our mission</h2>
-            <p className="mt-3 leading-7 text-gray-600">To help every customer express their beauty and confidence through quality hair products and thoughtful service.</p>
-          </div>
-          <div className="rounded-xl bg-white p-7">
-            <h2 className="text-2xl font-semibold">Our markets</h2>
-            <p className="mt-3 leading-7 text-gray-600">We are building for customers in Spain and Nigeria, with EUR and NGN pricing and English and Spanish experiences.</p>
-          </div>
-        </div>
-        <Link href="/shop" className="mt-10 inline-block rounded-lg bg-[#542536] px-7 py-4 text-white">Explore our shop</Link>
-      </div>
-    </main>
-  );
+export default function AboutPage(){
+ return <main className="min-h-screen bg-[#faf7f2] text-[#302522]">
+  <header className="sticky top-0 z-50 flex items-center justify-between border-b border-[#e9dfd5] bg-[#faf7f2]/95 px-5 py-5 backdrop-blur md:px-12"><Link href="/" className="font-serif text-xl tracking-[.2em] text-[#512333]">BEULAHAIRS</Link><nav className="flex flex-wrap items-center gap-5 text-[9px] uppercase tracking-[.15em]"><Link href="/">Inicio</Link><Link href="/shop">Colecciones</Link><Link href="/services">Servicios</Link><Link href="/contact">Contacto</Link><Link href="/account">Cuenta</Link></nav></header>
+  <section className="relative flex min-h-[440px] items-center overflow-hidden bg-[#351722] px-7 py-24 text-white md:px-20"><div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(35,17,24,.82),rgba(35,17,24,.25)),url('https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1800&q=85')] bg-cover bg-center"/><div className="relative max-w-2xl"><p className="text-[9px] tracking-[.3em] text-[#e8d3bd]">LA EXPERIENCIA BEULAHAIRS</p><h1 className="mt-6 font-serif text-5xl leading-tight md:text-7xl">La belleza es personal.</h1><p className="mt-6 max-w-xl text-sm leading-7 text-white/85">Una mirada cuidada al cabello, la confianza y la expresión personal.</p></div></section>
+  <section className="mx-auto grid max-w-6xl gap-12 px-6 py-20 md:grid-cols-2 md:items-center md:py-28"><div><p className="text-[9px] tracking-[.25em] text-[#b99a6a]">NUESTRA ESENCIA</p><h2 className="mt-5 font-serif text-4xl leading-tight text-[#512333] md:text-5xl">Belleza que empieza contigo.</h2><p className="mt-6 text-sm leading-8 text-[#756963]">En Beulahairs creemos que el cabello es una forma de expresión. Por eso estamos creando una experiencia de belleza que combina productos cuidadosamente seleccionados, atención personal y una sensibilidad especial por los detalles.</p><p className="mt-4 text-sm leading-8 text-[#756963]">Nuestro compromiso es ayudarte a encontrar opciones que se adapten a tu estilo, tus necesidades y tu día a día, con una experiencia cercana y elegante en España.</p></div><div className="aspect-[4/5] overflow-hidden bg-[#eee6df]"><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=85" alt="Editorial Beulahairs beauty inspiration" className="h-full w-full object-cover"/></div></section>
+  <section className="bg-[#eee6df] px-6 py-20 text-center"><p className="text-[9px] tracking-[.25em] text-[#b99a6a]">NUESTRO COMPROMISO</p><h2 className="mx-auto mt-5 max-w-3xl font-serif text-4xl leading-tight text-[#512333]">Calidad, atención y confianza en cada detalle.</h2><div className="mx-auto mt-12 grid max-w-5xl gap-8 text-left md:grid-cols-3"><article><h3 className="font-serif text-2xl text-[#512333]">Selección cuidada</h3><p className="mt-3 text-sm leading-7 text-[#756963]">Productos elegidos con atención a la estética, la calidad y la experiencia.</p></article><article><h3 className="font-serif text-2xl text-[#512333]">Atención personal</h3><p className="mt-3 text-sm leading-7 text-[#756963]">Orientación cercana para ayudarte a encontrar lo que mejor encaja contigo.</p></article><article><h3 className="font-serif text-2xl text-[#512333]">Belleza auténtica</h3><p className="mt-3 text-sm leading-7 text-[#756963]">Un espacio donde tu estilo y tu confianza son lo más importante.</p></article></div><Link href="/shop" className="mt-12 inline-block bg-[#512333] px-8 py-4 text-[9px] tracking-[.18em] text-white">DESCUBRIR COLECCIONES</Link></section>
+  <footer className="bg-[#351722] px-6 py-9 text-center text-xs tracking-widest text-white">BEULAHAIRS · ESPAÑA © {new Date().getFullYear()}</footer>
+ </main>;
 }
