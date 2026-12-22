@@ -3,95 +3,30 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-type Product = {
-  id: string; slug: string; name: string; nameEn: string; nameEs: string;
-  description: string; descriptionEn: string; descriptionEs: string;
-  category: string; priceEUR: number; priceNGN: number; stock: number;
-  imageUrl: string | null; featured: boolean;
-};
+type Product={id:string;slug:string;name:string;nameEn:string;nameEs:string;description:string;descriptionEn:string;descriptionEs:string;category:string;priceEUR:number;stock:number;imageUrl:string|null;featured:boolean};
 
-export default function Shop() {
-  const [language,setLanguage]=useState<"en"|"es">("en");
-  const [market,setMarket]=useState<"Spain"|"Nigeria">("Spain");
-  const [products,setProducts]=useState<Product[]>([]);
-  const [loading,setLoading]=useState(true);
-  const [error,setError]=useState("");
-
-  useEffect(()=>{
-    try { const saved=localStorage.getItem("beulahairs_market"); if(saved==="Nigeria") setMarket("Nigeria"); } catch {}
-  },[]);
-
-  useEffect(()=>{
-    let active=true;
-    setLoading(true);
-    fetch("/api/products?language="+language,{cache:"no-store"})
-      .then(async response=>{
-        const data=await response.json();
-        if(!response.ok) throw new Error(data.error || "Unable to load products.");
-        if(active) setProducts(data.products || []);
-      })
-      .catch(e=>{if(active)setError(e instanceof Error?e.message:"Unable to load products.");})
-      .finally(()=>{if(active)setLoading(false);});
-    return ()=>{active=false;};
-  },[language]);
-
-  function changeMarket(value:"Spain"|"Nigeria") {
-    setMarket(value);
-    localStorage.setItem("beulahairs_market",value);
-  }
-
-  function addToCart(product:Product) {
-    const cart=JSON.parse(localStorage.getItem("beulahairs_cart") || "[]") as Array<Record<string,any>>;
-    const existing=cart.find(item=>item.productId===product.id && item.market===market);
-    if(existing) existing.quantity=Number(existing.quantity || 1)+1;
-    else cart.push({
-      id:product.id, productId:product.id, name:product.nameEn, spanish:product.nameEs,
-      price:market==="Spain"?product.priceEUR:product.priceNGN,
-      currency:market==="Spain"?"EUR":"NGN", market:market,
-      priceEUR:product.priceEUR, priceNGN:product.priceNGN,
-      image:product.imageUrl || "", quantity:1
-    });
-    localStorage.setItem("beulahairs_cart",JSON.stringify(cart));
-    alert(language==="en"?"Added to your shopping bag.":"Añadido a tu cesta.");
-  }
-
-  const labels=language==="en"
-    ? {title:"Our Luxury Shop",intro:"Discover beauty, elegance and quality.",add:"ADD TO BAG",empty:"Our collection is being prepared. Please visit again soon.",cart:"Shopping bag",market:"Shopping in"}
-    : {title:"Nuestra Tienda",intro:"Descubre belleza, elegancia y calidad.",add:"AÑADIR A LA CESTA",empty:"Estamos preparando nuestra colección. Vuelve pronto.",cart:"Mi cesta",market:"Comprar en"};
-
-  return <main className="min-h-screen bg-[#FAF7F2]">
-    <header className="flex flex-wrap items-center justify-between gap-4 bg-[#542536] p-6 text-white">
-      <Link href="/" className="text-2xl tracking-widest">BEULAHAIRS</Link>
-      <div className="flex flex-wrap items-center gap-4 text-sm">
-        <button onClick={()=>setLanguage(language==="en"?"es":"en")}>{language==="en"?"ESPAÑOL":"ENGLISH"}</button>
-        <label className="flex items-center gap-2"><span>{labels.market}</span><select value={market} onChange={e=>changeMarket(e.target.value as "Spain"|"Nigeria")} className="rounded bg-white px-2 py-1 text-[#542536]"><option value="Spain">Spain · EUR</option><option value="Nigeria">Nigeria · NGN</option></select></label>
-        <Link href="/cart">{labels.cart}</Link>
-        <Link href="/account">{language==="en"?"Account":"Cuenta"}</Link>
-      </div>
-    </header>
-    <section className="py-16 text-center">
-      <p className="text-xs tracking-[5px] text-[#C6A15B]">BEULAHAIRS COLLECTION</p>
-      <h1 className="mt-5 font-serif text-5xl text-[#542536]">{labels.title}</h1>
-      <p className="mt-5 text-gray-600">{labels.intro}</p>
-    </section>
-    <section className="px-6 pb-20 md:px-16">
-      {loading?<p className="py-12 text-center text-gray-500">Loading collection…</p>:
-      error?<p role="alert" className="rounded-lg bg-white p-6 text-center text-red-700">{error}</p>:
-      products.length===0?<p className="rounded-xl bg-white p-10 text-center text-gray-600">{labels.empty}</p>:
-      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-        {products.map(product=><article key={product.id} className="bg-white shadow-sm">
-          {product.imageUrl?<img src={product.imageUrl} alt={product.name} className="h-80 w-full object-cover"/>:<div className="flex h-80 items-center justify-center bg-[#F0E7DE] font-serif text-2xl text-[#542536]">BEULAHAIRS</div>}
-          <div className="p-6">
-            <p className="text-xs uppercase tracking-widest text-[#C6A15B]">{product.category.replace("-"," ")}</p>
-            <h2 className="mt-3 font-serif text-xl">{language==="en"?product.nameEn:product.nameEs}</h2>
-            <p className="mt-3 line-clamp-3 text-sm text-gray-600">{language==="en"?product.descriptionEn:product.descriptionEs}</p>
-            <p className="mt-4 text-lg text-[#542536]">{market==="Spain"?"€"+product.priceEUR.toFixed(2):"₦"+product.priceNGN.toLocaleString()}</p>
-            <p className="mt-1 text-xs text-gray-500">{product.stock>0?(language==="en"?product.stock+" available":product.stock+" disponibles"):(language==="en"?"Out of stock":"Agotado")}</p>
-            <button disabled={product.stock<1} onClick={()=>addToCart(product)} className="mt-5 w-full bg-[#542536] py-4 text-xs tracking-widest text-white disabled:cursor-not-allowed disabled:opacity-40">{labels.add}</button>
-          </div>
-        </article>)}
-      </div>}
-    </section>
-    <footer className="bg-[#542536] p-8 text-center text-white">BEULAHAIRS © 2026</footer>
-  </main>;
+export default function Shop(){
+ const [language,setLanguage]=useState<"en"|"es">("es");
+ const [products,setProducts]=useState<Product[]>([]);
+ const [loading,setLoading]=useState(true);
+ const [error,setError]=useState("");
+ const [added,setAdded]=useState("");
+ useEffect(()=>{let active=true;setLoading(true);setError("");fetch("/api/products?language="+language,{cache:"no-store"}).then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error||"Unable to load products.");if(active)setProducts(Array.isArray(data.products)?data.products:[]);}).catch(e=>{if(active)setError(e instanceof Error?e.message:"Unable to load products.");}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[language]);
+ function addToCart(product:Product){
+  try{
+   const raw=localStorage.getItem("beulahairs_cart");const parsed=raw?JSON.parse(raw):[];
+   const cart=Array.isArray(parsed)?parsed.filter((x)=>x&&typeof x==="object"):[];
+   const existing=cart.find((item:any)=>item.productId===product.id);
+   if(existing)existing.quantity=Math.min(20,Math.max(1,Number(existing.quantity)||1)+1);
+   else cart.push({id:product.id,productId:product.id,name:product.nameEn,spanish:product.nameEs,price:Number(product.priceEUR),currency:"EUR",market:"Spain",priceEUR:Number(product.priceEUR),image:product.imageUrl||"",quantity:1});
+   localStorage.setItem("beulahairs_cart",JSON.stringify(cart));setAdded(product.id);window.setTimeout(()=>setAdded(""),1800);
+  }catch{setError(language==="es"?"No se ha podido actualizar la cesta.":"Your bag could not be updated.");}
+ }
+ const t=language==="es"?{title:"La colección Beulahairs",intro:"Belleza, calidad y elegancia en cada detalle.",add:"AÑADIR A LA CESTA",added:"AÑADIDO",empty:"Estamos preparando nuestra colección. Vuelve pronto.",cart:"Cesta",account:"Cuenta",loading:"Cargando colección…",error:"No se pudo cargar la colección."}:{title:"The Beulahairs Collection",intro:"Beauty, quality and elegance in every detail.",add:"ADD TO BAG",added:"ADDED",empty:"Our collection is being prepared. Please visit again soon.",cart:"Bag",account:"Account",loading:"Loading collection…",error:"The collection could not be loaded."};
+ return <main className="min-h-screen bg-[#faf7f2] text-[#302522]">
+  <header className="sticky top-0 z-40 flex flex-wrap items-center justify-between gap-4 border-b border-[#e9dfd5] bg-[#faf7f2]/95 px-5 py-5 backdrop-blur md:px-12"><Link href="/" className="font-serif text-xl tracking-[.2em] text-[#512333]">BEULAHAIRS</Link><nav className="flex items-center gap-5 text-[10px] uppercase tracking-[.15em]"><Link href="/">{language==="es"?"Inicio":"Home"}</Link><Link href="/account">{t.account}</Link><Link href="/cart">{t.cart}</Link><button onClick={()=>setLanguage(language==="es"?"en":"es")} className="border border-[#cdbdb2] px-3 py-2">{language==="es"?"EN":"ES"}</button></nav></header>
+  <section className="px-5 py-16 text-center md:py-24"><p className="text-[9px] tracking-[.3em] text-[#b99a6a]">BEULAHAIRS · SPAIN</p><h1 className="mt-5 font-serif text-4xl text-[#512333] md:text-6xl">{t.title}</h1><p className="mt-5 text-sm text-[#756963]">{t.intro}</p><p className="mt-3 text-xs tracking-widest text-[#9b806d]">PRICES IN EUR · €</p></section>
+  <section className="mx-auto max-w-7xl px-5 pb-24 md:px-12">{loading?<p className="py-16 text-center text-[#756963]">{t.loading}</p>:error?<p role="alert" className="bg-white p-8 text-center text-red-700">{error}</p>:products.length===0?<p className="bg-white p-12 text-center text-[#756963]">{t.empty}</p>:<div className="grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{products.map(p=><article key={p.id} className="group"><Link href={"/shop/"+p.slug} className="block overflow-hidden bg-[#eee6df]">{p.imageUrl?<img src={p.imageUrl} alt={language==="es"?p.nameEs:p.nameEn} loading="lazy" className="h-[390px] w-full object-cover transition duration-700 group-hover:scale-[1.035]"/>:<div className="flex h-[390px] items-center justify-center font-serif text-3xl text-[#512333]">BEULAHAIRS</div>}</Link><div className="pt-5"><p className="text-[9px] uppercase tracking-[.2em] text-[#b99a6a]">{p.category.replaceAll("-"," ")}</p><h2 className="mt-2 font-serif text-2xl text-[#512333]">{language==="es"?p.nameEs:p.nameEn}</h2><p className="mt-2 line-clamp-2 text-sm leading-6 text-[#756963]">{language==="es"?p.descriptionEs:p.descriptionEn}</p><div className="mt-4 flex items-center justify-between"><span className="font-serif text-xl text-[#512333]">{new Intl.NumberFormat(language==="es"?"es-ES":"en-IE",{style:"currency",currency:"EUR"}).format(Number(p.priceEUR)||0)}</span><span className="text-[9px] uppercase tracking-widest text-[#8a7770]">{p.stock>0?(language==="es"?"Disponible":"In stock"):(language==="es"?"Agotado":"Sold out")}</span></div><button disabled={p.stock<1} onClick={()=>addToCart(p)} className="mt-5 w-full border border-[#512333] py-4 text-[9px] tracking-[.18em] text-[#512333] transition hover:bg-[#512333] hover:text-white disabled:cursor-not-allowed disabled:opacity-40">{added===p.id?t.added:t.add}</button></div></article>)}</div>}</section>
+  <footer className="bg-[#351722] p-8 text-center text-xs tracking-widest text-white">BEULAHAIRS · SPAIN © {new Date().getFullYear()}</footer>
+ </main>;
 }
