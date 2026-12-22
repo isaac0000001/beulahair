@@ -12,15 +12,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Enter a valid order number and email address." }, { status: 400 });
     }
     const sql = getDb();
-    const rows = await sql\`
+    const rows = await sql`
       SELECT o.order_number, o.customer_name, o.currency, o.total, o.status,
              o.payment_status, o.created_at,
              COALESCE(json_agg(json_build_object('productName', i.product_name, 'quantity', i.quantity))
                FILTER (WHERE i.id IS NOT NULL), '[]'::json) AS items
       FROM orders o LEFT JOIN order_items i ON i.order_id = o.id
-      WHERE o.order_number = \${orderNumber} AND lower(o.customer_email) = \${email}
+      WHERE o.order_number = ${orderNumber} AND lower(o.customer_email) = ${email}
       GROUP BY o.id LIMIT 1
-    \`;
+    `;
     if (!rows.length) return NextResponse.json({ error: "No matching order was found. Check your order number and email." }, { status: 404 });
     return NextResponse.json({ order: rows[0] });
   } catch {
