@@ -1,3 +1,5 @@
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ;
+
 -- Run this once in the existing Beulahairs Neon database.
 -- Every statement is safe to re-run.
 CREATE TABLE IF NOT EXISTS contact_messages (
