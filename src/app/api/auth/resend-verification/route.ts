@@ -10,14 +10,14 @@ export async function POST() {
     const customer = await getCurrentCustomer();
     if (!customer) return NextResponse.json({ error: "Please sign in first." }, { status: 401 });
     const sql = getDb();
-    const rows = await sql\`SELECT email_verified_at FROM customers WHERE id = \${customer.id}::uuid LIMIT 1\`;
+    const rows = await sql`SELECT email_verified_at FROM customers WHERE id = ${customer.id}::uuid LIMIT 1`;
     if (rows[0]?.email_verified_at) return NextResponse.json({ ok: true, verified: true });
-    const recent = await sql\`
+    const recent = await sql`
       SELECT id FROM email_verification_tokens
-      WHERE customer_id = \${customer.id}::uuid
+      WHERE customer_id = ${customer.id}::uuid
         AND created_at > NOW() - INTERVAL '60 seconds'
       LIMIT 1
-    \`;
+    `;
     if (recent.length) return NextResponse.json({ error: "Please wait one minute before requesting another email." }, { status: 429 });
     const token = await createEmailVerificationToken(String(customer.id));
     const sent = await sendVerificationEmail(String(customer.email), String(customer.full_name), token);
