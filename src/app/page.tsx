@@ -38,7 +38,7 @@ export default function Home() {
     <header className="site-header">
       <a href="#home" className="brand-mark" aria-label="Beulahairs home">BEULAHAIRS<span>BEAUTY, REFINED</span></a>
       <nav className="main-nav" aria-label="Main navigation">
-        <a href="/">{t.home}</a><a href="/shop">{t.shop}</a><a href="/about">{t.about}</a><a href="/services">{t.services}</a><a href="/contact">{t.contact}</a>
+        <a href="/">{t.home}</a><a href="/shop">{t.shop}</a><a href="/about">{t.about}</a><a href="/services">{t.services}</a><a href="/appointments">{language==="es"?"Citas":"Appointments"}</a><a href="/contact">{t.contact}</a><a href="/faq">{language==="es"?"Ayuda":"Help"}</a>
       </nav>
       <div className="header-actions">
         <button className="language-switch" onClick={()=>setLanguage(language==="es"?"en":"es")} aria-label="Change language">{language==="es"?"EN":"ES"}</button>
