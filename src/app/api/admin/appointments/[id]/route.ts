@@ -20,16 +20,16 @@ export async function PATCH(request: NextRequest, context: Context) {
       return NextResponse.json({ error: "Invalid appointment status." }, { status: 400 });
     }
     const sql = getDb();
-    const rows = await sql\`
-      UPDATE appointments SET status = \${status}
-      WHERE id = \${id}::uuid RETURNING id, status
-    \`;
+    const rows = await sql`
+      UPDATE appointments SET status = ${status}
+      WHERE id = ${id}::uuid RETURNING id, status
+    `;
     if (!rows.length) return NextResponse.json({ error: "Appointment not found." }, { status: 404 });
-    await sql\`
+    await sql`
       INSERT INTO audit_logs (actor_admin_id, action, entity_type, entity_id, details)
-      VALUES (\${admin.id}::uuid, 'appointment_status_updated', 'appointment', \${id}::uuid,
-        jsonb_build_object('status', \${status}))
-    \`;
+      VALUES (${admin.id}::uuid, 'appointment_status_updated', 'appointment', ${id}::uuid,
+        jsonb_build_object('status', ${status}))
+    `;
     return NextResponse.json({ ok: true, appointment: rows[0] });
   } catch {
     return NextResponse.json({ error: "Unable to update appointment." }, { status: 500 });
