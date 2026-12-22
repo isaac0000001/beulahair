@@ -20,6 +20,7 @@ export async function GET() {
         phone: customer.phone,
         country: customer.country,
         preferredLanguage: customer.preferred_language,
+        emailVerified: Boolean(customer.email_verified_at),
       },
     });
   } catch {
