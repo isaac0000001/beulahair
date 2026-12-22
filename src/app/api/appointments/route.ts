@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
         phone.length < 6 || phone.length > 40 ||
         !country || service.length < 2 || service.length > 180 ||
-        !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$/.test(appointmentLocal)) {
+        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(appointmentLocal)) {
       return NextResponse.json({ error: "Please complete all required fields with a future appointment date." }, { status: 400 });
     }
 
@@ -30,9 +30,9 @@ export async function POST(request: NextRequest) {
     const rows = await sql`
       INSERT INTO appointments
         (customer_id, customer_name, customer_email, customer_phone, country, service, appointment_at, timezone, notes)
-      VALUES
-        (${customer?.id ?? null}::uuid, ${name}, ${email}, ${phone}, ${country}, ${service},
-         (${appointmentLocal}::timestamp AT TIME ZONE ${timezone}), ${timezone}, ${notes})
+      SELECT
+        ${customer?.id ?? null}::uuid, ${name}, ${email}, ${phone}, ${country}, ${service},
+        (${appointmentLocal}::timestamp AT TIME ZONE ${timezone}), ${timezone}, ${notes}
       WHERE (${appointmentLocal}::timestamp AT TIME ZONE ${timezone}) > NOW()
       RETURNING id, appointment_at, status
     `;
