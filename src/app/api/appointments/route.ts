@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
     const name = typeof body.name === "string" ? body.name.trim() : "";
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const phone = typeof body.phone === "string" ? body.phone.trim() : "";
-    const country = body.country === "Nigeria" ? "Nigeria" : body.country === "Spain" ? "Spain" : "";
+    const country = body.country === "Spain" ? "Spain" : "";
     const service = typeof body.service === "string" ? body.service.trim() : "";
     const appointmentAt = typeof body.appointmentAt === "string" ? new Date(body.appointmentAt) : null;
     const notes = typeof body.notes === "string" ? body.notes.trim().slice(0, 2000) : null;
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
 
     const customer = await getCurrentCustomer();
     const sql = getDb();
-    const timezone = country === "Spain" ? "Europe/Madrid" : "Africa/Lagos";
+    const timezone = "Europe/Madrid";
     const rows = await sql`
       INSERT INTO appointments
         (customer_id, customer_name, customer_email, customer_phone, country, service, appointment_at, timezone, notes)
