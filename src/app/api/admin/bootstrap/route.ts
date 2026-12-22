@@ -16,6 +16,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const sql = getDb();
+    await sql`CREATE UNIQUE INDEX IF NOT EXISTS idx_admin_single_owner ON admin_users ((role)) WHERE role = 'owner'`;
     const countRows = await sql`SELECT COUNT(*)::int AS count FROM admin_users`;
     if (Number(countRows[0]?.count ?? 0) > 0) {
       return NextResponse.json({ error: "An administrator has already been created. Bootstrap is closed." }, { status: 409 });
