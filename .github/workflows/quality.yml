@@ -1,4 +1,5 @@
 name: Beulahairs Quality Checks
+# Run the TypeScript and production build checks for each main-branch update.
 
 on:
   push:
