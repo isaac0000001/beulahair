@@ -18,10 +18,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Please provide a valid name, email and message." }, { status: 400 });
     }
     const sql = getDb();
-    await sql\`
+    await sql`
       INSERT INTO contact_messages (customer_name, customer_email, customer_phone, topic, message)
-      VALUES (\${name}, \${email}, \${phone}, \${topic || "Other"}, \${message})
-    \`;
+      VALUES (${name}, ${email}, ${phone}, ${topic || "Other"}, ${message})
+    `;
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "We could not send your message. Please try again." }, { status: 500 });
