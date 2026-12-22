@@ -1,0 +1,73 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getCurrentAdmin } from "@/lib/admin-auth";
+import { getDb } from "@/lib/db";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const categories = ["wigs", "human-hair", "extensions", "hair-care", "accessories"];
+const slugify = (value: string) => value.toLowerCase().normalize("NFKD")
+  .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 160);
+
+export async function GET() {
+  const admin = await getCurrentAdmin();
+  if (!admin) return NextResponse.json({ error: "Administrator sign-in required." }, { status: 401 });
+  try {
+    const sql = getDb();
+    const products = await sql\`
+      SELECT id, slug, name_en, name_es, description_en, description_es, category,
+             price_eur, price_ngn, stock_quantity, image_url, is_active, is_featured,
+             created_at, updated_at
+      FROM products ORDER BY created_at DESC
+    \`;
+    return NextResponse.json({ products });
+  } catch {
+    return NextResponse.json({ error: "Unable to load product inventory." }, { status: 500 });
+  }
+}
+
+export async function POST(request: NextRequest) {
+  const admin = await getCurrentAdmin();
+  if (!admin) return NextResponse.json({ error: "Administrator sign-in required." }, { status: 401 });
+  try {
+    const body = await request.json();
+    const nameEn = typeof body.nameEn === "string" ? body.nameEn.trim() : "";
+    const nameEs = typeof body.nameEs === "string" ? body.nameEs.trim() : "";
+    const descriptionEn = typeof body.descriptionEn === "string" ? body.descriptionEn.trim() : "";
+    const descriptionEs = typeof body.descriptionEs === "string" ? body.descriptionEs.trim() : "";
+    const category = typeof body.category === "string" ? body.category : "";
+    const priceEUR = Number(body.priceEUR);
+    const priceNGN = Number(body.priceNGN);
+    const stock = Number(body.stock);
+    const imageUrl = typeof body.imageUrl === "string" ? body.imageUrl.trim() : "";
+    const slug = slugify(typeof body.slug === "string" && body.slug.trim() ? body.slug : nameEn);
+    if (nameEn.length < 2 || nameEn.length > 180 || nameEs.length < 2 || nameEs.length > 180 ||
+        !categories.includes(category) || !slug ||
+        !Number.isFinite(priceEUR) || priceEUR < 0 || !Number.isFinite(priceNGN) || priceNGN < 0 ||
+        !Number.isInteger(stock) || stock < 0 ||
+        (imageUrl && (!/^https:\/\/.+/i.test(imageUrl) || imageUrl.length > 2000))) {
+      return NextResponse.json({ error: "Please provide valid bilingual product details, category, prices and stock." }, { status: 400 });
+    }
+    const sql = getDb();
+    const rows = await sql\`
+      INSERT INTO products
+        (slug, name_en, name_es, description_en, description_es, category,
+         price_eur, price_ngn, stock_quantity, image_url, is_active, is_featured)
+      VALUES
+        (\${slug}, \${nameEn}, \${nameEs}, \${descriptionEn}, \${descriptionEs}, \${category},
+         \${priceEUR}, \${priceNGN}, \${stock}, \${imageUrl || null},
+         \${body.isActive !== false}, \${body.isFeatured === true})
+      RETURNING *
+    \`;
+    await sql\`
+      INSERT INTO audit_logs (actor_admin_id, action, entity_type, entity_id, details)
+      VALUES (\${admin.id}::uuid, 'product_created', 'product', \${rows[0].id}::uuid,
+        jsonb_build_object('slug', \${slug}, 'name_en', \${nameEn}))
+    \`;
+    return NextResponse.json({ ok: true, product: rows[0] }, { status: 201 });
+  } catch (error) {
+    const e = error as { code?: string };
+    if (e.code === "23505") return NextResponse.json({ error: "A product with that URL slug already exists." }, { status: 409 });
+    return NextResponse.json({ error: "Unable to save product." }, { status: 500 });
+  }
+}
