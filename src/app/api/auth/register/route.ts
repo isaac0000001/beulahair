@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createCustomerSession, hashPassword } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { createEmailVerificationToken, sendVerificationEmail } from "@/lib/email-verification";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -35,9 +36,17 @@ export async function POST(request: NextRequest) {
 
     const customer = rows[0];
     await createCustomerSession(String(customer.id));
+    let verificationEmailSent = false;
+    try {
+      const token = await createEmailVerificationToken(String(customer.id));
+      verificationEmailSent = await sendVerificationEmail(String(customer.email), fullName, token);
+    } catch {
+      verificationEmailSent = false;
+    }
 
     return NextResponse.json({
       ok: true,
+      verificationEmailSent,
       customer: {
         id: customer.id,
         fullName: customer.full_name,
