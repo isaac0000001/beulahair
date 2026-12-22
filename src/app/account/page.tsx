@@ -1,17 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
+
+type Customer = {
+  id: string;
+  fullName: string;
+  email: string;
+  preferredLanguage: "en" | "es";
+};
 
 export default function AccountPage() {
   const [language, setLanguage] = useState<"en" | "es">("en");
   const [mode, setMode] = useState<"login" | "register">("login");
-
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    password: ""
-  });
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [customer, setCustomer] = useState<Customer | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   const t = language === "en" ? {
     title: "My Account",
@@ -22,7 +28,11 @@ export default function AccountPage() {
     password: "Password",
     submit: "CONTINUE",
     welcome: "Welcome to Beulahairs",
-    message: "Your beauty journey starts here."
+    message: "Your beauty journey starts here.",
+    signedIn: "You are signed in as",
+    signOut: "Sign out",
+    passwordHint: "Use at least 12 characters.",
+    continueShopping: "Continue shopping",
   } : {
     title: "Mi Cuenta",
     login: "Iniciar Sesión",
@@ -32,158 +42,218 @@ export default function AccountPage() {
     password: "Contraseña",
     submit: "CONTINUAR",
     welcome: "Bienvenida a Beulahairs",
-    message: "Tu viaje de belleza comienza aquí."
+    message: "Tu viaje de belleza comienza aquí.",
+    signedIn: "Has iniciado sesión como",
+    signOut: "Cerrar sesión",
+    passwordHint: "Usa al menos 12 caracteres.",
+    continueShopping: "Seguir comprando",
   };
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data) => {
+        if (active && data.authenticated && data.customer) {
+          setCustomer(data.customer as Customer);
+          setLanguage(data.customer.preferredLanguage === "es" ? "es" : "en");
+        }
+      })
+      .catch(() => {
+        // The account form remains available if the session check is temporarily unavailable.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
-    alert(
-      language === "en"
-        ? "Account authentication will be activated when the secure backend is connected."
-        : "La autenticación se activará cuando se conecte el sistema seguro."
-    );
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    setNotice("");
+
+    try {
+      const endpoint = mode === "register" ? "/api/auth/register" : "/api/auth/login";
+      const payload = mode === "register"
+        ? {
+            fullName: form.name,
+            email: form.email,
+            password: form.password,
+            preferredLanguage: language,
+          }
+        : { email: form.email, password: form.password };
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.error || (language === "en" ? "Something went wrong. Please try again." : "Algo salió mal. Inténtalo de nuevo."));
+        return;
+      }
+
+      setCustomer(data.customer as Customer);
+      setForm({ name: "", email: "", password: "" });
+      setNotice(language === "en" ? "Your account is ready." : "Tu cuenta está lista.");
+    } catch {
+      setError(language === "en" ? "Unable to connect. Please try again." : "No se pudo conectar. Inténtalo de nuevo.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleLogout() {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (!response.ok) throw new Error("Logout failed");
+      setCustomer(null);
+      setNotice(language === "en" ? "You have signed out." : "Has cerrado sesión.");
+    } catch {
+      setError(language === "en" ? "Unable to sign out. Please try again." : "No se pudo cerrar sesión. Inténtalo de nuevo.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <main className="min-h-screen bg-[#FAF7F2]">
-
       <header className="bg-[#542536] text-white p-6 flex justify-between">
         <Link href="/" className="text-2xl tracking-widest">
           BEULAHAIRS
         </Link>
-
-        <button onClick={() =>
-          setLanguage(language === "en" ? "es" : "en")
-        }>
+        <button
+          type="button"
+          onClick={() => setLanguage(language === "en" ? "es" : "en")}
+          className="text-sm tracking-wide"
+        >
           {language === "en" ? "ESPAÑOL" : "ENGLISH"}
         </button>
       </header>
 
       <section className="max-w-lg mx-auto px-6 py-20">
-
         <div className="bg-white p-8 md:p-12 shadow-sm">
-
           <div className="text-center mb-10">
-
-            <h1 className="text-4xl font-serif text-[#542536]">
-              {t.title}
-            </h1>
-
-            <p className="mt-4 text-gray-500">
-              {t.welcome}
-            </p>
-
-            <p className="text-sm text-gray-400 mt-2">
-              {t.message}
-            </p>
-
+            <h1 className="text-4xl font-serif text-[#542536]">{t.title}</h1>
+            <p className="mt-4 text-gray-500">{t.welcome}</p>
+            <p className="text-sm text-gray-400 mt-2">{t.message}</p>
           </div>
 
-          <div className="grid grid-cols-2 mb-8 border-b">
+          {error && (
+            <p role="alert" className="mb-5 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+              {error}
+            </p>
+          )}
+          {notice && (
+            <p role="status" className="mb-5 rounded-lg bg-green-50 p-3 text-sm text-green-800">
+              {notice}
+            </p>
+          )}
 
-            <button
-              onClick={() => setMode("login")}
-              className={`py-4 ${
-                mode === "login"
-                  ? "border-b-2 border-[#542536] text-[#542536]"
-                  : "text-gray-400"
-              }`}
-            >
-              {t.login}
-            </button>
-
-            <button
-              onClick={() => setMode("register")}
-              className={`py-4 ${
-                mode === "register"
-                  ? "border-b-2 border-[#542536] text-[#542536]"
-                  : "text-gray-400"
-              }`}
-            >
-              {t.register}
-            </button>
-
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-6">
-
-            {mode === "register" && (
-
-              <div>
-                <label className="block text-sm mb-2">
-                  {t.name}
-                </label>
-
-                <input
-                  required
-                  type="text"
-                  value={form.name}
-                  onChange={e =>
-                    setForm({...form, name: e.target.value})
-                  }
-                  className="w-full border p-4"
-                />
+          {customer ? (
+            <div className="text-center">
+              <p className="text-gray-600">{t.signedIn}</p>
+              <p className="mt-2 font-medium text-[#542536]">{customer.fullName}</p>
+              <p className="text-sm text-gray-500">{customer.email}</p>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={busy}
+                className="mt-8 w-full bg-[#542536] text-white py-5 tracking-widest disabled:opacity-60"
+              >
+                {busy ? "..." : t.signOut}
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 mb-8 border-b">
+                <button
+                  type="button"
+                  onClick={() => { setMode("login"); setError(""); setNotice(""); }}
+                  className={`py-4 ${mode === "login" ? "border-b-2 border-[#542536] text-[#542536]" : "text-gray-400"}`}
+                >
+                  {t.login}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setMode("register"); setError(""); setNotice(""); }}
+                  className={`py-4 ${mode === "register" ? "border-b-2 border-[#542536] text-[#542536]" : "text-gray-400"}`}
+                >
+                  {t.register}
+                </button>
               </div>
 
-            )}
+              <form onSubmit={handleSubmit} className="space-y-6">
+                {mode === "register" && (
+                  <div>
+                    <label htmlFor="account-name" className="block text-sm mb-2">{t.name}</label>
+                    <input
+                      id="account-name"
+                      required
+                      maxLength={160}
+                      autoComplete="name"
+                      value={form.name}
+                      onChange={(event) => setForm({ ...form, name: event.target.value })}
+                      className="w-full border p-4"
+                    />
+                  </div>
+                )}
 
-            <div>
-              <label className="block text-sm mb-2">
-                {t.email}
-              </label>
+                <div>
+                  <label htmlFor="account-email" className="block text-sm mb-2">{t.email}</label>
+                  <input
+                    id="account-email"
+                    required
+                    type="email"
+                    maxLength={254}
+                    autoComplete="email"
+                    value={form.email}
+                    onChange={(event) => setForm({ ...form, email: event.target.value })}
+                    className="w-full border p-4"
+                  />
+                </div>
 
-              <input
-                required
-                type="email"
-                value={form.email}
-                onChange={e =>
-                  setForm({...form, email: e.target.value})
-                }
-                className="w-full border p-4"
-              />
-            </div>
+                <div>
+                  <label htmlFor="account-password" className="block text-sm mb-2">{t.password}</label>
+                  <input
+                    id="account-password"
+                    required
+                    type="password"
+                    minLength={12}
+                    maxLength={128}
+                    autoComplete={mode === "register" ? "new-password" : "current-password"}
+                    value={form.password}
+                    onChange={(event) => setForm({ ...form, password: event.target.value })}
+                    className="w-full border p-4"
+                  />
+                  {mode === "register" && <p className="mt-2 text-xs text-gray-500">{t.passwordHint}</p>}
+                </div>
 
-            <div>
-              <label className="block text-sm mb-2">
-                {t.password}
-              </label>
-
-              <input
-                required
-                type="password"
-                minLength={8}
-                value={form.password}
-                onChange={e =>
-                  setForm({...form, password: e.target.value})
-                }
-                className="w-full border p-4"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full bg-[#542536] text-white py-5 tracking-widest"
-            >
-              {t.submit}
-            </button>
-
-          </form>
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="w-full bg-[#542536] text-white py-5 tracking-widest disabled:opacity-60"
+                >
+                  {busy ? "..." : t.submit}
+                </button>
+              </form>
+            </>
+          )}
 
           <div className="text-center mt-8">
-            <Link href="/shop" className="text-sm text-[#542536]">
-              Continue shopping
-            </Link>
+            <Link href="/shop" className="text-sm text-[#542536]">{t.continueShopping}</Link>
           </div>
-
         </div>
-
       </section>
 
       <footer className="bg-[#542536] text-white text-center p-8">
         BEULAHAIRS © 2026
       </footer>
-
     </main>
   );
 }
