@@ -9,7 +9,7 @@ export async function GET() {
   if (!admin) return NextResponse.json({ error: "Administrator sign-in required." }, { status: 401 });
   try {
     const sql = getDb();
-    const discounts = await sql\`SELECT * FROM discounts ORDER BY created_at DESC LIMIT 200\`;
+    const discounts = await sql`SELECT * FROM discounts ORDER BY created_at DESC LIMIT 200`;
     return NextResponse.json({ discounts });
   } catch {
     return NextResponse.json({ error: "Unable to load discounts." }, { status: 500 });
@@ -38,20 +38,20 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Please provide a valid discount code, type, value and date range." }, { status: 400 });
     }
     const sql = getDb();
-    const rows = await sql\`
+    const rows = await sql`
       INSERT INTO discounts
         (code, description_en, description_es, discount_type, discount_value, currency, starts_at, ends_at, usage_limit, is_active)
       VALUES
-        (\${code}, \${descriptionEn}, \${descriptionEs}, \${type}, \${value}, \${currency},
-         \${startsAt?.toISOString() ?? null}::timestamptz, \${endsAt?.toISOString() ?? null}::timestamptz,
-         \${usageLimit}, TRUE)
+        (${code}, ${descriptionEn}, ${descriptionEs}, ${type}, ${value}, ${currency},
+         ${startsAt?.toISOString() ?? null}::timestamptz, ${endsAt?.toISOString() ?? null}::timestamptz,
+         ${usageLimit}, TRUE)
       RETURNING *
-    \`;
-    await sql\`
+    `;
+    await sql`
       INSERT INTO audit_logs (actor_admin_id, action, entity_type, entity_id, details)
-      VALUES (\${admin.id}::uuid, 'discount_created', 'discount', \${rows[0].id}::uuid,
-        jsonb_build_object('code', \${code}))
-    \`;
+      VALUES (${admin.id}::uuid, 'discount_created', 'discount', ${rows[0].id}::uuid,
+        jsonb_build_object('code', ${code}))
+    `;
     return NextResponse.json({ ok: true, discount: rows[0] }, { status: 201 });
   } catch (error) {
     const e = error as { code?: string };
