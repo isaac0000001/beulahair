@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
 
     const sql = getDb();
     const rows = await sql`
-      SELECT id, full_name, email, password_hash, preferred_language
+      SELECT id, full_name, email, password_hash, preferred_language, email_verified_at
       FROM customers
       WHERE email = ${email} AND status = 'active'
       LIMIT 1
@@ -36,6 +36,7 @@ export async function POST(request: NextRequest) {
         fullName: customer.full_name,
         email: customer.email,
         preferredLanguage: customer.preferred_language,
+        emailVerified: Boolean(customer.email_verified_at),
       },
     });
   } catch {
