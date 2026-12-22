@@ -1,60 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import {useEffect,useMemo,useState} from "react";
 import Link from "next/link";
 
-type CartProduct = {
-  id: string; productId: string; name: string; spanish: string;
-  price: number; currency: "EUR"|"NGN"; market: "Spain"|"Nigeria";
-  image: string; quantity: number;
-};
-
-export default function CartPage() {
-  const [cart,setCart]=useState<CartProduct[]>([]);
-  const [language,setLanguage]=useState<"en"|"es">("en");
-  useEffect(()=>{
-    try { setCart(JSON.parse(localStorage.getItem("beulahairs_cart") || "[]")); } catch { setCart([]); }
-  },[]);
-  function save(next:CartProduct[]) {
-    setCart(next);
-    localStorage.setItem("beulahairs_cart",JSON.stringify(next));
-  }
-  function changeQuantity(index:number,delta:number) {
-    const next=cart.map((item,i)=>i===index?{...item,quantity:Math.max(1,Math.min(20,item.quantity+delta))}:item);
-    save(next);
-  }
-  function removeProduct(index:number) { save(cart.filter((_,i)=>i!==index)); }
-  const total=useMemo(()=>cart.reduce((sum,item)=>sum+item.price*item.quantity,0),[cart]);
-  const currency=cart[0]?.currency || "EUR";
-  const mixed=cart.some(item=>item.currency!==currency);
-  const t=language==="en"
-    ? {title:"Your Shopping Bag",empty:"Your shopping bag is empty.",shop:"EXPLORE SHOP",remove:"Remove",total:"Total",checkout:"CONTINUE TO CHECKOUT",mixed:"Your bag contains items from different markets. Please keep one market per order."}
-    : {title:"Tu Cesta",empty:"Tu cesta está vacía.",shop:"EXPLORAR TIENDA",remove:"Eliminar",total:"Total",checkout:"CONTINUAR AL PAGO",mixed:"Tu cesta contiene artículos de distintos mercados. Utiliza un solo mercado por pedido."};
-  return <main className="min-h-screen bg-[#FAF7F2]">
-    <header className="flex justify-between bg-[#542536] p-6 text-white">
-      <Link href="/" className="text-2xl tracking-widest">BEULAHAIRS</Link>
-      <button onClick={()=>setLanguage(language==="en"?"es":"en")}>{language==="en"?"ESPAÑOL":"ENGLISH"}</button>
-    </header>
-    <section className="mx-auto max-w-5xl px-6 py-16">
-      <h1 className="mb-10 font-serif text-4xl text-[#542536]">{t.title}</h1>
-      {cart.length===0?<div className="bg-white p-12 text-center"><p className="mb-8 text-gray-500">{t.empty}</p><Link href="/shop" className="inline-block bg-[#542536] px-8 py-4 text-white">{t.shop}</Link></div>:
-      <div className="bg-white p-6">
-        {cart.map((product,index)=><div key={product.productId+"-"+index} className="flex flex-wrap items-center gap-5 border-b py-6">
-          {product.image?<img src={product.image} alt={product.name} className="h-28 w-24 object-cover"/>:<div className="h-28 w-24 bg-[#F0E7DE]"/>}
-          <div className="min-w-0 flex-1">
-            <h2 className="font-serif text-xl text-[#542536]">{language==="en"?product.name:product.spanish}</h2>
-            <p className="mt-2 text-sm">{product.currency==="EUR"?"€":"₦"}{product.price.toLocaleString(undefined,{minimumFractionDigits:product.currency==="EUR"?2:0,maximumFractionDigits:2})}</p>
-            <div className="mt-3 flex items-center gap-3"><button onClick={()=>changeQuantity(index,-1)} className="rounded border px-3 py-1" aria-label="Decrease quantity">−</button><span>{product.quantity}</span><button onClick={()=>changeQuantity(index,1)} className="rounded border px-3 py-1" aria-label="Increase quantity">+</button></div>
-          </div>
-          <button onClick={()=>removeProduct(index)} className="text-sm text-red-600">{t.remove}</button>
-        </div>)}
-        <div className="mt-8 text-right">
-          {mixed&&<p className="mb-4 text-left text-sm text-red-700">{t.mixed}</p>}
-          <p className="font-serif text-xl text-[#542536]">{t.total}: {currency==="EUR"?"€":"₦"}{total.toLocaleString(undefined,{minimumFractionDigits:currency==="EUR"?2:0,maximumFractionDigits:2})}</p>
-          <Link href="/checkout" aria-disabled={mixed} className={"mt-7 inline-block bg-[#542536] px-10 py-4 text-white "+(mixed?"pointer-events-none opacity-40":"")}>{t.checkout}</Link>
-        </div>
-      </div>}
-    </section>
-    <footer className="bg-[#542536] p-8 text-center text-white">BEULAHAIRS © 2026</footer>
-  </main>;
+type Item={productId:string;name:string;spanish:string;price:number;currency?:string;image:string;quantity:number};
+export default function CartPage(){
+ const [cart,setCart]=useState<Item[]>([]);const [language,setLanguage]=useState<"en"|"es">("es");const [ready,setReady]=useState(false);
+ useEffect(()=>{try{const raw=localStorage.getItem("beulahairs_cart");const data=raw?JSON.parse(raw):[];setCart(Array.isArray(data)?data.filter((x)=>x&&typeof x==="object"&&typeof x.productId==="string").map((x)=>({...x,price:Number(x.priceEUR??x.price)||0,currency:"EUR",quantity:Math.max(1,Math.min(20,Number(x.quantity)||1))})):[]);}catch{setCart([]);}finally{setReady(true);}},[]);
+ function save(next:Item[]){setCart(next);localStorage.setItem("beulahairs_cart",JSON.stringify(next));}
+ const total=useMemo(()=>cart.reduce((sum,item)=>sum+item.price*item.quantity,0),[cart]);
+ const t=language==="es"?{title:"Tu cesta",empty:"Tu cesta está vacía.",shop:"DESCUBRIR LA COLECCIÓN",remove:"Eliminar",total:"Total",checkout:"CONTINUAR CON EL PEDIDO"}:{title:"Your shopping bag",empty:"Your bag is currently empty.",shop:"EXPLORE THE COLLECTION",remove:"Remove",total:"Total",checkout:"CONTINUE TO ORDER"};
+ return <main className="min-h-screen bg-[#faf7f2]"><header className="flex items-center justify-between border-b border-[#e9dfd5] px-6 py-5 md:px-12"><Link href="/" className="font-serif text-xl tracking-[.2em] text-[#512333]">BEULAHAIRS</Link><button onClick={()=>setLanguage(language==="es"?"en":"es")} className="border border-[#cdbdb2] px-3 py-2 text-xs">{language==="es"?"EN":"ES"}</button></header><section className="mx-auto max-w-4xl px-5 py-16"><p className="text-[9px] tracking-[.25em] text-[#b99a6a]">BEULAHAIRS · SPAIN</p><h1 className="mb-10 mt-4 font-serif text-4xl text-[#512333]">{t.title}</h1>{!ready?<p className="py-12 text-center text-[#756963]">…</p>:cart.length===0?<div className="bg-white p-12 text-center"><p className="mb-8 text-[#756963]">{t.empty}</p><Link href="/shop" className="inline-block bg-[#512333] px-8 py-4 text-xs tracking-widest text-white">{t.shop}</Link></div>:<div className="bg-white p-6 md:p-9">{cart.map((item,index)=><div key={item.productId+"-"+index} className="flex flex-wrap items-center gap-5 border-b border-[#eee6df] py-6">{item.image?<img src={item.image} alt={language==="es"?item.spanish:item.name} className="h-28 w-24 object-cover"/>:<div className="h-28 w-24 bg-[#eee6df]"/>}<div className="min-w-0 flex-1"><h2 className="font-serif text-xl text-[#512333]">{language==="es"?item.spanish:item.name}</h2><p className="mt-2 text-sm">{new Intl.NumberFormat(language==="es"?"es-ES":"en-IE",{style:"currency",currency:"EUR"}).format(item.price)}</p><div className="mt-3 flex items-center gap-3"><button onClick={()=>save(cart.map((x,i)=>i===index?{...x,quantity:Math.max(1,x.quantity-1)}:x))} aria-label="Decrease quantity" className="border px-3 py-1">−</button><span>{item.quantity}</span><button onClick={()=>save(cart.map((x,i)=>i===index?{...x,quantity:Math.min(20,x.quantity+1)}:x))} aria-label="Increase quantity" className="border px-3 py-1">+</button></div></div><button onClick={()=>save(cart.filter((_,i)=>i!==index))} className="text-xs text-[#8b4b53] underline">{t.remove}</button></div>)}<div className="mt-8 flex flex-wrap items-center justify-between gap-5"><p className="font-serif text-2xl text-[#512333]">{t.total}: {new Intl.NumberFormat(language==="es"?"es-ES":"en-IE",{style:"currency",currency:"EUR"}).format(total)}</p><Link href="/checkout" className="bg-[#512333] px-9 py-4 text-xs tracking-widest text-white">{t.checkout}</Link></div><p className="mt-5 text-xs leading-6 text-[#756963]">{language==="es"?"No se realiza ningún pago en línea. Confirmaremos contigo los detalles del pedido y el pago.":"No online payment is taken. We will confirm your order and payment arrangements directly."}</p></div>}</section><footer className="bg-[#351722] p-8 text-center text-xs tracking-widest text-white">BEULAHAIRS · SPAIN © {new Date().getFullYear()}</footer></main>;
 }
