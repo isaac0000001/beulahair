@@ -3,6 +3,13 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 
+const COUNTRY_CODES = "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
+
+function getCountryOptions(language: "en" | "es") {
+  const names = new Intl.DisplayNames([language === "es" ? "es" : "en"], { type: "region" });
+  return COUNTRY_CODES.map((code) => ({ code, name: names.of(code) || code })).sort((a, b) => a.name.localeCompare(b.name, language));
+}
+
 type Customer = {
   id: string;
   fullName: string;
@@ -14,7 +21,8 @@ type Customer = {
 export default function AccountPage() {
   const [language, setLanguage] = useState<"en" | "es">("en");
   const [mode, setMode] = useState<"login" | "register">("login");
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [form, setForm] = useState({ name: "", email: "", password: "", country: "ES" });
+  const countries = getCountryOptions(language);
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -26,6 +34,7 @@ export default function AccountPage() {
     login: "Login",
     register: "Create Account",
     name: "Full Name",
+    country: "Country",
     email: "Email Address",
     password: "Password",
     submit: "CONTINUE",
@@ -40,6 +49,7 @@ export default function AccountPage() {
     login: "Iniciar Sesión",
     register: "Crear Cuenta",
     name: "Nombre Completo",
+    country: "País",
     email: "Correo Electrónico",
     password: "Contraseña",
     submit: "CONTINUAR",
@@ -87,6 +97,7 @@ export default function AccountPage() {
             email: form.email,
             password: form.password,
             preferredLanguage: language,
+            country: form.country,
           }
         : { email: form.email, password: form.password };
 
@@ -103,7 +114,7 @@ export default function AccountPage() {
       }
 
       setCustomer(data.customer as Customer);
-      setForm({ name: "", email: "", password: "" });
+      setForm({ name: "", email: "", password: "", country: "ES" });
       setNotice(mode === "register"
         ? (data.verificationEmailSent
             ? (language === "en" ? "Your account is ready. Please check your email to verify your address." : "Tu cuenta está lista. Revisa tu correo para verificar la dirección.")
@@ -233,6 +244,24 @@ export default function AccountPage() {
                       onChange={(event) => setForm({ ...form, name: event.target.value })}
                       className="w-full border p-4"
                     />
+                  </div>
+                )}
+
+                {mode === "register" && (
+                  <div>
+                    <label htmlFor="account-country" className="block text-sm mb-2">{t.country}</label>
+                    <select
+                      id="account-country"
+                      required
+                      autoComplete="country-name"
+                      value={form.country}
+                      onChange={(event) => setForm({ ...form, country: event.target.value })}
+                      className="w-full border bg-white p-4"
+                    >
+                      {countries.map((country) => (
+                        <option key={country.code} value={country.code}>{country.name}</option>
+                      ))}
+                    </select>
                   </div>
                 )}
 
