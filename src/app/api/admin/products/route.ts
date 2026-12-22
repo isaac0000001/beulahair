@@ -14,12 +14,12 @@ export async function GET() {
   if (!admin) return NextResponse.json({ error: "Administrator sign-in required." }, { status: 401 });
   try {
     const sql = getDb();
-    const products = await sql\`
+    const products = await sql`
       SELECT id, slug, name_en, name_es, description_en, description_es, category,
              price_eur, price_ngn, stock_quantity, image_url, is_active, is_featured,
              created_at, updated_at
       FROM products ORDER BY created_at DESC
-    \`;
+    `;
     return NextResponse.json({ products });
   } catch {
     return NextResponse.json({ error: "Unable to load product inventory." }, { status: 500 });
@@ -49,21 +49,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Please provide valid bilingual product details, category, prices and stock." }, { status: 400 });
     }
     const sql = getDb();
-    const rows = await sql\`
+    const rows = await sql`
       INSERT INTO products
         (slug, name_en, name_es, description_en, description_es, category,
          price_eur, price_ngn, stock_quantity, image_url, is_active, is_featured)
       VALUES
-        (\${slug}, \${nameEn}, \${nameEs}, \${descriptionEn}, \${descriptionEs}, \${category},
-         \${priceEUR}, \${priceNGN}, \${stock}, \${imageUrl || null},
-         \${body.isActive !== false}, \${body.isFeatured === true})
+        (${slug}, ${nameEn}, ${nameEs}, ${descriptionEn}, ${descriptionEs}, ${category},
+         ${priceEUR}, ${priceNGN}, ${stock}, ${imageUrl || null},
+         ${body.isActive !== false}, ${body.isFeatured === true})
       RETURNING *
-    \`;
-    await sql\`
+    `;
+    await sql`
       INSERT INTO audit_logs (actor_admin_id, action, entity_type, entity_id, details)
-      VALUES (\${admin.id}::uuid, 'product_created', 'product', \${rows[0].id}::uuid,
-        jsonb_build_object('slug', \${slug}, 'name_en', \${nameEn}))
-    \`;
+      VALUES (${admin.id}::uuid, 'product_created', 'product', ${rows[0].id}::uuid,
+        jsonb_build_object('slug', ${slug}, 'name_en', ${nameEn}))
+    `;
     return NextResponse.json({ ok: true, product: rows[0] }, { status: 201 });
   } catch (error) {
     const e = error as { code?: string };
