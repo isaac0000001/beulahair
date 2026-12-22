@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
+import SiteHeader from "@/components/site-header";
 
 export default function ContactPage() {
   const [language,setLanguage]=useState<"en"|"es">("en");
@@ -25,7 +26,7 @@ export default function ContactPage() {
   }
   return <main className="min-h-screen bg-[#FAF7F2] px-5 py-12">
     <div className="mx-auto max-w-2xl">
-      <div className="flex justify-between"><Link href="/" className="text-sm text-[#542536]">← Beulahairs home</Link><button onClick={()=>setLanguage(language==="en"?"es":"en")} className="text-sm text-[#542536]">{language==="en"?"ESPAÑOL":"ENGLISH"}</button></div>
+      <SiteHeader />
       <p className="mt-8 text-sm uppercase tracking-widest text-[#C6A15B]">We are here to help</p>
       <h1 className="mt-3 font-serif text-4xl text-[#542536]">{t.title}</h1>
       <p className="mt-3 text-gray-600">{t.intro}</p>
