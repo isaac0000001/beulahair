@@ -1,5 +1,6 @@
 "use client";
 
+import { useSiteLanguage } from "@/components/use-site-language";
 import {FormEvent,useEffect,useMemo,useState} from "react";
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
@@ -7,7 +8,7 @@ import SiteHeader from "@/components/site-header";
 type CartItem={productId:string;name:string;spanish:string;price:number;priceEUR?:number;quantity:number};
 type Form={name:string;email:string;phone:string;city:string;address:string;notes:string};
 export default function CheckoutPage(){
- const [language,setLanguage]=useState<"en"|"es">("es");const [cart,setCart]=useState<CartItem[]>([]);const [form,setForm]=useState<Form>({name:"",email:"",phone:"",city:"",address:"",notes:""});const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [orderNumber,setOrderNumber]=useState("");
+ const [language,setLanguage]=useSiteLanguage("es");const [cart,setCart]=useState<CartItem[]>([]);const [form,setForm]=useState<Form>({name:"",email:"",phone:"",city:"",address:"",notes:""});const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [orderNumber,setOrderNumber]=useState("");
  useEffect(()=>{try{const raw=localStorage.getItem("beulahairs_cart");const items=raw?JSON.parse(raw):[];setCart(Array.isArray(items)?items.filter((x)=>x&&typeof x.productId==="string").map((x)=>({...x,price:Number(x.priceEUR??x.price)||0,quantity:Math.max(1,Math.min(20,Number(x.quantity)||1))})):[]);}catch{setCart([]);}},[]);
  const total=useMemo(()=>cart.reduce((sum,item)=>sum+item.price*item.quantity,0),[cart]);
  const t=language==="es"?{title:"Finalizar pedido",name:"Nombre completo",email:"Correo electrónico",phone:"Teléfono",city:"Ciudad",address:"Dirección de entrega en España",notes:"Información adicional",submit:"ENVIAR PEDIDO",success:"¡Hemos recibido tu pedido!",message:"Nos pondremos en contacto contigo para confirmar los detalles de entrega y pago. No se ha realizado ningún pago en línea.",back:"Volver a la tienda",empty:"Tu cesta está vacía.",payment:"Pago directo: coordinaremos contigo el método de pago antes de confirmar el pedido."}:{title:"Complete your order",name:"Full name",email:"Email address",phone:"Phone number",city:"City",address:"Delivery address in Spain",notes:"Additional information",submit:"SUBMIT ORDER",success:"Your order has been received!",message:"We will contact you to confirm delivery and payment details. No online payment has been taken.",back:"Return to shop",empty:"Your shopping bag is empty.",payment:"Direct payment: we will agree the payment method with you before confirming the order."};
