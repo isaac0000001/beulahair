@@ -1,11 +1,12 @@
 "use client";
 
+import { useSiteLanguage } from "@/components/use-site-language";
 import {FormEvent,useState} from "react";
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
 
 export default function AppointmentsPage(){
- const [language,setLanguage]=useState<"en"|"es">("es");const [form,setForm]=useState({name:"",email:"",phone:"",service:"Wig installation",date:"",time:"",notes:""});const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [success,setSuccess]=useState(false);
+ const [language,setLanguage]=useSiteLanguage("es");const [form,setForm]=useState({name:"",email:"",phone:"",service:"Wig installation",date:"",time:"",notes:""});const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [success,setSuccess]=useState(false);
  const t=language==="es"?{title:"Reserva tu cita",intro:"Cuéntanos qué necesitas. Nuestro equipo se pondrá en contacto para confirmar la disponibilidad.",name:"Nombre completo",email:"Correo electrónico",phone:"Teléfono / WhatsApp",service:"Servicio",date:"Fecha preferida",time:"Hora preferida",notes:"Información adicional",submit:"SOLICITAR CITA",success:"Hemos recibido tu solicitud.",message:"Nuestro equipo se pondrá en contacto para confirmar tu cita.",back:"Volver al inicio"}:{title:"Book your appointment",intro:"Tell us what you need. Our team will contact you to confirm availability.",name:"Full name",email:"Email address",phone:"Phone / WhatsApp",service:"Service",date:"Preferred date",time:"Preferred time",notes:"Additional information",submit:"REQUEST APPOINTMENT",success:"Your request has been received.",message:"Our team will contact you to confirm your appointment.",back:"Return home"};
  const todayParts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
  const today=`${todayParts.find(p=>p.type==="year")?.value}-${todayParts.find(p=>p.type==="month")?.value}-${todayParts.find(p=>p.type==="day")?.value}`;
