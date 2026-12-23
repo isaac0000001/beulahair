@@ -1,5 +1,6 @@
 "use client";
 
+import { useSiteLanguage } from "@/components/use-site-language";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
@@ -7,7 +8,7 @@ import SiteHeader from "@/components/site-header";
 type Product={id:string;slug:string;name:string;nameEn:string;nameEs:string;description:string;descriptionEn:string;descriptionEs:string;category:string;priceEUR:number;stock:number;imageUrl:string|null;featured:boolean};
 
 export default function Shop(){
- const [language,setLanguage]=useState<"en"|"es">("es");
+ const [language,setLanguage]=useSiteLanguage("es");
  const [products,setProducts]=useState<Product[]>([]);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
