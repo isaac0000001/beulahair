@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
     const existing = await sql`
       SELECT checkout_url FROM payment_transactions
       WHERE order_id = ${order.id}::uuid AND provider = 'worldpay'
-        AND status IN ('created', 'pending') AND checkout_url IS NOT NULL
+        AND payment_method = 'card' AND status IN ('created', 'pending') AND checkout_url IS NOT NULL
       ORDER BY created_at DESC LIMIT 1
     `;
     if (existing[0]?.checkout_url) {
