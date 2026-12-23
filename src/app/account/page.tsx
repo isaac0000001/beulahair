@@ -1,5 +1,6 @@
 "use client";
 
+import { useSiteLanguage } from "@/components/use-site-language";
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
@@ -20,7 +21,7 @@ type Customer = {
 };
 
 export default function AccountPage() {
-  const [language, setLanguage] = useState<"en" | "es">("en");
+  const [language, setLanguage] = useSiteLanguage("en");
   const [mode, setMode] = useState<"login" | "register">("login");
   const [form, setForm] = useState({ name: "", email: "", password: "", country: "ES" });
   const countries = getCountryOptions(language);
