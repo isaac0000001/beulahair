@@ -28,7 +28,7 @@ export default function CheckoutResultClient({ order }: { order: string }) {
     }
   }
 
-  const es = typeof navigator !== "undefined" && navigator.language.toLowerCase().startsWith("es");
+  const es = true;
   const heading = status === "paid" ? (es ? "Pago confirmado" : "Payment confirmed")
     : status === "failed" ? (es ? "Pago no aprobado" : "Payment not approved")
     : (es ? "Verifica tu pago" : "Verify your payment");
