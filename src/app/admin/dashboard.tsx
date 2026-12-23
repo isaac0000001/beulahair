@@ -150,7 +150,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
                   <option value="wigs">Wigs</option><option value="human-hair">Human hair</option><option value="extensions">Extensions</option><option value="hair-care">Hair care</option><option value="accessories">Accessories</option>
                 </select>
                 </label><div className="grid grid-cols-2 gap-3">
-                  <label className="block text-sm font-semibold">Price in euros (€)<input required aria-label="Price in euros" type="number" min="0" step="0.01" placeholder="0.00" value={form.priceEUR} onChange={e => setForm({...form,priceEUR:e.target.value})} className="min-w-0 rounded-lg border p-3" />
+                  <label className="block text-sm font-semibold">Price in euros (€)<input required aria-label="Price in euros" type="number" min="0" step="0.01" placeholder="0.00" value={form.priceEUR} onChange={e => setForm({...form,priceEUR:e.target.value})} className="min-w-0 rounded-lg border p-3" /></label>
                   <label className="block text-sm font-semibold">Price in naira (₦)<input required aria-label="Price in naira" type="number" min="0" step="0.01" placeholder="0" value={form.priceNGN} onChange={e => setForm({...form,priceNGN:e.target.value})} className="min-w-0 rounded-lg border p-3" />
                 </label></div>
                 <label className="block text-sm font-semibold">Available quantity (stock)<input required aria-label="Available quantity" type="number" min="0" step="1" placeholder="Enter number available" value={form.stock} onChange={e => setForm({...form,stock:e.target.value})} className="w-full rounded-lg border p-3" />
