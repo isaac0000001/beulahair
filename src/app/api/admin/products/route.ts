@@ -37,13 +37,12 @@ export async function POST(request: NextRequest) {
     const descriptionEs = typeof body.descriptionEs === "string" ? body.descriptionEs.trim() : "";
     const category = typeof body.category === "string" ? body.category : "";
     const priceEUR = Number(body.priceEUR);
-    const priceNGN = Number(body.priceNGN);
     const stock = Number(body.stock);
     const imageUrl = typeof body.imageUrl === "string" ? body.imageUrl.trim() : "";
     const slug = slugify(typeof body.slug === "string" && body.slug.trim() ? body.slug : nameEn);
     if (nameEn.length < 2 || nameEn.length > 180 || nameEs.length < 2 || nameEs.length > 180 ||
         !categories.includes(category) || !slug ||
-        !Number.isFinite(priceEUR) || priceEUR < 0 || !Number.isFinite(priceNGN) || priceNGN < 0 ||
+        !Number.isFinite(priceEUR) || priceEUR < 0 ||
         !Number.isInteger(stock) || stock < 0 ||
         (imageUrl && (!/^https:\/\/.+/i.test(imageUrl) || imageUrl.length > 2000))) {
       return NextResponse.json({ error: "Please provide valid bilingual product details, category, prices and stock." }, { status: 400 });
@@ -55,7 +54,7 @@ export async function POST(request: NextRequest) {
          price_eur, price_ngn, stock_quantity, image_url, is_active, is_featured)
       VALUES
         (${slug}, ${nameEn}, ${nameEs}, ${descriptionEn}, ${descriptionEs}, ${category},
-         ${priceEUR}, ${priceNGN}, ${stock}, ${imageUrl || null},
+         ${priceEUR}, 0, ${stock}, ${imageUrl || null},
          ${body.isActive !== false}, ${body.isFeatured === true})
       RETURNING *
     `;
