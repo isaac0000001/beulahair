@@ -1,10 +1,11 @@
 "use client";
 
+import { useSiteLanguage } from "@/components/use-site-language";
 import { FormEvent, useState } from "react";
 import SiteHeader from "@/components/site-header";
 
 export default function ContactPage() {
-  const [language,setLanguage]=useState<"en"|"es">("en");
+  const [language,setLanguage]=useSiteLanguage("en");
   const [sent,setSent]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
