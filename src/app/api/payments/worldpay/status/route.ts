@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
     const response = await fetch(queryUrl, {
       headers: {
         Authorization: `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`,
-        Accept: "application/json",
+        Accept: "application/vnd.worldpay.payment-queries-v1.hal+json",
       },
       cache: "no-store",
       signal: AbortSignal.timeout(12000),
