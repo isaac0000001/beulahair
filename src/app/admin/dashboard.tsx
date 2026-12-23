@@ -129,7 +129,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <p className="text-xs uppercase tracking-[4px] text-[#C6A15B]">Business management</p>
         <h1 className="mt-2 font-serif text-4xl text-[#542536]">Admin dashboard</h1>
-        <p className="mt-2 max-w-2xl text-base leading-7 text-gray-600">You do not need computer skills to use this page. Choose a section, fill in the boxes and press the large Save button. Your changes are saved to the shop.</p>
+        <p className="mt-2 max-w-2xl text-base leading-7 text-gray-600">This page is designed for everyday shop staff. Choose Products to add or change items. Fill in the boxes and press Save. You do not need to use GitHub or write code.</p>
         <nav className="mt-7 flex gap-2 overflow-x-auto pb-2">
           {tabs.map(item => <button key={item} onClick={() => setTab(item)} className={`whitespace-nowrap rounded-lg px-4 py-3 text-sm ${tab === item ? "bg-[#542536] text-white" : "border bg-white"}`}>{item}</button>)}
         </nav>
@@ -141,28 +141,28 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
             </div>
             {tab === "Products" && <section className="grid gap-6 lg:grid-cols-[minmax(280px,0.8fr)_1.2fr]">
               <form onSubmit={saveProduct} className="space-y-3 rounded-xl border border-[#E8D8C3] bg-white p-5">
-                <h2 className="text-xl font-semibold">{editing ? "Edit a product" : "Add a new product"}</h2><p className="text-sm leading-6 text-gray-600">Follow the steps below. Fields marked required must be completed.</p>
-                <label className="block text-sm font-semibold">1. Product name in English<input required aria-label="Product name in English" placeholder="Example: Black Curly Wig" value={form.nameEn} onChange={e => setForm({...form,nameEn:e.target.value})} className="w-full rounded-lg border p-3" />
-                <input required placeholder="Product name (Spanish)" value={form.nameEs} onChange={e => setForm({...form,nameEs:e.target.value})} className="w-full rounded-lg border p-3" />
-                <textarea placeholder="Description (English)" value={form.descriptionEn} onChange={e => setForm({...form,descriptionEn:e.target.value})} className="w-full rounded-lg border p-3" rows={3} />
-                <textarea placeholder="Description (Spanish)" value={form.descriptionEs} onChange={e => setForm({...form,descriptionEs:e.target.value})} className="w-full rounded-lg border p-3" rows={3} />
-                <select value={form.category} onChange={e => setForm({...form,category:e.target.value})} className="w-full rounded-lg border bg-white p-3">
+                <h2 className="text-xl font-semibold">{editing ? "Edit product" : "Add a new product"}</h2><p className="rounded-lg bg-[#F3F8E8] p-3 text-sm leading-6 text-gray-700">Simple steps: enter the product names, descriptions, category, prices and stock. Then press the large Save button.</p>
+                <label className="block text-sm font-semibold">Product name in English<input required aria-label="Product name in English" placeholder="Example: Black Curly Wig" value={form.nameEn} onChange={e => setForm({...form,nameEn:e.target.value})} className="w-full rounded-lg border p-3" />
+                </label><label className="block text-sm font-semibold">Product name in Spanish<input required aria-label="Product name in Spanish" placeholder="Nombre del producto en español" value={form.nameEs} onChange={e => setForm({...form,nameEs:e.target.value})} className="w-full rounded-lg border p-3" />
+                </label><label className="block text-sm font-semibold">Description in English<textarea aria-label="Description in English" placeholder="Describe the product in English" value={form.descriptionEn} onChange={e => setForm({...form,descriptionEn:e.target.value})} className="w-full rounded-lg border p-3" rows={3} />
+                </label><label className="block text-sm font-semibold">Description in Spanish<textarea aria-label="Description in Spanish" placeholder="Describe el producto en español" value={form.descriptionEs} onChange={e => setForm({...form,descriptionEs:e.target.value})} className="w-full rounded-lg border p-3" rows={3} />
+                </label><label className="block text-sm font-semibold">Product category<select aria-label="Product category" value={form.category} onChange={e => setForm({...form,category:e.target.value})} className="w-full rounded-lg border bg-white p-3">
                   <option value="wigs">Wigs</option><option value="human-hair">Human hair</option><option value="extensions">Extensions</option><option value="hair-care">Hair care</option><option value="accessories">Accessories</option>
                 </select>
-                <div className="grid grid-cols-2 gap-3">
-                  <input required type="number" min="0" step="0.01" placeholder="Price EUR" value={form.priceEUR} onChange={e => setForm({...form,priceEUR:e.target.value})} className="min-w-0 rounded-lg border p-3" />
-                  <input required type="number" min="0" step="0.01" placeholder="Price NGN" value={form.priceNGN} onChange={e => setForm({...form,priceNGN:e.target.value})} className="min-w-0 rounded-lg border p-3" />
-                </div>
-                <input required type="number" min="0" step="1" placeholder="Stock quantity" value={form.stock} onChange={e => setForm({...form,stock:e.target.value})} className="w-full rounded-lg border p-3" />
-                <input type="url" placeholder="Product image URL (https)" value={form.imageUrl} onChange={e => setForm({...form,imageUrl:e.target.value})} className="w-full rounded-lg border p-3" />
-                <label className="flex gap-2 text-sm"><input type="checkbox" checked={form.isActive} onChange={e => setForm({...form,isActive:e.target.checked})} /> Visible in shop</label>
+                </label><div className="grid grid-cols-2 gap-3">
+                  <label className="block text-sm font-semibold">Price in euros (€)<input required aria-label="Price in euros" type="number" min="0" step="0.01" placeholder="0.00" value={form.priceEUR} onChange={e => setForm({...form,priceEUR:e.target.value})} className="min-w-0 rounded-lg border p-3" />
+                  <label className="block text-sm font-semibold">Price in naira (₦)<input required aria-label="Price in naira" type="number" min="0" step="0.01" placeholder="0" value={form.priceNGN} onChange={e => setForm({...form,priceNGN:e.target.value})} className="min-w-0 rounded-lg border p-3" />
+                </label></div>
+                <label className="block text-sm font-semibold">Available quantity (stock)<input required aria-label="Available quantity" type="number" min="0" step="1" placeholder="Enter number available" value={form.stock} onChange={e => setForm({...form,stock:e.target.value})} className="w-full rounded-lg border p-3" />
+                </label><label className="block text-sm font-semibold">Product photo link<input aria-label="Product photo link" type="url" placeholder="Paste a secure image link (https://)" value={form.imageUrl} onChange={e => setForm({...form,imageUrl:e.target.value})} className="w-full rounded-lg border p-3" />
+                </label><p className="rounded-lg bg-amber-50 p-3 text-sm leading-6 text-amber-900">Note: uploading a photo directly from your phone is not available yet. This field currently accepts an image link.</p><label className="flex min-h-12 items-center gap-3 text-base"><input className="h-5 w-5" type="checkbox" checked={form.isActive} onChange={e => setForm({...form,isActive:e.target.checked})} /> Visible in shop</label>
                 <label className="flex min-h-12 items-center gap-3 text-base"><input className="h-5 w-5" type="checkbox" checked={form.isFeatured} onChange={e => setForm({...form,isFeatured:e.target.checked})} /> Featured product</label>
                 <button className="w-full rounded-xl bg-[#542536] p-4 text-base font-semibold text-white">{editing ? "SAVE PRODUCT CHANGES" : "SAVE NEW PRODUCT"}</button>
-                {editing && <button type="button" onClick={() => {setEditing(null);setForm(blank);}} className="w-full rounded-xl border p-4 text-base">CANCEL</button>}
+                {editing && <button type="button" onClick={() => {setEditing(null);setForm(blank);}} className="w-full rounded-lg border p-3">Cancel</button>}
               </form>
               <div className="space-y-3">
                 {products.map(p => <article key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E8D8C3] bg-white p-4">
-                  <div className="min-w-0">{p.name_en}</p><p className="text-sm text-gray-600">{p.name_es}</p><p className="text-sm text-gray-500">{p.category} · €{Number(p.price_eur).toFixed(2)} · ₦{Number(p.price_ngn).toLocaleString()} · Stock {p.stock_quantity}</p><p className="text-xs text-gray-400">{p.is_active ? "Visible" : "Hidden"}</p></div>
+                  <div className="min-w-0"><p className="font-semibold">{p.name_en}</p><p className="text-sm text-gray-500">{p.category} · €{Number(p.price_eur).toFixed(2)} · ₦{Number(p.price_ngn).toLocaleString()} · Stock {p.stock_quantity}</p><p className="text-xs text-gray-400">{p.is_active ? "Visible" : "Hidden"}</p></div>
                   <div className="flex gap-2"><button onClick={() => editProduct(p)} className="rounded-lg border px-3 py-2 text-sm">Edit</button><button onClick={() => archiveProduct(p.id)} className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-700">Hide</button></div>
                 </article>)}
                 {!products.length && <p className="rounded-xl bg-white p-6 text-gray-500">No products yet. Add your first product.</p>}
