@@ -1,12 +1,13 @@
 "use client";
 
+import { useSiteLanguage } from "@/components/use-site-language";
 import {useEffect,useMemo,useState} from "react";
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
 
 type Item={productId:string;name:string;spanish:string;price:number;currency?:string;image:string;quantity:number};
 export default function CartPage(){
- const [cart,setCart]=useState<Item[]>([]);const [language,setLanguage]=useState<"en"|"es">("es");const [ready,setReady]=useState(false);
+ const [cart,setCart]=useState<Item[]>([]);const [language,setLanguage]=useSiteLanguage("es");const [ready,setReady]=useState(false);
  useEffect(()=>{try{const raw=localStorage.getItem("beulahairs_cart");const data=raw?JSON.parse(raw):[];setCart(Array.isArray(data)?data.filter((x)=>x&&typeof x==="object"&&typeof x.productId==="string").map((x)=>({...x,price:Number(x.priceEUR??x.price)||0,currency:"EUR",quantity:Math.max(1,Math.min(20,Number(x.quantity)||1))})):[]);}catch{setCart([]);}finally{setReady(true);}},[]);
  function save(next:Item[]){setCart(next);localStorage.setItem("beulahairs_cart",JSON.stringify(next));}
  const total=useMemo(()=>cart.reduce((sum,item)=>sum+item.price*item.quantity,0),[cart]);
