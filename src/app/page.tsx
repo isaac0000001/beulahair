@@ -1,5 +1,6 @@
 "use client";
 
+import { useSiteLanguage } from "@/components/use-site-language";
 import { useState } from "react";
 
 const copy = {
@@ -31,7 +32,7 @@ const categories = [
 ] as const;
 
 export default function Home() {
-  const [language,setLanguage] = useState<"en"|"es">("es");
+  const [language,setLanguage] = useSiteLanguage("es");
   const t = copy[language];
   return <main className="min-h-screen overflow-hidden">
     <div className="announcement-bar">{t.note}</div>
