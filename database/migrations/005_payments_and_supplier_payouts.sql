@@ -1,11 +1,11 @@
--- Beulahairs payment and supplier payout foundation.
--- This migration stores provider references and masked card metadata only.
--- It never stores card numbers, CVV, bank account credentials, or API secrets.
+-- Beulahairs Worldpay customer payment foundation.
+-- Stores provider references and masked card metadata only.
+-- Never stores card numbers, CVV, bank account credentials, or API secrets.
 
 CREATE TABLE IF NOT EXISTS payment_transactions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_id UUID NOT NULL REFERENCES orders(id) ON DELETE RESTRICT,
-  provider VARCHAR(20) NOT NULL CHECK (provider IN ('worldpay')),
+  provider VARCHAR(20) NOT NULL CHECK (provider = 'worldpay'),
   provider_reference VARCHAR(180),
   idempotency_key VARCHAR(120) NOT NULL UNIQUE,
   amount NUMERIC(14,2) NOT NULL CHECK (amount > 0),
@@ -45,7 +45,7 @@ CREATE INDEX IF NOT EXISTS idx_customer_payment_methods_customer
 
 CREATE TABLE IF NOT EXISTS payment_webhook_events (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  provider VARCHAR(20) NOT NULL CHECK (provider IN ('worldpay', 'airwallex')),
+  provider VARCHAR(20) NOT NULL CHECK (provider = 'worldpay'),
   provider_event_id VARCHAR(240) NOT NULL,
   event_type VARCHAR(160) NOT NULL,
   payload_sha256 CHAR(64) NOT NULL,
@@ -59,63 +59,7 @@ CREATE TABLE IF NOT EXISTS payment_webhook_events (
 CREATE INDEX IF NOT EXISTS idx_payment_webhook_events_status
   ON payment_webhook_events(processing_status, received_at);
 
-CREATE TABLE IF NOT EXISTS suppliers (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  legal_name VARCHAR(200) NOT NULL,
-  entity_type VARCHAR(12) NOT NULL CHECK (entity_type IN ('personal', 'company')),
-  country_code CHAR(2) NOT NULL,
-  contact_email VARCHAR(254),
-  status VARCHAR(20) NOT NULL DEFAULT 'pending'
-    CHECK (status IN ('pending', 'verified', 'suspended')),
-  airwallex_beneficiary_id VARCHAR(180),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (airwallex_beneficiary_id)
-);
-
-CREATE INDEX IF NOT EXISTS idx_suppliers_status
-  ON suppliers(status, country_code);
-
-CREATE TABLE IF NOT EXISTS supplier_payouts (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  supplier_id UUID NOT NULL REFERENCES suppliers(id) ON DELETE RESTRICT,
-  provider VARCHAR(20) NOT NULL DEFAULT 'airwallex' CHECK (provider = 'airwallex'),
-  provider_transfer_id VARCHAR(180) UNIQUE,
-  idempotency_key VARCHAR(120) NOT NULL UNIQUE,
-  invoice_reference VARCHAR(120) NOT NULL,
-  source_amount NUMERIC(14,2) NOT NULL CHECK (source_amount > 0),
-  source_currency CHAR(3) NOT NULL CHECK (source_currency IN ('EUR', 'USD', 'GBP')),
-  target_amount NUMERIC(14,2) CHECK (target_amount IS NULL OR target_amount > 0),
-  target_currency CHAR(3) NOT NULL,
-  status VARCHAR(24) NOT NULL DEFAULT 'draft'
-    CHECK (status IN ('draft', 'pending_approval', 'approved', 'processing', 'completed', 'failed', 'rejected', 'cancelled')),
-  requested_by UUID REFERENCES admin_users(id) ON DELETE SET NULL,
-  approved_by UUID REFERENCES admin_users(id) ON DELETE SET NULL,
-  approved_at TIMESTAMPTZ,
-  completed_at TIMESTAMPTZ,
-  failure_code VARCHAR(100),
-  failure_message TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  CHECK (requested_by IS NULL OR approved_by IS NULL OR requested_by <> approved_by)
-);
-
-CREATE INDEX IF NOT EXISTS idx_supplier_payouts_supplier
-  ON supplier_payouts(supplier_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_supplier_payouts_status
-  ON supplier_payouts(status, created_at DESC);
-
 DROP TRIGGER IF EXISTS trg_payment_transactions_updated_at ON payment_transactions;
 CREATE TRIGGER trg_payment_transactions_updated_at
   BEFORE UPDATE ON payment_transactions
-  FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-
-DROP TRIGGER IF EXISTS trg_suppliers_updated_at ON suppliers;
-CREATE TRIGGER trg_suppliers_updated_at
-  BEFORE UPDATE ON suppliers
-  FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-
-DROP TRIGGER IF EXISTS trg_supplier_payouts_updated_at ON supplier_payouts;
-CREATE TRIGGER trg_supplier_payouts_updated_at
-  BEFORE UPDATE ON supplier_payouts
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
