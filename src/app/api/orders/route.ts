@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentCustomer } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { sendOrderNotification } from "@/lib/order-email";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,7 +41,6 @@ export async function POST(request: NextRequest) {
     }
 
     const customer = await getCurrentCustomer();
-    const currency = "EUR";
     const sql = getDb();
     const result = await sql`
       WITH requested_raw AS MATERIALIZED (
@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
           'BEU-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12)),
           ${customer?.id ?? null}::uuid, ${name}, ${email}, ${phone},
           ${city} || ', ' || ${address},
-          ${country}, ${currency},
+          ${country}, 'EUR',
           SUM(v.price_eur * v.quantity),
           0,
           SUM(v.price_eur * v.quantity),
@@ -105,8 +105,47 @@ export async function POST(request: NextRequest) {
     if (!result.length) {
       return NextResponse.json({ error: "One or more items are unavailable or no longer have enough stock. Please refresh your cart." }, { status: 409 });
     }
-    return NextResponse.json({ ok: true, order: result[0] }, { status: 201 });
-  } catch {
+
+    const createdOrder = result[0];
+    // Email delivery is best-effort: a mail outage must never undo a valid customer order.
+    try {
+      const [orderItems, adminUsers] = await Promise.all([
+        sql`
+          SELECT product_name, quantity, unit_price, line_total
+          FROM order_items WHERE order_id = ${createdOrder.id}::uuid ORDER BY created_at ASC
+        `,
+        sql`
+          SELECT email FROM admin_users
+          WHERE status = 'active'
+          ORDER BY CASE WHEN role = 'owner' THEN 0 ELSE 1 END, created_at ASC
+          LIMIT 5
+        `,
+      ]);
+      const recipients = adminUsers
+        .map((admin: { email?: string }) => String(admin.email || "").trim().toLowerCase())
+        .filter((adminEmail: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail));
+
+      await sendOrderNotification({
+        recipients,
+        orderNumber: String(createdOrder.order_number),
+        customerName: name,
+        customerEmail: email,
+        customerPhone: phone,
+        deliveryAddress: `${city}, ${address}`,
+        country,
+        total: createdOrder.total,
+        currency: "EUR",
+        paymentStatus: String(createdOrder.payment_status || "not_paid"),
+        createdAt: createdOrder.created_at,
+        items: orderItems as Array<{ product_name: string; quantity: number; unit_price: string | number; line_total: string | number }>,
+      });
+    } catch (emailError) {
+      console.error("Order was saved, but notification preparation failed:", emailError);
+    }
+
+    return NextResponse.json({ ok: true, order: createdOrder }, { status: 201 });
+  } catch (error) {
+    console.error("Order creation failed:", error);
     return NextResponse.json({ error: "We could not place your order. Please try again." }, { status: 500 });
   }
 }
