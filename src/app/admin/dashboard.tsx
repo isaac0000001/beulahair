@@ -151,14 +151,43 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
   async function saveProduct(event: FormEvent) {
     event.preventDefault();
     setNotice("");
-    const response = await fetch(editing ? `/api/admin/products/${editing}` : "/api/admin/products", {
-      method: editing ? "PATCH" : "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
-    const data = await response.json();
-    if (!response.ok) { setNotice(data.error || "Could not save product."); return; }
-    setForm(blank); setEditing(null); setNotice("Product saved."); await loadAll();
+    let productToSave = { ...form };
+    setTranslating(true);
+    try {
+      // Complete missing Spanish fields before submitting. This avoids a race
+      // when the user taps Save immediately after leaving an English field.
+      if (!productToSave.nameEs.trim() || (productToSave.descriptionEn.trim() && !productToSave.descriptionEs.trim())) {
+        const translationResponse = await fetch("/api/admin/translate", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: productToSave.nameEs.trim() ? "" : productToSave.nameEn,
+            description: productToSave.descriptionEs.trim() ? "" : productToSave.descriptionEn,
+          }),
+        });
+        const translationData = await translationResponse.json();
+        if (!translationResponse.ok) throw new Error(translationData.error || "Spanish translation could not be completed. Please enter the Spanish fields manually.");
+        productToSave = {
+          ...productToSave,
+          nameEs: productToSave.nameEs.trim() || translationData.name || "",
+          descriptionEs: productToSave.descriptionEs.trim() || translationData.description || "",
+        };
+        setForm(productToSave);
+      }
+      if (!productToSave.nameEs.trim()) throw new Error("Please enter the product name in Spanish before saving.");
+      setNotice("Saving product…");
+      const response = await fetch(editing ? `/api/admin/products/${editing}` : "/api/admin/products", {
+        method: editing ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(productToSave),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not save product.");
+      setForm(blank); setEditing(null); setNotice("Product saved successfully."); await loadAll();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not save product. Please try again.");
+    } finally {
+      setTranslating(false);
+    }
   }
 
   async function archiveProduct(id: string) {
@@ -228,7 +257,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
                 <label className="block text-sm font-semibold">Available quantity (stock)<input required aria-label="Available quantity" type="number" min="0" step="1" placeholder="Enter number available" value={form.stock} onChange={e => setForm({...form,stock:e.target.value})} className="w-full rounded-lg border p-3" />
                 </label><div className="space-y-2"><label className="block text-sm font-semibold">Attach product photo from your phone</label><input aria-label="Choose product photo from phone" type="file" accept="image/*" disabled={uploadingPhoto} onChange={e => { void uploadProductPhoto(e.target.files?.[0]); e.currentTarget.value = ""; }} className="w-full rounded-lg border bg-white p-3 text-sm" /><p className="text-xs leading-5 text-gray-500">Choose an existing photo from your phone Gallery or a file from Files. The camera will not open. The image is resized before saving.</p>{uploadingPhoto && <p className="text-sm text-[#542536]">Preparing photo…</p>}{form.imageUrl && <div className="flex items-center gap-3 rounded-lg border p-2"><img src={form.imageUrl} alt="Product preview" className="h-20 w-20 rounded-lg object-cover" /><span className="text-sm text-green-700">Photo attached</span><button type="button" onClick={() => setForm({...form,imageUrl:""})} className="ml-auto text-sm text-red-700">Remove</button></div>}</div><label className="flex min-h-12 items-center gap-3 text-base"><input className="h-5 w-5" type="checkbox" checked={form.isActive} onChange={e => setForm({...form,isActive:e.target.checked})} /> Visible in shop</label>
                 <label className="flex min-h-12 items-center gap-3 text-base"><input className="h-5 w-5" type="checkbox" checked={form.isFeatured} onChange={e => setForm({...form,isFeatured:e.target.checked})} /> Featured product</label>
-                <button className="w-full rounded-xl bg-[#542536] p-4 text-base font-semibold text-white">{editing ? "SAVE PRODUCT CHANGES" : "SAVE NEW PRODUCT"}</button>
+                <button disabled={translating || uploadingPhoto} className="w-full rounded-xl bg-[#542536] p-4 text-base font-semibold text-white disabled:opacity-60">{translating ? "PLEASE WAIT…" : editing ? "SAVE PRODUCT CHANGES" : "SAVE NEW PRODUCT"}</button>
                 {editing && <button type="button" onClick={() => {setEditing(null);setForm(blank);}} className="w-full rounded-lg border p-3">Cancel</button>}
               </form>
               <div className="space-y-3">
