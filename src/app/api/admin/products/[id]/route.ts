@@ -28,7 +28,7 @@ export async function PATCH(request: NextRequest, context: Context) {
         !["wigs", "human-hair", "extensions", "hair-care", "accessories"].includes(category) ||
         !Number.isFinite(priceEUR) || priceEUR < 0 ||
         !Number.isInteger(stock) || stock < 0 ||
-        (imageUrl && (!/^https:\/\/.+/i.test(imageUrl) || imageUrl.length > 2000))) {
+        (imageUrl && !((/^https:\/\/.+/i.test(imageUrl) && imageUrl.length <= 2000) || (/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(imageUrl) && imageUrl.length <= 900000)))) {
       return NextResponse.json({ error: "Please provide valid product details." }, { status: 400 });
     }
     const sql = getDb();
