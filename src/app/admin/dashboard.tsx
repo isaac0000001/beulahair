@@ -30,6 +30,8 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
   const [discountForm, setDiscountForm] = useState({ code: "", type: "percentage", value: "", currency: "EUR", descriptionEn: "", descriptionEs: "" });
+  const [translating, setTranslating] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   async function loadAll() {
     setLoading(true);
@@ -73,6 +75,60 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
       imageUrl: product.image_url || "", isActive: product.is_active, isFeatured: product.is_featured,
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function translateProductFields() {
+    const name = form.nameEn.trim();
+    const description = form.descriptionEn.trim();
+    if (!name && !description) { setNotice("Enter an English product name or description first."); return; }
+    setTranslating(true); setNotice("");
+    try {
+      const response = await fetch("/api/admin/translate", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, description }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Translation failed.");
+      setForm(current => ({
+        ...current,
+        nameEs: data.name || current.nameEs,
+        descriptionEs: data.description || current.descriptionEs,
+      }));
+      setNotice("Spanish translation added. Please review it before saving.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Translation failed. Please try again.");
+    } finally { setTranslating(false); }
+  }
+
+  async function uploadProductPhoto(file?: File) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { setNotice("Please choose an image file."); return; }
+    if (file.size > 12 * 1024 * 1024) { setNotice("Choose an image smaller than 12 MB."); return; }
+    setUploadingPhoto(true); setNotice("");
+    try {
+      const image = new Image();
+      const objectUrl = URL.createObjectURL(file);
+      await new Promise<void>((resolve, reject) => {
+        image.onload = () => resolve();
+        image.onerror = () => reject(new Error("Could not open this image."));
+        image.src = objectUrl;
+      });
+      const maxSide = 1200;
+      const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Photo processing is not supported on this device.");
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(objectUrl);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+      if (dataUrl.length > 900000) throw new Error("This photo is still too large. Choose a smaller image.");
+      setForm(current => ({ ...current, imageUrl: dataUrl }));
+      setNotice("Photo attached. Save the product to store it.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not attach photo.");
+    } finally { setUploadingPhoto(false); }
   }
 
   async function saveProduct(event: FormEvent) {
@@ -143,9 +199,9 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
               <form onSubmit={saveProduct} className="space-y-3 rounded-xl border border-[#E8D8C3] bg-white p-5">
                 <h2 className="text-xl font-semibold">{editing ? "Edit product" : "Add a new product"}</h2><p className="rounded-lg bg-[#F3F8E8] p-3 text-sm leading-6 text-gray-700">Simple steps: enter the product names, descriptions, category, price in euros and stock. Then press the large Save button.</p>
                 <label className="block text-sm font-semibold">Product name in English<input required aria-label="Product name in English" placeholder="Example: Black Curly Wig" value={form.nameEn} onChange={e => setForm({...form,nameEn:e.target.value})} className="w-full rounded-lg border p-3" />
-                </label><label className="block text-sm font-semibold">Product name in Spanish<input required aria-label="Product name in Spanish" placeholder="Nombre del producto en español" value={form.nameEs} onChange={e => setForm({...form,nameEs:e.target.value})} className="w-full rounded-lg border p-3" />
+                </label><div className="flex flex-wrap items-center justify-between gap-2"><label className="block text-sm font-semibold">Product name in Spanish</label><button type="button" disabled={translating} onClick={translateProductFields} className="rounded-lg border border-[#C6A15B] px-3 py-2 text-xs font-semibold text-[#542536] disabled:opacity-50">{translating ? "Translating…" : "Translate English to Spanish"}</button></div><input required aria-label="Product name in Spanish" placeholder="Nombre del producto en español" value={form.nameEs} onChange={e => setForm({...form,nameEs:e.target.value})} className="w-full rounded-lg border p-3" />
                 </label><label className="block text-sm font-semibold">Description in English<textarea aria-label="Description in English" placeholder="Describe the product in English" value={form.descriptionEn} onChange={e => setForm({...form,descriptionEn:e.target.value})} className="w-full rounded-lg border p-3" rows={3} />
-                </label><label className="block text-sm font-semibold">Description in Spanish<textarea aria-label="Description in Spanish" placeholder="Describe el producto en español" value={form.descriptionEs} onChange={e => setForm({...form,descriptionEs:e.target.value})} className="w-full rounded-lg border p-3" rows={3} />
+                </label><div className="flex flex-wrap items-center justify-between gap-2"><label className="block text-sm font-semibold">Description in Spanish</label><button type="button" disabled={translating} onClick={translateProductFields} className="rounded-lg border border-[#C6A15B] px-3 py-2 text-xs font-semibold text-[#542536] disabled:opacity-50">{translating ? "Translating…" : "Fill Spanish translation"}</button></div><textarea aria-label="Description in Spanish" placeholder="Describe el producto en español" value={form.descriptionEs} onChange={e => setForm({...form,descriptionEs:e.target.value})} className="w-full rounded-lg border p-3" rows={3} />
                 </label><label className="block text-sm font-semibold">Product category<select aria-label="Product category" value={form.category} onChange={e => setForm({...form,category:e.target.value})} className="w-full rounded-lg border bg-white p-3">
                   <option value="wigs">Wigs</option><option value="human-hair">Human hair</option><option value="extensions">Extensions</option><option value="hair-care">Hair care</option><option value="accessories">Accessories</option>
                 </select>
