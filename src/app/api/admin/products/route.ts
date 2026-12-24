@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
         !categories.includes(category) || !slug ||
         !Number.isFinite(priceEUR) || priceEUR < 0 ||
         !Number.isInteger(stock) || stock < 0 ||
-        (imageUrl && (!/^https:\/\/.+/i.test(imageUrl) || imageUrl.length > 2000))) {
+        (imageUrl && !((/^https:\/\/.+/i.test(imageUrl) && imageUrl.length <= 2000) || (/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(imageUrl) && imageUrl.length <= 900000)))) {
       return NextResponse.json({ error: "Please provide valid bilingual product details, category, prices and stock." }, { status: 400 });
     }
     const sql = getDb();
