@@ -100,6 +100,23 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
     } finally { setTranslating(false); }
   }
 
+  async function translateOnBlur(field: "name" | "description") {
+    const english = field === "name" ? form.nameEn.trim() : form.descriptionEn.trim();
+    const spanish = field === "name" ? form.nameEs.trim() : form.descriptionEs.trim();
+    if (!english || spanish) return;
+    try {
+      const response = await fetch("/api/admin/translate", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(field === "name" ? { name: english } : { description: english }),
+      });
+      const data = await response.json();
+      if (!response.ok) return;
+      setForm(current => field === "name"
+        ? { ...current, nameEs: current.nameEs || data.name || "" }
+        : { ...current, descriptionEs: current.descriptionEs || data.description || "" });
+    } catch { /* Manual translation button remains available if the service is offline. */ }
+  }
+
   async function uploadProductPhoto(file?: File) {
     if (!file) return;
     if (!file.type.startsWith("image/")) { setNotice("Please choose an image file."); return; }
@@ -198,9 +215,9 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
             {tab === "Products" && <section className="grid gap-6 lg:grid-cols-[minmax(280px,0.8fr)_1.2fr]">
               <form onSubmit={saveProduct} className="space-y-3 rounded-xl border border-[#E8D8C3] bg-white p-5">
                 <h2 className="text-xl font-semibold">{editing ? "Edit product" : "Add a new product"}</h2><p className="rounded-lg bg-[#F3F8E8] p-3 text-sm leading-6 text-gray-700">Simple steps: enter the product names, descriptions, category, price in euros and stock. Then press the large Save button.</p>
-                <label className="block text-sm font-semibold">Product name in English<input required aria-label="Product name in English" placeholder="Example: Black Curly Wig" value={form.nameEn} onChange={e => setForm({...form,nameEn:e.target.value})} className="w-full rounded-lg border p-3" />
+                <label className="block text-sm font-semibold">Product name in English<input required aria-label="Product name in English" placeholder="Example: Black Curly Wig" value={form.nameEn} onChange={e => setForm({...form,nameEn:e.target.value})} onBlur={() => void translateOnBlur("name")} className="w-full rounded-lg border p-3" />
                 </label><div className="flex flex-wrap items-center justify-between gap-2"><label className="block text-sm font-semibold">Product name in Spanish</label><button type="button" disabled={translating} onClick={translateProductFields} className="rounded-lg border border-[#C6A15B] px-3 py-2 text-xs font-semibold text-[#542536] disabled:opacity-50">{translating ? "Translating…" : "Translate English to Spanish"}</button></div><input required aria-label="Product name in Spanish" placeholder="Nombre del producto en español" value={form.nameEs} onChange={e => setForm({...form,nameEs:e.target.value})} className="w-full rounded-lg border p-3" />
-                <label className="block text-sm font-semibold">Description in English<textarea aria-label="Description in English" placeholder="Describe the product in English" value={form.descriptionEn} onChange={e => setForm({...form,descriptionEn:e.target.value})} className="w-full rounded-lg border p-3" rows={3} />
+                <label className="block text-sm font-semibold">Description in English<textarea aria-label="Description in English" placeholder="Describe the product in English" value={form.descriptionEn} onChange={e => setForm({...form,descriptionEn:e.target.value})} onBlur={() => void translateOnBlur("description")} className="w-full rounded-lg border p-3" rows={3} />
                 </label><div className="flex flex-wrap items-center justify-between gap-2"><label className="block text-sm font-semibold">Description in Spanish</label><button type="button" disabled={translating} onClick={translateProductFields} className="rounded-lg border border-[#C6A15B] px-3 py-2 text-xs font-semibold text-[#542536] disabled:opacity-50">{translating ? "Translating…" : "Fill Spanish translation"}</button></div><textarea aria-label="Description in Spanish" placeholder="Describe el producto en español" value={form.descriptionEs} onChange={e => setForm({...form,descriptionEs:e.target.value})} className="w-full rounded-lg border p-3" rows={3} />
                 <label className="block text-sm font-semibold">Product category<select aria-label="Product category" value={form.category} onChange={e => setForm({...form,category:e.target.value})} className="w-full rounded-lg border bg-white p-3">
                   <option value="wigs">Wigs</option><option value="human-hair">Human hair</option><option value="extensions">Extensions</option><option value="hair-care">Hair care</option><option value="accessories">Accessories</option>
