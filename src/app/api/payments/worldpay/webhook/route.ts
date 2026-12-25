@@ -15,8 +15,8 @@ type WorldpayEvent = {
   };
 };
 
-function validSignature(rawBody: string, header: string, secret: string, expectedKeyId: string) {
-  const digest = createHmac("sha256", secret).update(rawBody, "utf8").digest();
+function validSignature(rawBody: Buffer, header: string, secret: string, expectedKeyId: string) {
+  const digest = createHmac("sha256", secret).update(rawBody).digest();
   return header.split(",").some((part) => {
     const match = part.trim().match(/^(\d+)\/SHA256\/([A-Za-z0-9_+/=-]+)$/);
     if (!match || match[1] !== expectedKeyId) return false;
@@ -38,12 +38,33 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const rawBody = await request.text();
-    if (!rawBody || Buffer.byteLength(rawBody, "utf8") > 65536) {
-      return NextResponse.json({ error: "Invalid webhook payload." }, { status: 400 });
+    const declaredLength = Number(request.headers.get("content-length") ?? "0");
+    if (Number.isFinite(declaredLength) && declaredLength > 65536) {
+      return NextResponse.json({ error: "Webhook payload is too large." }, { status: 413 });
     }
+    const reader = request.body?.getReader();
+    if (!reader) return NextResponse.json({ error: "Webhook payload is missing." }, { status: 400 });
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        totalBytes += value.byteLength;
+        if (totalBytes > 65536) {
+          await reader.cancel();
+          return NextResponse.json({ error: "Webhook payload is too large." }, { status: 413 });
+        }
+        chunks.push(value);
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    if (totalBytes === 0) return NextResponse.json({ error: "Webhook payload is empty." }, { status: 400 });
+    const rawBytes = Buffer.concat(chunks.map((chunk) => Buffer.from(chunk)));
+    const rawBody = rawBytes.toString("utf8");
     const signature = request.headers.get("Event-Signature") ?? "";
-    if (!signature || !validSignature(rawBody, signature, secret, keyId)) {
+    if (!signature || !validSignature(rawBytes, signature, secret, keyId)) {
       return NextResponse.json({ error: "Invalid Worldpay event signature." }, { status: 400 });
     }
 
@@ -60,7 +81,7 @@ export async function POST(request: NextRequest) {
     }
 
     const sql = getDb();
-    const payloadHash = createHash("sha256").update(rawBody, "utf8").digest("hex");
+    const payloadHash = createHash("sha256").update(rawBytes).digest("hex");
     const inserted = await sql`
       INSERT INTO payment_webhook_events
         (provider, provider_event_id, event_type, payload_sha256, processing_status)
