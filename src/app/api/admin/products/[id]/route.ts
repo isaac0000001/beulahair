@@ -32,6 +32,16 @@ export async function PATCH(request: NextRequest, context: Context) {
       return NextResponse.json({ error: "Please provide valid product details." }, { status: 400 });
     }
     const sql = getDb();
+    const inventory = await sql`
+      SELECT reserved_stock FROM products WHERE id = ${id}::uuid LIMIT 1
+    `;
+    if (!inventory.length) return NextResponse.json({ error: "Product not found." }, { status: 404 });
+    if (stock < Number(inventory[0].reserved_stock)) {
+      return NextResponse.json(
+        { error: "Stock cannot be reduced below the quantity already reserved for customer checkouts." },
+        { status: 409 }
+      );
+    }
     const rows = await sql`
       UPDATE products SET
         name_en = ${nameEn}, name_es = ${nameEs},
