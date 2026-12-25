@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     if (fullName.length < 2 || fullName.length > 160) {
       return NextResponse.json({ error: "Enter your full name." }, { status: 400 });
     }
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
       return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
     }
     if (password.length < 12 || password.length > 128) {
