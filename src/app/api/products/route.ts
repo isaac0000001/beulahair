@@ -14,6 +14,9 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Invalid product category." }, { status: 400 });
     }
     const sql = getDb();
+    const rawOffset = Number(request.nextUrl.searchParams.get("offset") || 0);
+    const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.floor(rawOffset)) : 0;
+    const pageSize = 24;
     const rows = category
       ? await sql`
           SELECT id, slug, name_en, name_es, description_en, description_es,
@@ -21,6 +24,7 @@ export async function GET(request: NextRequest) {
           FROM products
           WHERE is_active = TRUE AND category = ${category}
           ORDER BY is_featured DESC, created_at DESC
+          LIMIT ${pageSize + 1} OFFSET ${offset}
         `
       : await sql`
           SELECT id, slug, name_en, name_es, description_en, description_es,
@@ -28,8 +32,10 @@ export async function GET(request: NextRequest) {
           FROM products
           WHERE is_active = TRUE
           ORDER BY is_featured DESC, created_at DESC
+          LIMIT ${pageSize + 1} OFFSET ${offset}
         `;
-    const products = rows.map((p) => ({
+    const hasMore = rows.length > pageSize;
+    const products = rows.slice(0, pageSize).map((p) => ({
       id: p.id, slug: p.slug,
       name: language === "es" ? p.name_es : p.name_en,
       description: language === "es" ? p.description_es : p.description_en,
@@ -40,7 +46,7 @@ export async function GET(request: NextRequest) {
       stock: Number(p.stock_quantity), imageUrl: p.image_url,
       featured: p.is_featured,
     }));
-    return NextResponse.json({ products });
+    return NextResponse.json({ products, hasMore }, { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120" } });
   } catch {
     return NextResponse.json({ error: "Unable to load products." }, { status: 500 });
   }
