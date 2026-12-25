@@ -1,22 +1,29 @@
-# Authentication rate limiting
+# API rate limiting
 
 Beulahairs uses PostgreSQL-backed fixed-window rate limits so limits work across serverless instances and hosting providers.
 
 ## Current limits
 
-- Admin sign-in: 20 attempts per client address and 8 attempts per normalized email in 15 minutes.
-- Customer registration: 20 attempts per client address and 5 attempts per normalized email in one hour.
-- Excess requests receive HTTP 429 and a Retry-After header.
+| Endpoint | Client-address limit | Email limit | Window |
+|---|---:|---:|---:|
+| Admin sign-in | 20 | 8 | 15 minutes |
+| Customer registration | 20 | 5 | 1 hour |
+| Appointment requests | 10 | 5 | 1 hour |
+| Contact submissions | 10 | 5 | 1 hour |
+| Order creation | 10 | 5 | 15 minutes |
+| Worldpay checkout initiation | 20 | 10 | 15 minutes |
+
+Excess requests receive HTTP 429 and a `Retry-After` header. Limits are applied by both client address and normalized email where an email is supplied.
 
 Rate-limit bucket identifiers are SHA-256 hashed before storage. Raw IP addresses and email addresses are not written to the rate-limit table. The counters are updated atomically in PostgreSQL, avoiding per-instance in-memory limits.
 
 ## Deployment
 
-Apply `database/migrations/010_durable_api_rate_limits.sql` after migration 009 and before deploying this branch. The existing protected maintenance endpoint also removes expired rate-limit buckets:
+Apply `database/migrations/010_durable_api_rate_limits.sql` after migration 009 and before deploying code that uses these limits. The existing protected maintenance endpoint also removes expired rate-limit buckets:
 
 `POST /api/cron/release-stock-reservations`
 
-Keep the existing five-minute scheduler and CRON_SECRET configuration. If the maintenance endpoint is not scheduled, expired buckets remain until their keys are used again; schedule it as documented in `INVENTORY_RESERVATIONS.md`.
+Keep the five-minute scheduler and `CRON_SECRET` configuration. If the maintenance endpoint is not scheduled, expired buckets remain until their keys are used again; schedule it as documented in `INVENTORY_RESERVATIONS.md`.
 
 ## Operational note
 
