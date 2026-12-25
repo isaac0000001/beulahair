@@ -4,6 +4,9 @@ ALTER TABLE products
   ADD COLUMN IF NOT EXISTS reserved_stock INTEGER NOT NULL DEFAULT 0
   CHECK (reserved_stock >= 0);
 
+ALTER TABLE orders
+  ADD COLUMN IF NOT EXISTS inventory_review_required BOOLEAN NOT NULL DEFAULT FALSE;
+
 CREATE TABLE IF NOT EXISTS order_stock_reservations (
   order_id UUID PRIMARY KEY REFERENCES orders(id) ON DELETE RESTRICT,
   items JSONB NOT NULL CHECK (jsonb_typeof(items) = 'array'),
