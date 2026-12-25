@@ -104,6 +104,14 @@ export async function POST(request: NextRequest) {
 
     const amount = details?.amount?.value;
     const currency = details?.amount?.currencyCode;
+    const isCapturedEvent = eventType === "sentForSettlement" || eventType === "settled";
+    if (isCapturedEvent && (amount === undefined || amount === null || currency !== "EUR")) {
+      await sql`
+        UPDATE payment_webhook_events SET processing_status = 'failed'
+        WHERE id = ${webhookEventId}::uuid
+      `;
+      return NextResponse.json({ error: "Worldpay capture event is missing its EUR amount." }, { status: 409 });
+    }
     if (amount !== undefined && amount !== null &&
         (Number(amount) !== Math.round(Number(payment.amount) * 100) || currency !== payment.currency)) {
       await sql`
