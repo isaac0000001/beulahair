@@ -115,7 +115,7 @@ export async function POST(request: NextRequest) {
         expiryURL: `${origin}/checkout/result?status=expired&order=${encodeURIComponent(order.order_number)}`,
       },
       locale: "es",
-      expiry: "3600",
+      expiry: "1800",
       riskData: { account: { type: "guestUser", email: order.customer_email } },
     };
 
