@@ -56,6 +56,8 @@ export async function POST(request: NextRequest) {
 
     const customer = await getCurrentCustomer();
     const sql = getDb();
+    // Expired holds are released before checking availability for this new order.
+    await sql`SELECT release_expired_order_stock_reservations()`;
     const result = await sql`
       WITH requested_raw AS MATERIALIZED (
         SELECT product_id::uuid AS product_id, quantity::integer AS quantity
@@ -67,7 +69,7 @@ export async function POST(request: NextRequest) {
         FROM requested_raw GROUP BY product_id
       ),
       locked_products AS MATERIALIZED (
-        SELECT p.id, p.name_en, p.price_eur, p.stock_quantity, r.quantity
+        SELECT p.id, p.name_en, p.price_eur, p.stock_quantity, p.reserved_stock, r.quantity
         FROM requested r
         JOIN products p ON p.id = r.product_id
         WHERE p.is_active = TRUE
@@ -75,11 +77,11 @@ export async function POST(request: NextRequest) {
         FOR UPDATE OF p
       ),
       valid_products AS MATERIALIZED (
-        SELECT * FROM locked_products WHERE stock_quantity >= quantity
+        SELECT * FROM locked_products WHERE stock_quantity - reserved_stock >= quantity
       ),
       stock_updated AS (
         UPDATE products p
-        SET stock_quantity = p.stock_quantity - v.quantity
+        SET reserved_stock = p.reserved_stock + v.quantity
         FROM valid_products v
         WHERE p.id = v.id
           AND (SELECT COUNT(*) FROM valid_products) = (SELECT COUNT(*) FROM requested)
@@ -112,6 +114,17 @@ export async function POST(request: NextRequest) {
           v.price_eur * v.quantity
         FROM order_created o CROSS JOIN valid_products v
         RETURNING id
+      ),
+      reservation_created AS (
+        INSERT INTO order_stock_reservations (order_id, items, expires_at)
+        SELECT o.id,
+          jsonb_agg(jsonb_build_object('product_id', v.id, 'quantity', v.quantity)),
+          NOW() + INTERVAL '30 minutes'
+        FROM order_created o
+        CROSS JOIN valid_products v
+        CROSS JOIN (SELECT COUNT(*) AS item_count FROM items_created) item_guard
+        GROUP BY o.id
+        RETURNING order_id
       )
       SELECT o.* FROM order_created o
     `;
