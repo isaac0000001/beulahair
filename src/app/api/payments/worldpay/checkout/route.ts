@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { getDb } from "@/lib/db";
+import { getClientAddress, isRateLimited } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,6 +39,18 @@ export async function POST(request: NextRequest) {
     if (!/^BEU-[A-F0-9]{12}$/i.test(orderNumber) ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
       return NextResponse.json({ error: "Invalid order details." }, { status: 400 });
+    }
+
+    const clientAddress = getClientAddress(request);
+    const [ipLimited, emailLimited] = await Promise.all([
+      isRateLimited(`worldpay:checkout:ip:${clientAddress}`, 20, 900),
+      isRateLimited(`worldpay:checkout:email:${email}`, 10, 900),
+    ]);
+    if (ipLimited || emailLimited) {
+      return NextResponse.json(
+        { error: "Too many payment attempts. Please wait before trying again." },
+        { status: 429, headers: { "Retry-After": "900" } }
+      );
     }
 
     const sql = getDb();

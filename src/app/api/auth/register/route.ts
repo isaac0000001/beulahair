@@ -2,12 +2,21 @@ import { NextRequest, NextResponse } from "next/server";
 import { createCustomerSession, hashPassword } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { createEmailVerificationToken, sendVerificationEmail } from "@/lib/email-verification";
+import { getClientAddress, isRateLimited } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   try {
+    const address = getClientAddress(request);
+    if (await isRateLimited(`customer-register:ip:${address}`, 20, 60 * 60)) {
+      return NextResponse.json(
+        { error: "Too many registration attempts. Please try again later." },
+        { status: 429, headers: { "Retry-After": "3600" } }
+      );
+    }
+
     const body = await request.json();
     const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
@@ -15,6 +24,13 @@ export async function POST(request: NextRequest) {
     const phone = typeof body.phone === "string" ? body.phone.trim() : null;
     const country = typeof body.country === "string" ? body.country.trim() : null;
     const preferredLanguage = body.preferredLanguage === "es" ? "es" : "en";
+
+    if (await isRateLimited(`customer-register:email:${email || "missing"}`, 5, 60 * 60)) {
+      return NextResponse.json(
+        { error: "Too many registration attempts for this email. Please try again later." },
+        { status: 429, headers: { "Retry-After": "3600" } }
+      );
+    }
 
     if (fullName.length < 2 || fullName.length > 160) {
       return NextResponse.json({ error: "Enter your full name." }, { status: 400 });

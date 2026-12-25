@@ -2,15 +2,32 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyPassword } from "@/lib/auth";
 import { createAdminSession } from "@/lib/admin-auth";
 import { getDb } from "@/lib/db";
+import { getClientAddress, isRateLimited } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   try {
+    const address = getClientAddress(request);
+    if (await isRateLimited(`admin-login:ip:${address}`, 20, 15 * 60)) {
+      return NextResponse.json(
+        { error: "Too many sign-in attempts. Please wait 15 minutes and try again." },
+        { status: 429, headers: { "Retry-After": "900" } }
+      );
+    }
+
     const body = await request.json();
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
+
+    if (await isRateLimited(`admin-login:email:${email || "missing"}`, 8, 15 * 60)) {
+      return NextResponse.json(
+        { error: "Too many sign-in attempts. Please wait 15 minutes and try again." },
+        { status: 429, headers: { "Retry-After": "900" } }
+      );
+    }
+
     if (!email || !password || email.length > 254 || password.length > 128) {
       return NextResponse.json({ error: "Email or password is incorrect." }, { status: 401 });
     }
