@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
+import { getClientAddress, isRateLimited } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,6 +18,18 @@ export async function GET(request: NextRequest) {
   if (!/^BEU-[A-F0-9]{12}$/i.test(orderNumber) ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
     return NextResponse.json({ error: "Enter the email address used for this order." }, { status: 400 });
+  }
+
+  const clientAddress = getClientAddress(request);
+  const [ipLimited, emailLimited] = await Promise.all([
+    isRateLimited(`worldpay:status:ip:${clientAddress}`, 30, 300),
+    isRateLimited(`worldpay:status:email:${email}`, 10, 300),
+  ]);
+  if (ipLimited || emailLimited) {
+    return NextResponse.json(
+      { error: "Too many payment verification requests. Please wait before checking again." },
+      { status: 429, headers: { "Retry-After": "300" } }
+    );
   }
 
   try {
