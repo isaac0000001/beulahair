@@ -21,7 +21,7 @@ function verifyStripeSignature(payload: string, header: string, secret: string):
   if (!timestamp || !/^\d+$/.test(timestamp) || !signatures.length) return false;
   const age = Math.abs(Math.floor(Date.now() / 1000) - Number(timestamp));
   if (age > 300) return false;
-  const expected = createHmac("sha256", secret).update(\`\${timestamp}.\${payload}\`).digest();
+  const expected = createHmac("sha256", secret).update(`${timestamp}.${payload}`).digest();
   return signatures.some((signature) => {
     if (!/^[a-f0-9]{64}$/i.test(signature)) return false;
     const supplied = Buffer.from(signature, "hex");
@@ -32,19 +32,19 @@ function verifyStripeSignature(payload: string, header: string, secret: string):
 async function markPaid(sql: ReturnType<typeof getDb>, payment: Record<string, unknown>) {
   const orderId = String(payment.order_id);
   const paymentId = String(payment.id);
-  const committed = await sql\`SELECT commit_order_stock_reservation(\${orderId}::uuid) AS committed\`;
-  await sql\`
+  const committed = await sql`SELECT commit_order_stock_reservation(${orderId}::uuid) AS committed`;
+  await sql`
     UPDATE payment_transactions
     SET status = 'paid', paid_at = COALESCE(paid_at, NOW())
-    WHERE id = \${paymentId}::uuid AND status <> 'refunded'
-  \`;
-  await sql\`
+    WHERE id = ${paymentId}::uuid AND status <> 'refunded'
+  `;
+  await sql`
     UPDATE orders
     SET payment_status = 'paid',
-        status = CASE WHEN \${Boolean(committed[0]?.committed)} THEN status ELSE 'pending' END,
-        inventory_review_required = CASE WHEN \${Boolean(committed[0]?.committed)} THEN inventory_review_required ELSE TRUE END
-    WHERE id = \${orderId}::uuid AND payment_status <> 'refunded'
-  \`;
+        status = CASE WHEN ${Boolean(committed[0]?.committed)} THEN status ELSE 'pending' END,
+        inventory_review_required = CASE WHEN ${Boolean(committed[0]?.committed)} THEN inventory_review_required ELSE TRUE END
+    WHERE id = ${orderId}::uuid AND payment_status <> 'refunded'
+  `;
 }
 
 export async function POST(request: NextRequest) {
@@ -86,21 +86,21 @@ export async function POST(request: NextRequest) {
 
     const sql = getDb();
     const payloadHash = createHash("sha256").update(payload).digest("hex");
-    const inserted = await sql\`
+    const inserted = await sql`
       INSERT INTO payment_webhook_events
         (provider, provider_event_id, event_type, payload_sha256, processing_status)
-      VALUES ('stripe', \${eventId}, \${eventType}, \${payloadHash}, 'received')
+      VALUES ('stripe', ${eventId}, ${eventType}, ${payloadHash}, 'received')
       ON CONFLICT (provider, provider_event_id) DO NOTHING
       RETURNING id
-    \`;
+    `;
     let webhookEventId = inserted[0]?.id;
     if (!webhookEventId) {
-      const existing = await sql\`
+      const existing = await sql`
         SELECT id, payload_sha256, processing_status
         FROM payment_webhook_events
-        WHERE provider = 'stripe' AND provider_event_id = \${eventId}
+        WHERE provider = 'stripe' AND provider_event_id = ${eventId}
         LIMIT 1
-      \`;
+      `;
       const prior = existing[0];
       if (!prior || prior.payload_sha256 !== payloadHash) {
         return NextResponse.json({ error: "Stripe event identifier conflict." }, { status: 409 });
@@ -111,15 +111,15 @@ export async function POST(request: NextRequest) {
       webhookEventId = prior.id;
     }
 
-    const payments = await sql\`
+    const payments = await sql`
       SELECT id, order_id, provider_reference, amount, currency, status
       FROM payment_transactions
-      WHERE id = \${paymentId}::uuid AND order_id = \${orderId}::uuid AND provider = 'stripe'
+      WHERE id = ${paymentId}::uuid AND order_id = ${orderId}::uuid AND provider = 'stripe'
       LIMIT 1
-    \`;
+    `;
     const payment = payments[0];
     if (!payment) {
-      await sql\`UPDATE payment_webhook_events SET processing_status = 'ignored', processed_at = NOW() WHERE id = \${webhookEventId}::uuid\`;
+      await sql`UPDATE payment_webhook_events SET processing_status = 'ignored', processed_at = NOW() WHERE id = ${webhookEventId}::uuid`;
       return NextResponse.json({ received: true, ignored: true });
     }
 
@@ -128,41 +128,41 @@ export async function POST(request: NextRequest) {
     const orderNumber = typeof metadata.order_number === "string" ? metadata.order_number : "";
     if (!Number.isSafeInteger(amount) || amount !== Math.round(Number(payment.amount) * 100) ||
         currency !== "EUR" || orderNumber !== String(payment.order_number) || !session.id.startsWith("cs_")) {
-      await sql\`UPDATE payment_webhook_events SET processing_status = 'failed' WHERE id = \${webhookEventId}::uuid\`;
+      await sql`UPDATE payment_webhook_events SET processing_status = 'failed' WHERE id = ${webhookEventId}::uuid`;
       return NextResponse.json({ error: "Stripe session amount, currency, or order reference mismatch." }, { status: 409 });
     }
 
-    await sql\`
+    await sql`
       UPDATE payment_transactions
-      SET provider_reference = \${session.id}, checkout_url = COALESCE(checkout_url, NULL)
-      WHERE id = \${payment.id}::uuid AND (provider_reference IS NULL OR provider_reference = \${session.id})
-    \`;
+      SET provider_reference = ${session.id}, checkout_url = COALESCE(checkout_url, NULL)
+      WHERE id = ${payment.id}::uuid AND (provider_reference IS NULL OR provider_reference = ${session.id})
+    `;
 
     if ((eventType === "checkout.session.completed" || eventType === "checkout.session.async_payment_succeeded") &&
         session.payment_status === "paid") {
       await markPaid(sql, payment);
     } else if (eventType === "checkout.session.completed" && session.payment_status !== "paid") {
-      await sql\`
+      await sql`
         UPDATE payment_transactions SET status = 'authorised'
-        WHERE id = \${payment.id}::uuid AND status NOT IN ('paid', 'refunded', 'failed', 'cancelled')
-      \`;
-      await sql\`
+        WHERE id = ${payment.id}::uuid AND status NOT IN ('paid', 'refunded', 'failed', 'cancelled')
+      `;
+      await sql`
         UPDATE orders SET payment_status = 'payment_arranged'
-        WHERE id = \${orderId}::uuid AND payment_status NOT IN ('paid', 'refunded')
-      \`;
+        WHERE id = ${orderId}::uuid AND payment_status NOT IN ('paid', 'refunded')
+      `;
     } else if (eventType === "checkout.session.async_payment_failed" || eventType === "checkout.session.expired") {
-      await sql\`SELECT release_order_stock_reservation(\${orderId}::uuid)\`;
-      await sql\`
+      await sql`SELECT release_order_stock_reservation(${orderId}::uuid)`;
+      await sql`
         UPDATE payment_transactions SET status = 'failed'
-        WHERE id = \${payment.id}::uuid AND status NOT IN ('paid', 'refunded')
-      \`;
-      await sql\`
+        WHERE id = ${payment.id}::uuid AND status NOT IN ('paid', 'refunded')
+      `;
+      await sql`
         UPDATE orders SET status = 'cancelled', payment_status = 'not_paid'
-        WHERE id = \${orderId}::uuid AND payment_status NOT IN ('paid', 'refunded')
-      \`;
+        WHERE id = ${orderId}::uuid AND payment_status NOT IN ('paid', 'refunded')
+      `;
     }
 
-    await sql\`UPDATE payment_webhook_events SET processing_status = 'processed', processed_at = NOW() WHERE id = \${webhookEventId}::uuid\`;
+    await sql`UPDATE payment_webhook_events SET processing_status = 'processed', processed_at = NOW() WHERE id = ${webhookEventId}::uuid`;
     return NextResponse.json({ received: true });
   } catch {
     return NextResponse.json({ error: "Stripe event could not be processed. Please retry." }, { status: 503 });
