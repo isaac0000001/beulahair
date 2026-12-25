@@ -133,6 +133,7 @@ export async function POST(request: NextRequest) {
       await sql`
         UPDATE orders
         SET payment_status = 'paid',
+            status = CASE WHEN ${Boolean(committed[0]?.committed)} THEN status ELSE 'pending' END,
             inventory_review_required = CASE
               WHEN ${Boolean(committed[0]?.committed)} THEN inventory_review_required
               ELSE TRUE
