@@ -113,7 +113,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Worldpay event amount or currency mismatch." }, { status: 409 });
     }
 
-    if (eventType === "settled") {
+    if (eventType === "sentForSettlement" || eventType === "settled") {
       await sql`
         UPDATE payment_transactions
         SET status = 'paid', paid_at = COALESCE(paid_at, NOW())
@@ -123,7 +123,7 @@ export async function POST(request: NextRequest) {
         UPDATE orders SET payment_status = 'paid'
         WHERE id = ${payment.order_id}::uuid AND payment_status <> 'refunded'
       `;
-    } else if (eventType === "authorized" || eventType === "authorised" || eventType === "sentForSettlement") {
+    } else if (eventType === "authorized" || eventType === "authorised") {
       await sql`
         UPDATE payment_transactions SET status = 'authorised'
         WHERE id = ${payment.id}::uuid AND status NOT IN ('paid', 'refunded', 'failed', 'cancelled')
