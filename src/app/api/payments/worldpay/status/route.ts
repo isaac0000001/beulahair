@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   const orderNumber = request.nextUrl.searchParams.get("order")?.trim() ?? "";
   const email = request.nextUrl.searchParams.get("email")?.trim().toLowerCase() ?? "";
   if (!/^BEU-[A-F0-9]{12}$/i.test(orderNumber) ||
-      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) {
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
     return NextResponse.json({ error: "Enter the email address used for this order." }, { status: 400 });
   }
 
