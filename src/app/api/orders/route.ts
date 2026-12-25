@@ -51,8 +51,8 @@ export async function POST(request: NextRequest) {
 
     const clientAddress = getClientAddress(request);
     const [ipLimited, emailLimited] = await Promise.all([
-      isRateLimited(\`order:create:ip:\${clientAddress}\`, 10, 900),
-      isRateLimited(\`order:create:email:\${email}\`, 5, 900),
+      isRateLimited(`order:create:ip:${clientAddress}`, 10, 900),
+      isRateLimited(`order:create:email:${email}`, 5, 900),
     ]);
     if (ipLimited || emailLimited) {
       return NextResponse.json(
@@ -63,11 +63,11 @@ export async function POST(request: NextRequest) {
 
     const customer = await getCurrentCustomer();
     const sql = getDb();
-    await sql\`SELECT release_expired_order_stock_reservations()\`;
-    const result = await sql\`
+    await sql`SELECT release_expired_order_stock_reservations()`;
+    const result = await sql`
       WITH requested_raw AS MATERIALIZED (
         SELECT product_id::uuid AS product_id, quantity::integer AS quantity
-        FROM jsonb_to_recordset(\${JSON.stringify(normalized)}::jsonb)
+        FROM jsonb_to_recordset(${JSON.stringify(normalized)}::jsonb)
           AS item(product_id text, quantity integer)
       ),
       requested AS MATERIALIZED (
@@ -101,16 +101,16 @@ export async function POST(request: NextRequest) {
         )
         SELECT
           'BEU-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12)),
-          \${customer?.id ?? null}::uuid, \${name}, \${email}, \${phone},
-          \${city} || ', ' || \${address},
-          \${country}, 'EUR',
+          ${customer?.id ?? null}::uuid, ${name}, ${email}, ${phone},
+          ${city} || ', ' || ${address},
+          ${country}, 'EUR',
           SUM(v.price_eur * v.quantity),
           0,
           SUM(v.price_eur * v.quantity),
-          \${notes}
+          ${notes}
         FROM valid_products v
         WHERE (SELECT COUNT(*) FROM stock_updated) = (SELECT COUNT(*) FROM requested)
-        GROUP BY \${customer?.id ?? null}::uuid
+        GROUP BY ${customer?.id ?? null}::uuid
         RETURNING id, order_number, total, currency, status, payment_status, created_at
       ),
       items_created AS (
@@ -131,7 +131,7 @@ export async function POST(request: NextRequest) {
         RETURNING order_id
       )
       SELECT o.* FROM order_created o
-    \`;
+    `;
 
     if (!result.length) {
       return NextResponse.json({ error: "One or more items are unavailable or no longer have enough stock. Please refresh your cart." }, { status: 409 });
@@ -140,16 +140,16 @@ export async function POST(request: NextRequest) {
     const createdOrder = result[0];
     try {
       const [orderItems, adminUsers] = await Promise.all([
-        sql\`
+        sql`
           SELECT product_name, quantity, unit_price, line_total
-          FROM order_items WHERE order_id = \${createdOrder.id}::uuid ORDER BY created_at ASC
-        \`,
-        sql\`
+          FROM order_items WHERE order_id = ${createdOrder.id}::uuid ORDER BY created_at ASC
+        `,
+        sql`
           SELECT email FROM admin_users
           WHERE status = 'active'
           ORDER BY CASE WHEN role = 'owner' THEN 0 ELSE 1 END, created_at ASC
           LIMIT 5
-        \`,
+        `,
       ]);
       const recipients = adminUsers
         .map((admin: { email?: string }) => String(admin.email || "").trim().toLowerCase())
@@ -160,7 +160,7 @@ export async function POST(request: NextRequest) {
         customerName: name,
         customerEmail: email,
         customerPhone: phone,
-        deliveryAddress: \`\${city}, \${address}\`,
+        deliveryAddress: `${city}, ${address}`,
         country,
         total: createdOrder.total,
         currency: "EUR",
