@@ -32,6 +32,45 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
   const [discountForm, setDiscountForm] = useState({ code: "", type: "percentage", value: "", currency: "EUR", descriptionEn: "", descriptionEs: "" });
   const [translating, setTranslating] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [admins, setAdmins] = useState<Row[]>([]);
+  const [adminForm, setAdminForm] = useState({ fullName: "", email: "", password: "" });
+  const [creatingAdmin, setCreatingAdmin] = useState(false);
+
+  useEffect(() => {
+    if (tab !== "Administrators" || admin.role !== "owner") return;
+    let active = true;
+    fetch("/api/admin/administrators", { cache: "no-store" })
+      .then(async response => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load administrators.");
+        if (active) setAdmins(data.administrators || []);
+      })
+      .catch(error => { if (active) setNotice(error instanceof Error ? error.message : "Could not load administrators."); });
+    return () => { active = false; };
+  }, [tab, admin.role]);
+
+  async function createAdministrator(event: FormEvent) {
+    event.preventDefault();
+    setCreatingAdmin(true);
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/administrators", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(adminForm),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not create administrator.");
+      setAdminForm({ fullName: "", email: "", password: "" });
+      setAdmins(current => [...current, data.administrator]);
+      setNotice("The second administrator account has been created successfully.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not create administrator.");
+    } finally {
+      setCreatingAdmin(false);
+    }
+  }
+
 
   async function loadAll() {
     setLoading(true);
@@ -218,7 +257,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
     setNotice("Discount created."); await loadAll();
   }
 
-  const tabs = ["Products", "Orders", "Appointments", "Customers", "Discounts", "Messages"];
+  const tabs = ["Products", "Orders", "Appointments", "Customers", "Discounts", "Messages", ...(admin.role === "owner" ? ["Administrators"] : [])];
   return (
     <main className="min-h-screen bg-[#FAF7F2] text-[#24191B]">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8D8C3] bg-white px-5 py-4">
@@ -272,6 +311,26 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
             {tab === "Appointments" && <section className="space-y-3">{appointments.map(a=><article key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-5"><div><h2 className="font-semibold">{a.customer_name} · {a.service}</h2><p className="text-sm text-gray-600">{a.customer_email} · {a.customer_phone} · {a.country}</p><p className="text-sm">{new Date(a.appointment_at).toLocaleString()} ({a.timezone})</p></div><select aria-label="Appointment status" defaultValue={a.status} onChange={e=>updateStatus("/api/admin/appointments",a.id,{status:e.target.value})} className="rounded-lg border p-2 text-sm">{["pending","confirmed","completed","cancelled","no_show"].map(s=><option key={s}>{s}</option>)}</select></article>)}{!appointments.length && <p className="rounded-xl bg-white p-6">No appointments yet.</p>}</section>}
             {tab === "Customers" && <section className="space-y-3">{customers.map(c=><article key={c.id} className="rounded-xl border bg-white p-4"><p className="font-semibold">{c.full_name}</p><p className="text-sm text-gray-600">{c.email} · {c.phone || "No phone"} · {c.country || "Country not set"}</p><p className="text-xs text-gray-500">Status: {c.status} · Email: {c.email_verified_at ? "Verified" : "Not verified"}</p></article>)}{!customers.length && <p className="rounded-xl bg-white p-6">No customers yet.</p>}</section>}
             {tab === "Discounts" && <section className="grid gap-6 lg:grid-cols-[360px_1fr]"><form onSubmit={createDiscount} className="space-y-3 rounded-xl border bg-white p-5"><h2 className="text-xl font-semibold">Create discount</h2><input required placeholder="Code" value={discountForm.code} onChange={e=>setDiscountForm({...discountForm,code:e.target.value})} className="w-full rounded-lg border p-3" /><select value={discountForm.type} onChange={e=>setDiscountForm({...discountForm,type:e.target.value})} className="w-full rounded-lg border p-3"><option value="percentage">Percentage</option><option value="fixed">Fixed amount</option></select><input required type="number" min="0.01" step="0.01" placeholder="Discount value" value={discountForm.value} onChange={e=>setDiscountForm({...discountForm,value:e.target.value})} className="w-full rounded-lg border p-3" /><input value="EUR" readOnly aria-label="Discount currency" className="w-full rounded-lg border bg-gray-50 p-3" /><input placeholder="Description English" value={discountForm.descriptionEn} onChange={e=>setDiscountForm({...discountForm,descriptionEn:e.target.value})} className="w-full rounded-lg border p-3" /><input placeholder="Description Spanish" value={discountForm.descriptionEs} onChange={e=>setDiscountForm({...discountForm,descriptionEs:e.target.value})} className="w-full rounded-lg border p-3" /><button className="w-full rounded-lg bg-[#542536] p-3 text-white">Create discount</button></form><div className="space-y-3">{discounts.map(d=><article key={d.id} className="rounded-xl border bg-white p-4"><p className="font-semibold">{d.code}</p><p className="text-sm text-gray-600">{d.discount_type} · {d.discount_value} {d.currency || "currency per market"} · {d.is_active ? "Active" : "Inactive"}</p></article>)}{!discounts.length && <p className="rounded-xl bg-white p-6">No discounts yet.</p>}</div></section>}
+            {tab === "Administrators" && admin.role === "owner" && <section className="grid gap-6 lg:grid-cols-[minmax(280px,0.8fr)_1.2fr]">
+              <form onSubmit={createAdministrator} className="space-y-4 rounded-xl border border-[#D8E9B6] bg-white p-5 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-[3px] text-[#789B45]">Owner controls</p>
+                <h2 className="font-serif text-2xl text-[#30451F]">Add another administrator</h2>
+                <p className="text-sm leading-6 text-gray-600">Create a separate staff login. The new administrator will have their own password and will not be able to create or manage other administrator accounts.</p>
+                <label className="block text-sm font-medium">Full name<input required maxLength={160} value={adminForm.fullName} onChange={e => setAdminForm({...adminForm, fullName:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Administrator name" /></label>
+                <label className="block text-sm font-medium">Email address<input required type="email" maxLength={254} value={adminForm.email} onChange={e => setAdminForm({...adminForm, email:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="staff@example.com" /></label>
+                <label className="block text-sm font-medium">Temporary password<input required type="password" minLength={14} maxLength={128} autoComplete="new-password" value={adminForm.password} onChange={e => setAdminForm({...adminForm, password:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="At least 14 characters" /></label>
+                <p className="text-xs leading-5 text-gray-500">Share the password securely with the staff member. They should change it after their first sign-in.</p>
+                <button disabled={creatingAdmin} className="w-full rounded-xl bg-[#526F31] p-4 font-semibold text-white disabled:opacity-60">{creatingAdmin ? "CREATING ACCOUNT…" : "CREATE ADMINISTRATOR"}</button>
+              </form>
+              <div className="space-y-3">
+                <div><h2 className="font-serif text-2xl text-[#30451F]">Administrator accounts</h2><p className="mt-1 text-sm text-gray-500">Only the owner can add administrators.</p></div>
+                {admins.map(item => <article key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D8E9B6] bg-white p-4">
+                  <div><p className="font-semibold text-[#30451F]">{item.full_name}</p><p className="text-sm text-gray-600">{item.email}</p></div>
+                  <span className="rounded-full bg-[#EFF7E3] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#526F31]">{item.role} · {item.status}</span>
+                </article>)}
+                {!admins.length && <p className="rounded-xl bg-white p-6 text-sm text-gray-500">No administrator accounts were returned.</p>}
+              </div>
+            </section>}
             {tab === "Messages" && <section className="space-y-3">{messages.map(m=><article key={m.id} className="rounded-xl border bg-white p-5"><p className="font-semibold">{m.customer_name} · {m.topic}</p><p className="text-sm text-gray-500">{m.customer_email} · {m.customer_phone}</p><p className="mt-3 whitespace-pre-wrap text-sm">{m.message}</p></article>)}{!messages.length && <p className="rounded-xl bg-white p-6">No messages yet.</p>}</section>}
           </>
         )}
