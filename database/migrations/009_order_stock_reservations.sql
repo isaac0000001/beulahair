@@ -2,20 +2,8 @@
 -- stock_quantity remains physical on-hand stock; reserved_stock is unavailable to other buyers.
 ALTER TABLE products
   ADD COLUMN IF NOT EXISTS reserved_stock INTEGER NOT NULL DEFAULT 0
-  CHECK (reserved_stock >= 0);
+  CHECK (reserved_stock >= 0 AND reserved_stock <= stock_quantity);
 
-DO $
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_constraint
-    WHERE conname = 'products_reserved_stock_not_above_stock'
-  ) THEN
-    ALTER TABLE products
-      ADD CONSTRAINT products_reserved_stock_not_above_stock
-      CHECK (reserved_stock <= stock_quantity);
-  END IF;
-END;
-$;
 
 ALTER TABLE orders
   ADD COLUMN IF NOT EXISTS inventory_review_required BOOLEAN NOT NULL DEFAULT FALSE;
