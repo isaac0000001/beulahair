@@ -3,7 +3,7 @@
 import { useSiteLanguage } from "@/components/use-site-language";
 import NewsletterSignup from "@/components/newsletter-signup";
 import FeaturedProducts from "@/components/featured-products";
-import { useState } from "react";
+import SiteHeader from "@/components/site-header";
 
 const copy = {
   en: {
@@ -38,17 +38,7 @@ export default function Home() {
   const t = copy[language];
   return <main className="min-h-screen overflow-hidden">
     <div className="announcement-bar">{t.note}</div>
-    <header className="site-header">
-      <a href="#home" className="brand-mark" aria-label="Beulahairs home">BEULAHAIRS<span>BEAUTY, REFINED</span></a>
-      <nav className="main-nav" aria-label="Main navigation">
-        <a href="/">{t.home}</a><a href="/shop">{t.shop}</a><a href="/about">{t.about}</a><a href="/services">{t.services}</a><a href="/appointments">{language==="es"?"Citas":"Appointments"}</a><a href="/orders">{language==="es"?"Pedidos":"Track order"}</a><a href="/contact">{t.contact}</a><a href="/admin/login">{language==="es"?"Acceso admin":"Admin login"}</a><a href="/faq">{language==="es"?"Ayuda":"Help"}</a>
-      </nav>
-      <div className="header-actions">
-        <button className="language-switch" onClick={()=>setLanguage(language==="es"?"en":"es")} aria-label="Change language">{language==="es"?"EN":"ES"}</button>
-        <a className="header-link" href="/account">{language==="es"?"Cuenta":"Account"}</a>
-        <a className="bag-link" href="/cart" aria-label="Shopping bag">♡ <span>{language==="es"?"Cesta":"Bag"}</span></a>
-      </div>
-    </header>
+    <SiteHeader />
     <section id="home" className="hero-section">
       <div className="hero-image" role="img" aria-label="Luxury hair and beauty editorial portrait" />
       <div className="hero-shade" />
