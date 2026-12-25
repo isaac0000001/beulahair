@@ -16,7 +16,8 @@ export async function GET() {
     const sql = getDb();
     const products = await sql`
       SELECT id, slug, name_en, name_es, description_en, description_es, category,
-             price_eur, price_ngn, stock_quantity, reserved_stock,\n             (stock_quantity - reserved_stock) AS available_stock, image_url, is_active, is_featured,
+             price_eur, price_ngn, stock_quantity, reserved_stock,
+             (stock_quantity - reserved_stock) AS available_stock, image_url, is_active, is_featured,
              created_at, updated_at
       FROM products ORDER BY created_at DESC
     `;
