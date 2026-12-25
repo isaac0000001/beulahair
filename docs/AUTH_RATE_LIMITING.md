@@ -11,7 +11,7 @@ Beulahairs uses PostgreSQL-backed fixed-window rate limits so limits work across
 | Appointment requests | 10 | 5 | 1 hour |
 | Contact submissions | 10 | 5 | 1 hour |
 | Order creation | 10 | 5 | 15 minutes |
-| Worldpay checkout initiation | 20 | 10 | 15 minutes |
+| Worldpay checkout initiation | 20 | 10 | 15 minutes |\n| Worldpay payment-status verification | 30 | 10 | 5 minutes |
 
 Excess requests receive HTTP 429 and a `Retry-After` header. Limits are applied by both client address and normalized email where an email is supplied.
 
