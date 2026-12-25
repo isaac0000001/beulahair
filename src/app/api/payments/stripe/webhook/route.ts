@@ -127,7 +127,7 @@ export async function POST(request: NextRequest) {
     const currency = typeof session.currency === "string" ? session.currency.toUpperCase() : "";
     const orderNumber = typeof metadata.order_number === "string" ? metadata.order_number : "";
     if (!Number.isSafeInteger(amount) || amount !== Math.round(Number(payment.amount) * 100) ||
-        currency !== "EUR" || !orderNumber || !session.id.startsWith("cs_")) {
+        currency !== "EUR" || orderNumber !== String(payment.order_number) || !session.id.startsWith("cs_")) {
       await sql\`UPDATE payment_webhook_events SET processing_status = 'failed' WHERE id = \${webhookEventId}::uuid\`;
       return NextResponse.json({ error: "Stripe session amount, currency, or order reference mismatch." }, { status: 409 });
     }
