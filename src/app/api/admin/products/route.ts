@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 const categories = ["wigs", "human-hair", "extensions", "hair-care", "accessories"];
 const slugify = (value: string) => value.toLowerCase().normalize("NFKD")
-  .replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 160);
+  .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 160);
 
 export async function GET() {
   const admin = await getCurrentAdmin();
@@ -40,11 +40,16 @@ export async function POST(request: NextRequest) {
     const stock = Number(body.stock);
     const imageUrl = typeof body.imageUrl === "string" ? body.imageUrl.trim() : "";
     const baseSlug = slugify(typeof body.slug === "string" && body.slug.trim() ? body.slug : nameEn);
+    const jpegPrefix = "data:image/jpeg;base64,";
+    const validImage = !imageUrl ||
+      (imageUrl.startsWith("https://") && imageUrl.length <= 2000) ||
+      (imageUrl.startsWith(jpegPrefix) && imageUrl.length <= 900000 &&
+        /^[A-Za-z0-9+/]+=*$/.test(imageUrl.slice(jpegPrefix.length)));
+
     if (nameEn.length < 2 || nameEn.length > 180 || nameEs.length < 2 || nameEs.length > 180 ||
         !categories.includes(category) || !baseSlug ||
         !Number.isFinite(priceEUR) || priceEUR < 0 ||
-        !Number.isInteger(stock) || stock < 0 ||
-        (imageUrl && !((/^https:\\/\\/.+/i.test(imageUrl) && imageUrl.length <= 2000) || (/^data:image\\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(imageUrl) && imageUrl.length <= 900000)))) {
+        !Number.isInteger(stock) || stock < 0 || !validImage) {
       return NextResponse.json({ error: "Please provide valid bilingual product details, category, prices and stock." }, { status: 400 });
     }
 
@@ -52,8 +57,7 @@ export async function POST(request: NextRequest) {
     let savedProduct: any = null;
     let finalSlug = baseSlug;
 
-    // Give every product a unique URL automatically (for example, black-curly-wig-2).
-    // The unique constraint remains the final protection against simultaneous requests.
+    // Generate a unique product URL automatically (for example, black-curly-wig-2).
     for (let attempt = 1; attempt <= 20; attempt++) {
       finalSlug = attempt === 1 ? baseSlug : `${baseSlug.slice(0, 155)}-${attempt}`;
       const existing = await sql`SELECT id FROM products WHERE slug = ${finalSlug} LIMIT 1`;
@@ -75,7 +79,6 @@ export async function POST(request: NextRequest) {
       } catch (error) {
         const e = error as { code?: string };
         if (e.code !== "23505") throw error;
-        // Another request may have claimed this slug between the check and insert.
       }
     }
 
