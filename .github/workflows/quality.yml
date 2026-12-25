@@ -3,9 +3,9 @@ name: Beulahairs Quality Checks
 
 on:
   push:
-    branches: [main, security/worldpay-webhook-dec-2026, feature/stock-reservations-dec-2026, security/durable-rate-limits-dec-2026]
+    branches: [main, security/worldpay-webhook-dec-2026, feature/stock-reservations-dec-2026, security/durable-rate-limits-dec-2026, feature/stripe-paypal-checkout-dec-2026]
   pull_request:
-    branches: [main, security/worldpay-webhook-dec-2026, feature/stock-reservations-dec-2026, security/durable-rate-limits-dec-2026]
+    branches: [main, security/worldpay-webhook-dec-2026, feature/stock-reservations-dec-2026, security/durable-rate-limits-dec-2026, feature/stripe-paypal-checkout-dec-2026]
 
 permissions:
   contents: read
