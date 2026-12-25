@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentCustomer } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { sendOrderNotification } from "@/lib/order-email";
+import { getClientAddress, isRateLimited } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -52,6 +53,18 @@ export async function POST(request: NextRequest) {
     if (normalized.some((item: NormalizedOrderItem) => !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.product_id) ||
         !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20)) {
       return NextResponse.json({ error: "Your cart contains an invalid product or quantity." }, { status: 400 });
+    }
+
+    const clientAddress = getClientAddress(request);
+    const [ipLimited, emailLimited] = await Promise.all([
+      isRateLimited(`order:create:ip:${clientAddress}`, 10, 900),
+      isRateLimited(`order:create:email:${email}`, 5, 900),
+    ]);
+    if (ipLimited || emailLimited) {
+      return NextResponse.json(
+        { error: "Too many order attempts. Please wait before trying again." },
+        { status: 429, headers: { "Retry-After": "900" } }
+      );
     }
 
     const customer = await getCurrentCustomer();
