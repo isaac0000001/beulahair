@@ -44,6 +44,7 @@ BEGIN
     SELECT product_id, quantity
     FROM jsonb_to_recordset(reservation.items)
       AS x(product_id UUID, quantity INTEGER)
+    ORDER BY product_id
   LOOP
     UPDATE products
     SET reserved_stock = reserved_stock - item.quantity
@@ -82,6 +83,7 @@ BEGIN
     SELECT product_id, quantity
     FROM jsonb_to_recordset(reservation.items)
       AS x(product_id UUID, quantity INTEGER)
+    ORDER BY product_id
   LOOP
     UPDATE products
     SET stock_quantity = stock_quantity - item.quantity,
