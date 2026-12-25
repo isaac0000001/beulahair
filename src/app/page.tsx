@@ -56,7 +56,7 @@ export default function Home() {
         <p className="hero-copy">{t.intro}</p>
         <div className="hero-buttons"><a className="button-light" href="/shop">{t.explore}</a><a className="button-outline-light" href="/appointments">{t.appointment}</a></div>
       </div>
-      <span className="hero-index">01 / 04</span>
+      <div className="hero-art" aria-hidden="true"><div className="hero-art-halo"></div><div className="hero-art-orbit"></div><div className="hero-art-orb"></div><div className="hero-art-caption">THE BEULAHAIRS EDIT</div></div><span className="hero-index">01 / 04</span>
     </section>
     <section className="trust-strip"><span>01 · QUALITY FIRST</span><span>02 · PERSONAL SERVICE</span><span>03 · MADE TO FEEL LIKE YOU</span></section>
     <section id="shop" className="collection-section section-pad">
@@ -64,6 +64,9 @@ export default function Home() {
       <div className="collection-grid">{categories.map((item)=><a href={item.href} className="collection-card" key={item.key}><div className="collection-image"><img src={item.image} alt={item.alt} loading="lazy"/><span className="collection-arrow">↗</span></div><div className="collection-caption"><h3>{t[item.key]}</h3><span>EXPLORE</span></div></a>)}</div>
       <div className="center-action"><a className="button-dark" href="/shop">{t.explore}</a></div>
     </section>
+    <section className="story-section reveal-section" id="about"><div className="story-photo" role="img" aria-label="Beulahairs beauty editorial portrait" /><div className="story-copy"><p className="eyebrow">{t.storyEyebrow}</p><h2>{t.storyTitle}</h2><p>{t.story}</p><a className="text-link" href="/about">{language==="es"?"DESCUBRE NUESTRA HISTORIA":"DISCOVER OUR STORY"} <span>↗</span></a></div></section>
+    <section className="salon-section reveal-section" id="salon"><p className="eyebrow">{t.salonEyebrow}</p><h2>{t.salonTitle}</h2><p>{t.salonText}</p><a className="button-dark" href="/appointments">{t.book}</a></section>
+    <section className="contact-section reveal-section"><p className="eyebrow">BEULAHAIRS · {language==="es"?"ESTAMOS AQUÍ PARA TI":"HERE FOR YOU"}</p><h2>{t.contactTitle}</h2><p>{t.contactText}</p><a className="button-dark" href="/contact">{language==="es"?"CONTÁCTANOS":"GET IN TOUCH"}</a></section>
     <footer className="site-footer"><a href="#home" className="footer-brand">BEULAHAIRS</a><p>{t.footer}</p><div className="footer-links"><a href="/shop">{t.shop}</a><a href="/about">{t.about}</a><a href="/services">{t.services}</a><a href="/contact">{t.contact}</a><a href="/faq">FAQ</a><a href="/orders">{language==="es"?"Seguimiento de pedido":"Order tracking"}</a></div><small>© {new Date().getFullYear()} Beulahairs. {language==="es"?"Todos los derechos reservados.":"All rights reserved."}</small></footer>
   </main>;
 }
