@@ -50,7 +50,12 @@ export async function GET(request: NextRequest) {
       if (["sentForSettlement", "settled"].includes(event)) {
         await sql`UPDATE payment_transactions SET status = 'paid', paid_at = COALESCE(paid_at, NOW()) WHERE id = ${record.payment_id}::uuid`;
         await sql`UPDATE orders SET payment_status = 'paid' WHERE id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND payment_status <> 'refunded'`;
-        return NextResponse.json({ status: "paid", message: "Alipay+ payment confirmed by Worldpay." });
+        return NextResponse.json({ status: "paid", message: "Alipay+ payment settlement confirmed by Worldpay." });
+      }
+      if (["authorized", "authorised"].includes(event)) {
+        await sql`UPDATE payment_transactions SET status = 'authorised' WHERE id = ${record.payment_id}::uuid AND status NOT IN ('paid', 'refunded')`;
+        await sql`UPDATE orders SET payment_status = 'payment_arranged' WHERE id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND payment_status NOT IN ('paid', 'refunded')`;
+        return NextResponse.json({ status: "pending", message: "Worldpay has authorised the payment; final settlement confirmation is still pending." });
       }
       if (["refused", "refusedByIssuer", "error", "expired", "cancelled", "cancelledByCustomer"].includes(event)) {
         await sql`UPDATE payment_transactions SET status = 'failed' WHERE id = ${record.payment_id}::uuid`;
@@ -74,17 +79,17 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Payment details need manual review. Please contact Beulahairs." }, { status: 409 });
     }
     const event = String(payment.lastEvent ?? "");
-    if (event === "sentForSettlement" || event === "settled") {
+    if (event === "settled") {
       await sql`UPDATE payment_transactions SET status = 'paid', paid_at = COALESCE(paid_at, NOW()) WHERE id = ${record.payment_id}::uuid`;
       await sql`UPDATE orders SET payment_status = 'paid' WHERE id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND payment_status <> 'refunded'`;
       return NextResponse.json({ status: "paid", message: "Payment confirmed by Worldpay." });
     }
-    if (event === "authorizationSucceeded" || event === "settlementRequestSubmitted") {
+    if (["authorized", "authorised", "authorizationSucceeded", "settlementRequestSubmitted", "sentForSettlement"].includes(event)) {
       await sql`UPDATE payment_transactions SET status = 'authorised' WHERE id = ${record.payment_id}::uuid`;
       await sql`UPDATE orders SET payment_status = 'payment_arranged' WHERE id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND payment_status NOT IN ('paid', 'refunded')`;
       return NextResponse.json({ status: "pending", message: "Worldpay has authorised the payment; final settlement confirmation is still pending." });
     }
-    if (["authorizationRefused", "authorizationFailed", "saleRefused", "saleFailed"].includes(event)) {
+    if (["authorizationRefused", "authorizationFailed", "saleRefused", "saleFailed", "refused", "error", "expired", "cancelled", "settlementFailed"].includes(event)) {
       await sql`UPDATE payment_transactions SET status = 'failed' WHERE id = ${record.payment_id}::uuid`;
       return NextResponse.json({ status: "failed", message: "Worldpay did not approve this payment. You can contact us or try again." });
     }
