@@ -122,13 +122,21 @@ export async function POST(request: NextRequest) {
     }
 
     if (eventType === "sentForSettlement" || eventType === "settled") {
+      const committed = await sql`
+        SELECT commit_order_stock_reservation(${payment.order_id}::uuid) AS committed
+      `;
       await sql`
         UPDATE payment_transactions
         SET status = 'paid', paid_at = COALESCE(paid_at, NOW())
         WHERE id = ${payment.id}::uuid AND status <> 'refunded'
       `;
       await sql`
-        UPDATE orders SET payment_status = 'paid'
+        UPDATE orders
+        SET payment_status = 'paid',
+            inventory_review_required = CASE
+              WHEN ${Boolean(committed[0]?.committed)} THEN inventory_review_required
+              ELSE TRUE
+            END
         WHERE id = ${payment.order_id}::uuid AND payment_status <> 'refunded'
       `;
     } else if (eventType === "authorized" || eventType === "authorised") {
@@ -141,9 +149,14 @@ export async function POST(request: NextRequest) {
         WHERE id = ${payment.order_id}::uuid AND payment_status NOT IN ('paid', 'refunded')
       `;
     } else if (["refused", "error", "expired", "cancelled", "settlementFailed"].includes(eventType)) {
+      await sql`SELECT release_order_stock_reservation(${payment.order_id}::uuid)`;
       await sql`
         UPDATE payment_transactions SET status = 'failed'
         WHERE id = ${payment.id}::uuid AND status NOT IN ('paid', 'refunded')
+      `;
+      await sql`
+        UPDATE orders SET status = 'cancelled', payment_status = 'not_paid'
+        WHERE id = ${payment.order_id}::uuid AND payment_status NOT IN ('paid', 'refunded')
       `;
     }
 
