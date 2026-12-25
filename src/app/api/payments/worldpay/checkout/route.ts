@@ -64,6 +64,10 @@ export async function POST(request: NextRequest) {
     const reservation = reservationRows[0];
     if (!reservation || reservation.status !== "reserved" || !reservation.active) {
       await sql`SELECT release_order_stock_reservation(${order.id}::uuid)`;
+      await sql`
+        UPDATE orders SET status = 'cancelled', payment_status = 'not_paid'
+        WHERE id = ${order.id}::uuid AND payment_status NOT IN ('paid', 'refunded')
+      `;
       return NextResponse.json(
         { error: "Your stock reservation has expired. Please place a new order so we can confirm availability." },
         { status: 409 }
