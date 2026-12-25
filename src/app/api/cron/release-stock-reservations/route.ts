@@ -22,9 +22,11 @@ export async function POST(request: NextRequest) {
   try {
     const sql = getDb();
     const result = await sql`SELECT release_expired_order_stock_reservations() AS released_count`;
+    const cleanup = await sql`SELECT cleanup_expired_api_rate_limits() AS deleted_count`;
     return NextResponse.json({
       ok: true,
       releasedCount: Number(result[0]?.released_count ?? 0),
+      expiredRateLimitBucketsDeleted: Number(cleanup[0]?.deleted_count ?? 0),
     });
   } catch {
     return NextResponse.json(
