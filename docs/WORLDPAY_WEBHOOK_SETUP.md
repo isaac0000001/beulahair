@@ -2,13 +2,13 @@
 
 The production webhook endpoint is:
 
-`https://beulahair.com/api/payments/worldpay/webhook`
+`https://<your-production-domain>/api/payments/worldpay/webhook`
 
 The endpoint requires Worldpay's `Event-Signature` HMAC header. It verifies the raw request body before processing, rejects unknown key IDs, records event IDs to prevent duplicate processing, checks the transaction reference and EUR amount, and marks an order paid after `sentForSettlement` (capture submitted) or `settled` is confirmed.
 
-## Vercel environment variables
+## Hosting environment variables
 
-Add these values in the Beulahairs Vercel project's Environment Variables. Never put the shared secret in GitHub or send it in chat.
+Add these values in the production hosting provider's environment-variable settings (Netlify after migration, or Vercel while the current production site remains there). Never put the shared secret in GitHub or send it in chat.
 
 - `WORLDPAY_WEBHOOK_SECRET`: the webhook HMAC shared secret supplied by Worldpay.
 - `WORLDPAY_WEBHOOK_KEY_ID`: the numeric key ID supplied by Worldpay for that secret.
@@ -18,10 +18,10 @@ Use the matching Try credentials and secret for Preview/testing, and the matchin
 ## Enable the webhook with Worldpay
 
 1. Ask your Worldpay Implementation Manager to enable payment event webhooks and HMAC Event-Signature for the merchant entity, or enable events in the Worldpay eCommerce dashboard if your merchant account uses the SMB dashboard.
-2. Register the HTTPS URL above.
+2. Register the final verified production HTTPS URL above.
 3. Enable payment lifecycle events, including `authorized`, `sentForSettlement`, `settled`, `refused`, `error`, `expired`, and `cancelled` where supported by the merchant product.
 4. Obtain the HMAC shared secret and its numeric key ID from Worldpay.
-5. Add the two environment variables to Vercel Production, then redeploy.
+5. Add the two environment variables to the production environment of the active hosting provider, then redeploy.
 6. Run Worldpay Try test payments and confirm webhook delivery, signature validation, duplicate-event acknowledgement, amount/currency checks, and final settlement handling before switching to Live.
 
 Worldpay requires HTTPS and expects an HTTP 200 acknowledgement. It retries events when it does not receive an acknowledgement. Its documentation recommends HMAC signature verification and describes the `Event-Signature` format as `keyId/SHA256/signature`.
