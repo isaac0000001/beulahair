@@ -253,3 +253,25 @@ body{background:var(--bh-ivory);color:var(--bh-ink)}
 .newsletter-form small,.newsletter-form [role=status]{grid-column:1/-1;color:#d6e4c9;font-size:10px;line-height:1.5}
 @media(max-width:900px){.featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.newsletter-form{margin-top:25px;min-width:0;max-width:520px}}
 @media(max-width:560px){.featured-grid{gap:20px 13px}.featured-details h3{font-size:18px}.newsletter-form{grid-template-columns:1fr}.newsletter-form button{min-height:48px}}
+
+/* Readability and touch-friendly navigation */
+.site-header{min-height:96px;padding-top:16px;padding-bottom:16px}
+.main-nav{gap:clamp(8px,1.35vw,20px)}
+.main-nav a,.header-link,.bag-link{font-size:11px;letter-spacing:.105em}
+.main-nav a{padding:13px 11px;min-height:44px;display:inline-flex;align-items:center}
+.language-switch{font-size:11px;padding:11px 14px}
+@media(max-width:900px){
+ .site-header{min-height:112px;padding:13px 18px}
+ .main-nav{gap:10px;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:rgba(82,123,53,.35) transparent;overscroll-behavior-x:contain}
+ .main-nav a{font-size:11px;padding:12px 13px;min-height:44px;flex:0 0 auto}
+}
+@media(max-width:560px){
+ .site-header{min-height:118px;padding:11px 14px}
+ .brand-mark{font-size:19px}
+ .main-nav{gap:8px;padding:8px 0 7px}
+ .main-nav a{font-size:11px;padding:12px 13px;letter-spacing:.08em}
+ .header-actions{top:12px;right:13px}
+ .language-switch{font-size:11px;padding:10px 12px}
+}
+/* Keep long product lists responsive while images decode */
+.shop-product-card{content-visibility:auto;contain-intrinsic-size:1px 620px}
