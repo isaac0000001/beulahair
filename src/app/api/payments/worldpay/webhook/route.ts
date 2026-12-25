@@ -101,6 +101,13 @@ export async function POST(request: NextRequest) {
       `;
       return NextResponse.json({ received: true, ignored: true });
     }
+    if (payment.status === "refunded") {
+      await sql`
+        UPDATE payment_webhook_events SET processing_status = 'ignored', processed_at = NOW()
+        WHERE id = ${webhookEventId}::uuid
+      `;
+      return NextResponse.json({ received: true, ignored: true });
+    }
 
     const amount = details?.amount?.value;
     const currency = details?.amount?.currencyCode;
