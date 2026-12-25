@@ -32,6 +32,7 @@ export async function GET(request: NextRequest) {
     const record = rows[0];
     if (!record) return NextResponse.json({ error: "We could not find a Worldpay payment for this order." }, { status: 404 });
     if (record.payment_status === "paid") return NextResponse.json({ status: "paid", message: "Payment confirmed." });
+    if (record.payment_status === "refunded") return NextResponse.json({ status: "refunded", message: "This order has been refunded." });
 
     const base = environment === "live" ? "https://access.worldpay.com" : "https://try.access.worldpay.com";
     if (record.payment_method === "alipay_plus") {
