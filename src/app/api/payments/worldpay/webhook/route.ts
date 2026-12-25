@@ -132,7 +132,7 @@ export async function POST(request: NextRequest) {
 
     const amount = details?.amount?.value;
     const currency = details?.amount?.currencyCode;
-    const isCapturedEvent = eventType === "sentForSettlement" || eventType === "settled";
+    const isCapturedEvent = eventType === "settled";
     if (isCapturedEvent && (amount === undefined || amount === null || currency !== "EUR")) {
       await sql`
         UPDATE payment_webhook_events SET processing_status = 'failed'
@@ -149,7 +149,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Worldpay event amount or currency mismatch." }, { status: 409 });
     }
 
-    if (eventType === "sentForSettlement" || eventType === "settled") {
+    if (eventType === "settled") {
       const committed = await sql`
         SELECT commit_order_stock_reservation(${payment.order_id}::uuid) AS committed
       `;
@@ -168,7 +168,7 @@ export async function POST(request: NextRequest) {
             END
         WHERE id = ${payment.order_id}::uuid AND payment_status <> 'refunded'
       `;
-    } else if (eventType === "authorized" || eventType === "authorised") {
+    } else if (["authorized", "authorised", "sentForSettlement"].includes(eventType)) {
       await sql`
         UPDATE payment_transactions SET status = 'authorised'
         WHERE id = ${payment.id}::uuid AND status NOT IN ('paid', 'refunded', 'failed', 'cancelled')
