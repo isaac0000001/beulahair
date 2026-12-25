@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function AdminSetupPage() {
   const router=useRouter();
@@ -10,6 +11,8 @@ export default function AdminSetupPage() {
   const [email,setEmail]=useState("Isaaciwayemi@gmail.com");
   const [password,setPassword]=useState("");
   const [confirm,setConfirm]=useState("");
+  const [showPassword,setShowPassword]=useState(false);
+  const [showConfirm,setShowConfirm]=useState(false);
   const [secret,setSecret]=useState("");
   const [message,setMessage]=useState("");
   const [busy,setBusy]=useState(false);
@@ -46,9 +49,9 @@ export default function AdminSetupPage() {
       <label className="block text-sm font-medium">One-time setup key</label>
       <input required type="password" autoComplete="off" value={secret} onChange={e=>setSecret(e.target.value)} className="w-full rounded-lg border p-3"/>
       <label className="block text-sm font-medium">Create password (minimum 14 characters)</label>
-      <input required minLength={14} maxLength={128} type="password" autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} className="w-full rounded-lg border p-3"/>
+      <div className="relative"><input required minLength={14} maxLength={128} type={showPassword ? "text" : "password"} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} className="w-full rounded-lg border p-3 pr-12"/><button type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">{showPassword ? <EyeOff size={19}/> : <Eye size={19}/>}</button></div>
       <label className="block text-sm font-medium">Confirm password</label>
-      <input required minLength={14} maxLength={128} type="password" autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)} className="w-full rounded-lg border p-3"/>
+      <div className="relative"><input required minLength={14} maxLength={128} type={showConfirm ? "text" : "password"} autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)} className="w-full rounded-lg border p-3 pr-12"/><button type="button" onClick={()=>setShowConfirm(v=>!v)} aria-label={showConfirm ? "Hide password" : "Show password"} className="absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">{showConfirm ? <EyeOff size={19}/> : <Eye size={19}/>}</button></div>
       {message && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{message}</p>}
       <button disabled={busy} className="w-full rounded-lg bg-[#526F31] p-4 font-semibold tracking-widest text-white disabled:opacity-60">{busy?"CREATING ACCOUNT…":"CREATE OWNER ACCOUNT"}</button>
     </form>
