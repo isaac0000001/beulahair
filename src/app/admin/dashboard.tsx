@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Eye, EyeOff } from "lucide-react";
 
 type Product = {
   id: string; slug: string; name_en: string; name_es: string;
@@ -35,6 +36,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
   const [admins, setAdmins] = useState<Row[]>([]);
   const [adminForm, setAdminForm] = useState({ fullName: "", email: "", password: "" });
   const [creatingAdmin, setCreatingAdmin] = useState(false);
+  const [showAdminPassword, setShowAdminPassword] = useState(false);
 
   useEffect(() => {
     if (tab !== "Administrators" || admin.role !== "owner") return;
@@ -318,7 +320,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
                 <p className="text-sm leading-6 text-gray-600">Create a separate staff login. The new administrator will have their own password and will not be able to create or manage other administrator accounts.</p>
                 <label className="block text-sm font-medium">Full name<input required maxLength={160} value={adminForm.fullName} onChange={e => setAdminForm({...adminForm, fullName:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Administrator name" /></label>
                 <label className="block text-sm font-medium">Email address<input required type="email" maxLength={254} value={adminForm.email} onChange={e => setAdminForm({...adminForm, email:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="staff@example.com" /></label>
-                <label className="block text-sm font-medium">Temporary password<input required type="password" minLength={14} maxLength={128} autoComplete="new-password" value={adminForm.password} onChange={e => setAdminForm({...adminForm, password:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="At least 14 characters" /></label>
+                <label className="block text-sm font-medium">Temporary password<div className="relative mt-1"><input required type={showAdminPassword ? "text" : "password"} minLength={14} maxLength={128} autoComplete="new-password" value={adminForm.password} onChange={e => setAdminForm({...adminForm, password:e.target.value})} className="w-full rounded-lg border p-3 pr-12" placeholder="At least 14 characters" /><button type="button" onClick={() => setShowAdminPassword(value => !value)} aria-label={showAdminPassword ? "Hide password" : "Show password"} aria-pressed={showAdminPassword} className="absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">{showAdminPassword ? <EyeOff size={19}/> : <Eye size={19}/>}</button></div></label>
                 <p className="text-xs leading-5 text-gray-500">Share the password securely with the staff member. They should change it after their first sign-in.</p>
                 <button disabled={creatingAdmin} className="w-full rounded-xl bg-[#526F31] p-4 font-semibold text-white disabled:opacity-60">{creatingAdmin ? "CREATING ACCOUNT…" : "CREATE ADMINISTRATOR"}</button>
               </form>
