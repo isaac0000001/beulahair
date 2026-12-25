@@ -36,7 +36,13 @@ BEGIN
   WHERE order_id = p_order_id
   FOR UPDATE;
 
-  IF NOT FOUND OR reservation.status <> 'reserved' THEN
+  IF NOT FOUND THEN
+    RETURN FALSE;
+  END IF;
+  IF reservation.status = 'released' THEN
+    RETURN TRUE;
+  END IF;
+  IF reservation.status <> 'reserved' THEN
     RETURN FALSE;
   END IF;
 
@@ -75,7 +81,20 @@ BEGIN
   WHERE order_id = p_order_id
   FOR UPDATE;
 
-  IF NOT FOUND OR reservation.status <> 'reserved' THEN
+  IF NOT FOUND THEN
+    RETURN FALSE;
+  END IF;
+  IF reservation.status = 'committed' THEN
+    RETURN TRUE;
+  END IF;
+  IF reservation.status <> 'reserved' THEN
+    RETURN FALSE;
+  END IF;
+  IF reservation.expires_at <= NOW() THEN
+    PERFORM release_order_stock_reservation(p_order_id);
+    UPDATE orders
+    SET status = 'cancelled', payment_status = 'not_paid'
+    WHERE id = p_order_id AND payment_status NOT IN ('paid', 'refunded');
     RETURN FALSE;
   END IF;
 
