@@ -60,9 +60,7 @@ export async function GET(request: NextRequest) {
       }
       if (["refused", "refusedByIssuer", "error", "expired", "cancelled", "cancelledByCustomer"].includes(event)) {
         await sql`SELECT release_order_stock_reservation((SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid))`;
-        await sql`SELECT release_order_stock_reservation((SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid))`;
-      await sql`UPDATE payment_transactions SET status = 'failed' WHERE id = ${record.payment_id}::uuid`;
-      await sql`UPDATE orders SET status = 'cancelled', payment_status = 'not_paid' WHERE id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND payment_status NOT IN ('paid', 'refunded')`;
+        await sql`UPDATE payment_transactions SET status = 'failed' WHERE id = ${record.payment_id}::uuid`;
         await sql`UPDATE orders SET status = 'cancelled', payment_status = 'not_paid' WHERE id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND payment_status NOT IN ('paid', 'refunded')`;
         return NextResponse.json({ status: "failed", message: "Alipay+ did not complete this payment. You can try again." });
       }
@@ -96,7 +94,9 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ status: "pending", message: "Worldpay has authorised the payment; final settlement confirmation is still pending." });
     }
     if (["authorizationRefused", "authorizationFailed", "saleRefused", "saleFailed"].includes(event)) {
+      await sql`SELECT release_order_stock_reservation((SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid))`;
       await sql`UPDATE payment_transactions SET status = 'failed' WHERE id = ${record.payment_id}::uuid`;
+      await sql`UPDATE orders SET status = 'cancelled', payment_status = 'not_paid' WHERE id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND payment_status NOT IN ('paid', 'refunded')`;
       return NextResponse.json({ status: "failed", message: "Worldpay did not approve this payment. You can contact us or try again." });
     }
     return NextResponse.json({ status: "pending", message: "Your payment is being processed. Please check again shortly." });
