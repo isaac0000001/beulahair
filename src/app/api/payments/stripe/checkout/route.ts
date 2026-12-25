@@ -10,6 +10,7 @@ type StripeSession = {
   id?: string;
   url?: string | null;
   status?: string;
+  payment_status?: string;
   expires_at?: number;
 };
 
@@ -96,6 +97,13 @@ export async function POST(request: NextRequest) {
         if (prior.status === "open" && Number(prior.expires_at) > Math.floor(Date.now() / 1000) &&
             typeof prior.url === "string" && prior.url.startsWith("https://checkout.stripe.com/")) {
           return NextResponse.json({ ok: true, redirectUrl: prior.url });
+        }
+        if (prior.status === "complete") {
+          const origin = new URL(request.url).origin;
+          return NextResponse.json({
+            ok: true,
+            redirectUrl: `${origin}/checkout/result?order=${encodeURIComponent(order.order_number)}`,
+          });
         }
       }
       await sql\`
