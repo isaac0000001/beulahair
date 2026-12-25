@@ -15,10 +15,10 @@ type StripeSession = {
 };
 
 async function stripeRequest(path: string, secret: string, init?: RequestInit) {
-  return fetch(\`https://api.stripe.com/v1\${path}\`, {
+  return fetch(`https://api.stripe.com/v1${path}`, {
     ...init,
     headers: {
-      Authorization: \`Bearer \${secret}\`,
+      Authorization: `Bearer ${secret}`,
       ...(init?.headers || {}),
     },
     cache: "no-store",
@@ -43,8 +43,8 @@ export async function POST(request: NextRequest) {
 
     const clientAddress = getClientAddress(request);
     const [ipLimited, emailLimited] = await Promise.all([
-      isRateLimited(\`stripe:checkout:ip:\${clientAddress}\`, 20, 900),
-      isRateLimited(\`stripe:checkout:email:\${email}\`, 10, 900),
+      isRateLimited(`stripe:checkout:ip:${clientAddress}`, 20, 900),
+      isRateLimited(`stripe:checkout:email:${email}`, 10, 900),
     ]);
     if (ipLimited || emailLimited) {
       return NextResponse.json({ error: "Too many payment attempts. Please wait before trying again." },
@@ -52,12 +52,12 @@ export async function POST(request: NextRequest) {
     }
 
     const sql = getDb();
-    const orders = await sql\`
+    const orders = await sql`
       SELECT id, order_number, customer_email, total, currency, payment_status, status
       FROM orders
-      WHERE order_number = \${orderNumber} AND lower(customer_email) = \${email}
+      WHERE order_number = ${orderNumber} AND lower(customer_email) = ${email}
       LIMIT 1
-    \`;
+    `;
     const order = orders[0];
     if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
     if (order.currency !== "EUR" || !Number.isFinite(Number(order.total)) || Number(order.total) <= 0 ||
@@ -65,32 +65,32 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "This order is not available for online payment." }, { status: 409 });
     }
 
-    const reservations = await sql\`
+    const reservations = await sql`
       SELECT status, expires_at > NOW() AS active
       FROM order_stock_reservations
-      WHERE order_id = \${order.id}::uuid
+      WHERE order_id = ${order.id}::uuid
       LIMIT 1
-    \`;
+    `;
     const reservation = reservations[0];
     if (!reservation || reservation.status !== "reserved" || !reservation.active) {
-      await sql\`SELECT release_order_stock_reservation(\${order.id}::uuid)\`;
-      await sql\`
+      await sql`SELECT release_order_stock_reservation(${order.id}::uuid)`;
+      await sql`
         UPDATE orders SET status = 'cancelled', payment_status = 'not_paid'
-        WHERE id = \${order.id}::uuid AND payment_status NOT IN ('paid', 'refunded')
-      \`;
+        WHERE id = ${order.id}::uuid AND payment_status NOT IN ('paid', 'refunded')
+      `;
       return NextResponse.json({ error: "Your stock reservation has expired. Please place a new order so we can confirm availability." }, { status: 409 });
     }
 
-    const existing = await sql\`
+    const existing = await sql`
       SELECT id, provider_reference, checkout_url
       FROM payment_transactions
-      WHERE order_id = \${order.id}::uuid AND provider = 'stripe'
+      WHERE order_id = ${order.id}::uuid AND provider = 'stripe'
         AND status IN ('created', 'pending') AND provider_reference IS NOT NULL
       ORDER BY created_at DESC LIMIT 1
-    \`;
+    `;
     if (existing[0]?.provider_reference) {
       const priorResponse = await stripeRequest(
-        \`/checkout/sessions/\${encodeURIComponent(String(existing[0].provider_reference))}\`, secret
+        `/checkout/sessions/${encodeURIComponent(String(existing[0].provider_reference))}`, secret
       );
       if (priorResponse.ok) {
         const prior = await priorResponse.json() as StripeSession;
@@ -106,10 +106,10 @@ export async function POST(request: NextRequest) {
           });
         }
       }
-      await sql\`
+      await sql`
         UPDATE payment_transactions SET status = 'cancelled'
-        WHERE id = \${existing[0].id}::uuid AND status IN ('created', 'pending')
-      \`;
+        WHERE id = ${existing[0].id}::uuid AND status IN ('created', 'pending')
+      `;
     }
 
     const amountMinor = Math.round(Number(order.total) * 100);
@@ -118,13 +118,13 @@ export async function POST(request: NextRequest) {
     }
 
     const transactionIdempotencyKey = randomUUID();
-    const paymentRows = await sql\`
+    const paymentRows = await sql`
       INSERT INTO payment_transactions
         (order_id, provider, provider_reference, idempotency_key, amount, currency, status)
       VALUES
-        (\${order.id}::uuid, 'stripe', NULL, \${transactionIdempotencyKey}, \${Number(order.total)}, 'EUR', 'created')
+        (${order.id}::uuid, 'stripe', NULL, ${transactionIdempotencyKey}, ${Number(order.total)}, 'EUR', 'created')
       RETURNING id
-    \`;
+    `;
     const paymentId = String(paymentRows[0]?.id || "");
     if (!paymentId) throw new Error("Payment transaction could not be created.");
 
@@ -132,15 +132,15 @@ export async function POST(request: NextRequest) {
     const expiresAt = Math.floor(Date.now() / 1000) + 40 * 60;
     const params = new URLSearchParams();
     params.set("mode", "payment");
-    params.set("success_url", \`\${origin}/checkout/result?order=\${encodeURIComponent(order.order_number)}&session_id={CHECKOUT_SESSION_ID}\`);
-    params.set("cancel_url", \`\${origin}/checkout/result?order=\${encodeURIComponent(order.order_number)}&cancelled=1\`);
+    params.set("success_url", `${origin}/checkout/result?order=${encodeURIComponent(order.order_number)}&session_id={CHECKOUT_SESSION_ID}`);
+    params.set("cancel_url", `${origin}/checkout/result?order=${encodeURIComponent(order.order_number)}&cancelled=1`);
     params.set("customer_email", email);
     params.set("client_reference_id", String(order.id));
     params.set("locale", "auto");
     params.set("expires_at", String(expiresAt));
     params.set("line_items[0][price_data][currency]", "eur");
     params.set("line_items[0][price_data][unit_amount]", String(amountMinor));
-    params.set("line_items[0][price_data][product_data][name]", \`Beulahairs order \${order.order_number}\`);
+    params.set("line_items[0][price_data][product_data][name]", `Beulahairs order ${order.order_number}`);
     params.set("line_items[0][quantity]", "1");
     params.set("metadata[order_id]", String(order.id));
     params.set("metadata[order_number]", String(order.order_number));
@@ -165,20 +165,20 @@ export async function POST(request: NextRequest) {
 
     if (!response.ok || !session.id || !safeUrl || safeUrl.protocol !== "https:" ||
         safeUrl.hostname !== "checkout.stripe.com") {
-      await sql\`
+      await sql`
         UPDATE payment_transactions
-        SET status = 'failed', failure_code = \${String(response.status)},
+        SET status = 'failed', failure_code = ${String(response.status)},
             failure_message = 'Stripe did not return a valid hosted checkout session'
-        WHERE id = \${paymentId}::uuid
-      \`;
+        WHERE id = ${paymentId}::uuid
+      `;
       return NextResponse.json({ error: "Stripe could not start the payment. Please try again or contact Beulahairs." }, { status: 502 });
     }
 
-    await sql\`
+    await sql`
       UPDATE payment_transactions
-      SET provider_reference = \${session.id}, status = 'pending', checkout_url = \${checkoutUrl}
-      WHERE id = \${paymentId}::uuid
-    \`;
+      SET provider_reference = ${session.id}, status = 'pending', checkout_url = ${checkoutUrl}
+      WHERE id = ${paymentId}::uuid
+    `;
     return NextResponse.json({ ok: true, redirectUrl: checkoutUrl });
   } catch {
     return NextResponse.json({ error: "We could not start the Stripe payment. Your order has not been marked as paid." }, { status: 500 });
