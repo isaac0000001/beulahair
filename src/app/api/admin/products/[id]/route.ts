@@ -49,9 +49,9 @@ export async function PATCH(request: NextRequest, context: Context) {
         category = ${category}, price_eur = ${priceEUR}, price_ngn = 0,
         stock_quantity = ${stock}, image_url = ${imageUrl || null},
         is_active = ${body.isActive !== false}, is_featured = ${body.isFeatured === true}
-      WHERE id = ${id}::uuid RETURNING *
+      WHERE id = ${id}::uuid AND reserved_stock <= ${stock} RETURNING *
     `;
-    if (!rows.length) return NextResponse.json({ error: "Product not found." }, { status: 404 });
+    if (!rows.length) return NextResponse.json({ error: "Product stock changed during this update. Please refresh and try again." }, { status: 409 });
     await sql`
       INSERT INTO audit_logs (actor_admin_id, action, entity_type, entity_id, details)
       VALUES (${admin.id}::uuid, 'product_updated', 'product', ${id}::uuid,
