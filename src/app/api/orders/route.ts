@@ -9,6 +9,20 @@ export const dynamic = "force-dynamic";
 type NormalizedOrderItem = { product_id: string; quantity: number };
 
 export async function POST(request: NextRequest) {
+  const worldpayEnvironment = process.env.WORLDPAY_ENVIRONMENT ?? "try";
+  const worldpayReady = Boolean(
+    process.env.WORLDPAY_API_USERNAME &&
+    process.env.WORLDPAY_API_PASSWORD &&
+    process.env.WORLDPAY_ENTITY &&
+    (worldpayEnvironment === "try" || worldpayEnvironment === "live")
+  );
+  if (!worldpayReady) {
+    return NextResponse.json(
+      { error: "Secure Worldpay checkout is not configured yet. Your cart has not been submitted and stock has not been reserved." },
+      { status: 503 }
+    );
+  }
+
   try {
     const body = await request.json();
     const name = typeof body.name === "string" ? body.name.trim() : "";
