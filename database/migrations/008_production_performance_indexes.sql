@@ -14,9 +14,3 @@ CREATE INDEX IF NOT EXISTS idx_orders_email_created
 CREATE INDEX IF NOT EXISTS idx_appointments_customer_created
   ON appointments (customer_id, created_at DESC)
   WHERE customer_id IS NOT NULL;
-
-CREATE INDEX IF NOT EXISTS idx_payment_transactions_order_status_created
-  ON payment_transactions (order_id, status, created_at DESC);
-
-CREATE INDEX IF NOT EXISTS idx_payment_webhook_events_recent
-  ON payment_webhook_events (received_at DESC);
