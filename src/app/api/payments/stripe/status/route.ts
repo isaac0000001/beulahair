@@ -20,8 +20,8 @@ export async function GET(request: NextRequest) {
 
   const address = getClientAddress(request);
   const [ipLimited, emailLimited] = await Promise.all([
-    isRateLimited(\`stripe:status:ip:\${address}\`, 30, 300),
-    isRateLimited(\`stripe:status:email:\${email}\`, 10, 300),
+    isRateLimited(`stripe:status:ip:${address}`, 30, 300),
+    isRateLimited(`stripe:status:email:${email}`, 10, 300),
   ]);
   if (ipLimited || emailLimited) {
     return NextResponse.json({ error: "Too many payment verification requests. Please wait before checking again." },
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const sql = getDb();
-    const rows = await sql\`
+    const rows = await sql`
       SELECT o.id, o.order_number, o.payment_status, p.id AS payment_id,
         p.provider_reference, p.amount, p.currency
       FROM orders o
@@ -38,12 +38,12 @@ export async function GET(request: NextRequest) {
         SELECT id, provider_reference, amount, currency
         FROM payment_transactions
         WHERE order_id = o.id AND provider = 'stripe'
-          AND (\${sessionId || null}::text IS NULL OR provider_reference = \${sessionId || null})
+          AND (${sessionId || null}::text IS NULL OR provider_reference = ${sessionId || null})
         ORDER BY created_at DESC LIMIT 1
       ) p ON TRUE
-      WHERE o.order_number = \${orderNumber} AND lower(o.customer_email) = \${email}
+      WHERE o.order_number = ${orderNumber} AND lower(o.customer_email) = ${email}
       LIMIT 1
-    \`;
+    `;
     const record = rows[0];
     if (!record) return NextResponse.json({ error: "We could not find a Stripe payment for this order." }, { status: 404 });
     if (record.payment_status === "paid") return NextResponse.json({ status: "paid", message: "Payment confirmed." });
@@ -52,8 +52,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "The Stripe checkout session is not ready. Please try again shortly." }, { status: 409 });
     }
 
-    const response = await fetch(\`https://api.stripe.com/v1/checkout/sessions/\${encodeURIComponent(record.provider_reference)}\`, {
-      headers: { Authorization: \`Bearer \${secret}\` },
+    const response = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(record.provider_reference)}`, {
+      headers: { Authorization: `Bearer ${secret}` },
       cache: "no-store",
       signal: AbortSignal.timeout(12000),
     });
@@ -73,32 +73,32 @@ export async function GET(request: NextRequest) {
     }
 
     if (session.payment_status === "paid") {
-      const committed = await sql\`SELECT commit_order_stock_reservation(\${record.id}::uuid) AS committed\`;
-      await sql\`
+      const committed = await sql`SELECT commit_order_stock_reservation(${record.id}::uuid) AS committed`;
+      await sql`
         UPDATE payment_transactions
         SET status = 'paid', paid_at = COALESCE(paid_at, NOW())
-        WHERE id = \${record.payment_id}::uuid AND status <> 'refunded'
-      \`;
-      await sql\`
+        WHERE id = ${record.payment_id}::uuid AND status <> 'refunded'
+      `;
+      await sql`
         UPDATE orders
         SET payment_status = 'paid',
-            status = CASE WHEN \${Boolean(committed[0]?.committed)} THEN status ELSE 'pending' END,
-            inventory_review_required = CASE WHEN \${Boolean(committed[0]?.committed)} THEN inventory_review_required ELSE TRUE END
-        WHERE id = \${record.id}::uuid AND payment_status <> 'refunded'
-      \`;
+            status = CASE WHEN ${Boolean(committed[0]?.committed)} THEN status ELSE 'pending' END,
+            inventory_review_required = CASE WHEN ${Boolean(committed[0]?.committed)} THEN inventory_review_required ELSE TRUE END
+        WHERE id = ${record.id}::uuid AND payment_status <> 'refunded'
+      `;
       return NextResponse.json({ status: "paid", message: "Payment confirmed by Stripe." });
     }
 
     if (session.status === "expired") {
-      await sql\`SELECT release_order_stock_reservation(\${record.id}::uuid)\`;
-      await sql\`
+      await sql`SELECT release_order_stock_reservation(${record.id}::uuid)`;
+      await sql`
         UPDATE payment_transactions SET status = 'cancelled'
-        WHERE id = \${record.payment_id}::uuid AND status NOT IN ('paid', 'refunded')
-      \`;
-      await sql\`
+        WHERE id = ${record.payment_id}::uuid AND status NOT IN ('paid', 'refunded')
+      `;
+      await sql`
         UPDATE orders SET status = 'cancelled', payment_status = 'not_paid'
-        WHERE id = \${record.id}::uuid AND payment_status NOT IN ('paid', 'refunded')
-      \`;
+        WHERE id = ${record.id}::uuid AND payment_status NOT IN ('paid', 'refunded')
+      `;
       return NextResponse.json({ status: "failed", message: "This payment session expired. Please place a new order." });
     }
 
