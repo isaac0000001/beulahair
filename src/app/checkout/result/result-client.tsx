@@ -19,7 +19,7 @@ export default function CheckoutResultClient({ order, sessionId }: { order: stri
     try {
       const params = new URLSearchParams({ order, email });
       if (sessionId) params.set("session_id", sessionId);
-      const response = await fetch(\`/api/payments/stripe/status?\${params.toString()}\`, { cache: "no-store" });
+      const response = await fetch(`/api/payments/stripe/status?${params.toString()}`, { cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to verify payment.");
       setStatus(data.status || "pending");
