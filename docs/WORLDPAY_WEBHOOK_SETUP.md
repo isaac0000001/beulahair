@@ -4,7 +4,7 @@ The production webhook endpoint is:
 
 `https://beulahair.com/api/payments/worldpay/webhook`
 
-The endpoint requires Worldpay's `Event-Signature` HMAC header. It verifies the raw request body before processing, rejects unknown key IDs, records event IDs to prevent duplicate processing, checks the transaction reference and EUR amount, and only marks an order paid after a `settled` event.
+The endpoint requires Worldpay's `Event-Signature` HMAC header. It verifies the raw request body before processing, rejects unknown key IDs, records event IDs to prevent duplicate processing, checks the transaction reference and EUR amount, and marks an order paid after `sentForSettlement` (capture submitted) or `settled` is confirmed.
 
 ## Vercel environment variables
 
@@ -28,7 +28,7 @@ Worldpay requires HTTPS and expects an HTTP 200 acknowledgement. It retries even
 
 ## Important payment-state rule
 
-An `authorized` or `sentForSettlement` event is not treated as final settlement. Those events leave the order awaiting final settlement. Only `settled` changes the order to paid. Payment Queries may lag by up to 60 seconds, so the customer-facing return page must continue to show a pending state until verified.
+An `authorized` event only confirms that funds are reserved, so the order remains pending. `sentForSettlement` confirms that the capture/settlement request has been submitted and is treated as paid for order fulfilment; `settled` is also accepted when Worldpay supplies that event. `sentForSettlement` does not mean the funds have already arrived in the merchant bank account. Payment Queries may lag by up to 60 seconds, so the customer-facing return page must continue to show a pending state until verified.
 
 ## Still required before live payments
 
