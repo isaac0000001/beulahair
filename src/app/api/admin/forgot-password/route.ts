@@ -20,6 +20,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
     }
 
+    const apiKey = process.env.RESEND_API_KEY;
+    const from = process.env.ADMIN_PASSWORD_RESET_FROM;
+    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "");
+    if (!apiKey || !from || !baseUrl) {
+      return NextResponse.json({ error: "Password reset email is not configured yet. Please contact the website owner." }, { status: 503 });
+    }
+
     const sql = getDb();
     await sql`CREATE TABLE IF NOT EXISTS admin_password_resets (
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -34,12 +41,6 @@ export async function POST(request: NextRequest) {
     const admin = rows[0];
     // Always return the same response for known and unknown email addresses.
     if (admin) {
-      const apiKey = process.env.RESEND_API_KEY;
-      const from = process.env.ADMIN_PASSWORD_RESET_FROM;
-      const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "");
-      if (!apiKey || !from || !baseUrl) {
-        return NextResponse.json({ error: "Password reset email is not configured yet. Please contact the website owner." }, { status: 503 });
-      }
 
       const token = randomBytes(32).toString("base64url");
       const tokenHash = digest(token);
