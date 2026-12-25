@@ -32,6 +32,7 @@ export async function GET(request: NextRequest) {
     const record = rows[0];
     if (!record) return NextResponse.json({ error: "We could not find a Worldpay payment for this order." }, { status: 404 });
     if (record.payment_status === "paid") return NextResponse.json({ status: "paid", message: "Payment confirmed." });
+    if (record.payment_status === "refunded") return NextResponse.json({ status: "refunded", message: "This order has been refunded." });
 
     const base = environment === "live" ? "https://access.worldpay.com" : "https://try.access.worldpay.com";
     if (record.payment_method === "alipay_plus") {
@@ -48,8 +49,9 @@ export async function GET(request: NextRequest) {
       if (result.paymentId && result.paymentId !== paymentId) return NextResponse.json({ error: "Worldpay returned a different payment reference." }, { status: 409 });
       const event = String(result.lastEvent || result.outcome || "");
       if (["sentForSettlement", "settled"].includes(event)) {
+        const committed = await sql`SELECT commit_order_stock_reservation((SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) ) AS committed`;
         await sql`UPDATE payment_transactions SET status = 'paid', paid_at = COALESCE(paid_at, NOW()) WHERE id = ${record.payment_id}::uuid`;
-        await sql`UPDATE orders SET payment_status = 'paid' WHERE id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND payment_status <> 'refunded'`;
+        await sql`UPDATE orders SET payment_status = 'paid', status = CASE WHEN ${Boolean(committed[0]?.committed)} THEN status ELSE 'pending' END, inventory_review_required = CASE WHEN ${Boolean(committed[0]?.committed)} THEN inventory_review_required ELSE TRUE END WHERE id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND payment_status <> 'refunded'`;
         return NextResponse.json({ status: "paid", message: "Alipay+ payment settlement confirmed by Worldpay." });
       }
       if (["authorized", "authorised"].includes(event)) {
@@ -58,7 +60,9 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ status: "pending", message: "Worldpay has authorised the payment; final settlement confirmation is still pending." });
       }
       if (["refused", "refusedByIssuer", "error", "expired", "cancelled", "cancelledByCustomer"].includes(event)) {
+        await sql`SELECT release_order_stock_reservation((SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid))`;
         await sql`UPDATE payment_transactions SET status = 'failed' WHERE id = ${record.payment_id}::uuid`;
+        await sql`UPDATE orders SET status = 'cancelled', payment_status = 'not_paid' WHERE id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND payment_status NOT IN ('paid', 'refunded')`;
         return NextResponse.json({ status: "failed", message: "Alipay+ did not complete this payment. You can try again." });
       }
       return NextResponse.json({ status: "pending", message: "Alipay+ is processing your payment. Please check again shortly." });
@@ -80,8 +84,9 @@ export async function GET(request: NextRequest) {
     }
     const event = String(payment.lastEvent ?? "");
     if (event === "sentForSettlement" || event === "settled") {
+      const committed = await sql`SELECT commit_order_stock_reservation((SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) ) AS committed`;
       await sql`UPDATE payment_transactions SET status = 'paid', paid_at = COALESCE(paid_at, NOW()) WHERE id = ${record.payment_id}::uuid`;
-      await sql`UPDATE orders SET payment_status = 'paid' WHERE id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND payment_status <> 'refunded'`;
+      await sql`UPDATE orders SET payment_status = 'paid', status = CASE WHEN ${Boolean(committed[0]?.committed)} THEN status ELSE 'pending' END, inventory_review_required = CASE WHEN ${Boolean(committed[0]?.committed)} THEN inventory_review_required ELSE TRUE END WHERE id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND payment_status <> 'refunded'`;
       return NextResponse.json({ status: "paid", message: "Payment confirmed by Worldpay." });
     }
     if (["authorized", "authorised", "authorizationSucceeded", "settlementRequestSubmitted"].includes(event)) {
@@ -90,7 +95,9 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ status: "pending", message: "Worldpay has authorised the payment; final settlement confirmation is still pending." });
     }
     if (["authorizationRefused", "authorizationFailed", "saleRefused", "saleFailed"].includes(event)) {
+      await sql`SELECT release_order_stock_reservation((SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid))`;
       await sql`UPDATE payment_transactions SET status = 'failed' WHERE id = ${record.payment_id}::uuid`;
+      await sql`UPDATE orders SET status = 'cancelled', payment_status = 'not_paid' WHERE id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND payment_status NOT IN ('paid', 'refunded')`;
       return NextResponse.json({ status: "failed", message: "Worldpay did not approve this payment. You can contact us or try again." });
     }
     return NextResponse.json({ status: "pending", message: "Your payment is being processed. Please check again shortly." });

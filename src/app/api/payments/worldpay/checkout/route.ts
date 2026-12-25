@@ -55,6 +55,25 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "This order is not available for online payment." }, { status: 409 });
     }
 
+    const reservationRows = await sql`
+      SELECT status, expires_at > NOW() AS active
+      FROM order_stock_reservations
+      WHERE order_id = ${order.id}::uuid
+      LIMIT 1
+    `;
+    const reservation = reservationRows[0];
+    if (!reservation || reservation.status !== "reserved" || !reservation.active) {
+      await sql`SELECT release_order_stock_reservation(${order.id}::uuid)`;
+      await sql`
+        UPDATE orders SET status = 'cancelled', payment_status = 'not_paid'
+        WHERE id = ${order.id}::uuid AND payment_status NOT IN ('paid', 'refunded')
+      `;
+      return NextResponse.json(
+        { error: "Your stock reservation has expired. Please place a new order so we can confirm availability." },
+        { status: 409 }
+      );
+    }
+
     const existing = await sql`
       SELECT checkout_url FROM payment_transactions
       WHERE order_id = ${order.id}::uuid AND provider = 'worldpay'
@@ -96,7 +115,7 @@ export async function POST(request: NextRequest) {
         expiryURL: `${origin}/checkout/result?status=expired&order=${encodeURIComponent(order.order_number)}`,
       },
       locale: "es",
-      expiry: "3600",
+      expiry: "1800",
       riskData: { account: { type: "guestUser", email: order.customer_email } },
     };
 

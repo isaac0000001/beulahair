@@ -1,0 +1,35 @@
+import { NextRequest, NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
+import { getDb } from "@/lib/db";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+function authorized(request: NextRequest) {
+  const secret = process.env.CRON_SECRET;
+  const header = request.headers.get("authorization") ?? "";
+  if (!secret || !header.startsWith("Bearer ")) return false;
+  const supplied = Buffer.from(header.slice(7));
+  const expected = Buffer.from(secret);
+  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
+}
+
+export async function POST(request: NextRequest) {
+  if (!authorized(request)) {
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  }
+
+  try {
+    const sql = getDb();
+    const result = await sql`SELECT release_expired_order_stock_reservations() AS released_count`;
+    return NextResponse.json({
+      ok: true,
+      releasedCount: Number(result[0]?.released_count ?? 0),
+    });
+  } catch {
+    return NextResponse.json(
+      { error: "Expired stock reservations could not be processed." },
+      { status: 503 }
+    );
+  }
+}
