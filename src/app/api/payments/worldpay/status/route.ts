@@ -98,7 +98,7 @@ export async function GET(request: NextRequest) {
     }
 
     const event = String(payment.lastEvent ?? "");
-    if (event === "sentForSettlement" || event === "settled") {
+    if (event === "settled") {
       const committed = await sql`
         SELECT commit_order_stock_reservation(${record.id}::uuid) AS committed
       `;
@@ -120,7 +120,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ status: "paid", message: "Payment confirmed by Worldpay." });
     }
 
-    if (["authorized", "authorised", "authorizationSucceeded", "settlementRequestSubmitted"].includes(event)) {
+    if (["authorized", "authorised", "authorizationSucceeded", "settlementRequestSubmitted", "sentForSettlement"].includes(event)) {
       await sql`
         UPDATE payment_transactions SET status = 'authorised'
         WHERE id = ${record.payment_id}::uuid
@@ -136,7 +136,7 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    if (["authorizationRefused", "authorizationFailed", "saleRefused", "saleFailed"].includes(event)) {
+    if (["authorizationRefused", "authorizationFailed", "saleRefused", "saleFailed", "refused", "error", "expired", "cancelled", "settlementFailed"].includes(event)) {
       await sql`SELECT release_order_stock_reservation(${record.id}::uuid)`;
       await sql`
         UPDATE payment_transactions SET status = 'failed'
