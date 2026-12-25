@@ -83,18 +83,18 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Payment details need manual review. Please contact Beulahairs." }, { status: 409 });
     }
     const event = String(payment.lastEvent ?? "");
-    if (event === "sentForSettlement" || event === "settled") {
+    if (event === "settled") {
       const committed = await sql`SELECT commit_order_stock_reservation((SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) ) AS committed`;
       await sql`UPDATE payment_transactions SET status = 'paid', paid_at = COALESCE(paid_at, NOW()) WHERE id = ${record.payment_id}::uuid`;
       await sql`UPDATE orders SET payment_status = 'paid', status = CASE WHEN ${Boolean(committed[0]?.committed)} THEN status ELSE 'pending' END, inventory_review_required = CASE WHEN ${Boolean(committed[0]?.committed)} THEN inventory_review_required ELSE TRUE END WHERE id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND payment_status <> 'refunded'`;
       return NextResponse.json({ status: "paid", message: "Payment confirmed by Worldpay." });
     }
-    if (["authorized", "authorised", "authorizationSucceeded", "settlementRequestSubmitted"].includes(event)) {
+    if (["authorized", "authorised", "authorizationSucceeded", "settlementRequestSubmitted", "sentForSettlement"].includes(event)) {
       await sql`UPDATE payment_transactions SET status = 'authorised' WHERE id = ${record.payment_id}::uuid`;
       await sql`UPDATE orders SET payment_status = 'payment_arranged' WHERE id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND payment_status NOT IN ('paid', 'refunded')`;
       return NextResponse.json({ status: "pending", message: "Worldpay has authorised the payment; final settlement confirmation is still pending." });
     }
-    if (["authorizationRefused", "authorizationFailed", "saleRefused", "saleFailed"].includes(event)) {
+    if (["authorizationRefused", "authorizationFailed", "saleRefused", "saleFailed", "refused", "error", "expired", "cancelled", "settlementFailed"].includes(event)) {
       await sql`SELECT release_order_stock_reservation((SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid))`;
       await sql`UPDATE payment_transactions SET status = 'failed' WHERE id = ${record.payment_id}::uuid`;
       await sql`UPDATE orders SET status = 'cancelled', payment_status = 'not_paid' WHERE id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND payment_status NOT IN ('paid', 'refunded')`;
