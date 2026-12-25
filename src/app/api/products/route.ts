@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
     const offset = Number.isFinite(rawOffset) ? Math.min(10000, Math.max(0, Math.floor(rawOffset))) : 0;
     const pageSize = 24;
     const sql = getDb();
-    const pattern = `%${search.replace(/[\\%_]/g, "\\    const pattern = `%${search.replace(/[\\\\%_]/g, "\\\\$&")}%`;")}%`;
+    const pattern = `%${search}%`;
     const rows = await sql`
       SELECT id, slug, name_en, name_es, description_en, description_es,
              category, price_eur, stock_quantity, image_url, is_featured
