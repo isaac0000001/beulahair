@@ -28,7 +28,7 @@ export default function ProductDetailContent({product,structuredData}:{product:P
  const inStock=Number(product.stock_quantity)>0;
  return <main className="min-h-screen bg-[#faf7f2] text-[#302522]">
   <SiteHeader />
-  <nav aria-label={spanish?"Migas de pan":"Breadcrumb"} className="mx-auto max-w-7xl px-5 pt-8 text-xs text-[#756963] md:px-12">
+  <nav aria-label={language === "es" ? "Migas de pan" : "Breadcrumb"} className="mx-auto max-w-7xl px-5 pt-8 text-xs text-[#756963] md:px-12">
    <a href="/" className="underline">{t.home}</a><span className="px-2">/</span><a href="/shop" className="underline">{t.shop}</a><span className="px-2">/</span><span aria-current="page">{name}</span>
   </nav>
   <section className="mx-auto grid max-w-7xl gap-10 px-5 py-12 md:grid-cols-2 md:px-12 md:py-20">
