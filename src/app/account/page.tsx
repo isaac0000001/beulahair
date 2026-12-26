@@ -119,7 +119,7 @@ export default function AccountPage() {
       const response = await fetch("/api/auth/resend-verification", { method: "POST" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || t.resendError);
-      setNoticet.resendSuccess;
+      setNotice(t.resendSuccess);
     } catch (e) {
       setError(e instanceof Error ? e.message : t.resendError);
     } finally {
