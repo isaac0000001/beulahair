@@ -7,7 +7,7 @@ import { useSiteLanguage } from "@/components/use-site-language";
 type Order=Record<string,any>;
 export default function OrdersPage() {
   const [language] = useSiteLanguage("en");
-  const en = language === "en";
+  const en = language !== "es";
   const [email,setEmail]=useState("");
   const [orderNumber,setOrderNumber]=useState("");
   const [order,setOrder]=useState<Order|null>(null);
