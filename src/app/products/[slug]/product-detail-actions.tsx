@@ -1,5 +1,7 @@
 "use client";
 
+import { useSiteLanguage } from "@/components/use-site-language";
+
 type Product = {
   id: string;
   slug: string;
@@ -11,6 +13,16 @@ type Product = {
 };
 
 export default function ProductDetailActions({ product }: { product: Product }) {
+  const [language] = useSiteLanguage("es");
+  const labels = ({
+    en:{add:"ADD TO CART",sold:"SOLD OUT",error:"Your cart could not be updated. Please try again."},
+    es:{add:"AÑADIR A LA CESTA",sold:"AGOTADO",error:"No se ha podido actualizar la cesta. Inténtalo de nuevo."},
+    fr:{add:"AJOUTER AU PANIER",sold:"ÉPUISÉ",error:"Impossible de mettre à jour le panier. Veuillez réessayer."},
+    de:{add:"IN DEN WARENKORB",sold:"AUSVERKAUFT",error:"Warenkorb konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut."},
+    it:{add:"AGGIUNGI AL CARRELLO",sold:"ESAURITO",error:"Impossibile aggiornare il carrello. Riprova."},
+    pt:{add:"ADICIONAR AO CARRINHO",sold:"ESGOTADO",error:"Não foi possível atualizar o carrinho. Tente novamente."},
+    nl:{add:"IN WINKELWAGEN",sold:"UITVERKOCHT",error:"Je winkelwagen kon niet worden bijgewerkt. Probeer het opnieuw."}
+  } as const)[language];
   function addToCart() {
     try {
       const amount = Math.min(20, Math.max(1, Number(product.stock) || 0));
@@ -39,7 +51,7 @@ export default function ProductDetailActions({ product }: { product: Product }) 
       window.dispatchEvent(new Event("beulahairs-cart-change"));
       window.location.assign("/cart");
     } catch {
-      window.alert("No se ha podido actualizar la cesta. Please try again.");
+      window.alert(labels.error);
     }
   }
 
@@ -50,7 +62,7 @@ export default function ProductDetailActions({ product }: { product: Product }) 
       disabled={product.stock < 1}
       className="mt-8 w-full border border-[#512333] bg-[#512333] px-6 py-4 text-xs font-semibold tracking-[.18em] text-white transition hover:bg-[#351722] disabled:cursor-not-allowed disabled:opacity-40"
     >
-      {product.stock > 0 ? "AÑADIR A LA CESTA · ADD TO CART" : "AGOTADO · SOLD OUT"}
+      {product.stock > 0 ? labels.add : labels.sold}
     </button>
   );
 }
