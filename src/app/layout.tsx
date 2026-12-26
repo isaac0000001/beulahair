@@ -37,9 +37,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Beulahairs | Premium Hair & Beauty in Spain",
+    title: "Beulahairs | Premium Hair & Beauty in Europe",
     description:
-      "Discover carefully selected wigs, human hair extensions, hair care and salon services in Spain.",
+      "Discover carefully selected wigs, human hair extensions, hair care and salon services for customers across Europe.",
   },
   robots: {
     index: true,
