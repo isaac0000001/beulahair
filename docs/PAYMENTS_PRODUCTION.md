@@ -1,59 +1,75 @@
-# Beulahairs Stripe and PayPal payment rollout
+# Beulahairs — Stripe payment setup and production checklist
 
-## Payment provider
+## Agreed payment architecture
 
-Stripe is the primary payment gateway for Beulahairs. PayPal is offered as an additional payment method through Stripe Checkout's dynamic payment-method selection. This is a single Stripe integration: customers select card or PayPal on Stripe's hosted checkout page. A separate PayPal API integration is not required for this design.
+Stripe is the **only payment provider** for Beulahairs. The storefront charges customers in EUR. There is no separate PayPal, Worldpay, Flutterwave, Paystack, Airwallex, Checkout.com, or DPO Pay integration.
 
-The Spanish company must complete Stripe's business verification using its genuine legal name, company registration details, Spanish registered address, beneficial-owner/director information and business bank details. Do not use a personal account for company trading unless Stripe explicitly confirms that the account has been converted/approved for the legal entity.
+Checkout uses Stripe-hosted Checkout Sessions. Stripe is responsible for collecting and processing payment details. The application creates sessions from server-verified order totals and confirms payment only from Stripe's signed webhook or a server-to-server status check.
 
-## Required hosting environment variables
+Payment methods must be enabled deliberately in the Stripe Dashboard for the verified business account. Do not enable a separate payment provider or an unapproved payment method as part of this integration.
 
-Set these values directly in the hosting provider's environment settings. Never commit them to GitHub or send them in chat.
+## Required Vercel environment variables
 
-- \`STRIPE_SECRET_KEY\`: Stripe test key in Preview; Stripe live key in Production after business approval.
-- \`STRIPE_WEBHOOK_SECRET\`: signing secret for the Beulahairs webhook endpoint.
+Add these in Vercel → Project → Settings → Environment Variables. Keep them server-side; never use a `NEXT_PUBLIC_` prefix, commit them to GitHub, or paste secret values into chat.
 
-Do not prefix either variable with \`NEXT_PUBLIC_\`.
+| Variable | Preview / test | Production |
+|---|---|---|
+| `STRIPE_SECRET_KEY` | Stripe test secret key (`sk_test_…`) | Stripe live secret key (`sk_live_…`) only after account approval |
+| `STRIPE_WEBHOOK_SECRET` | Test webhook endpoint signing secret (`whsec_…`) | Live webhook endpoint signing secret (`whsec_…`) |
 
-## Enable PayPal in Stripe
+Use separate test and live credentials. A test key and its webhook secret must never be used for live payments, and live credentials must not be used in Preview.
 
-1. Sign in to the Stripe Dashboard for the Spanish company.
-2. Complete business verification and activate live payments when Stripe permits.
-3. Open Settings, then Payment methods.
-4. Find PayPal and complete its activation/connection requirements.
-5. Confirm PayPal is active for the account and EUR Checkout.
-6. The application deliberately omits a hard-coded payment-method allowlist so Stripe can display eligible dynamic payment methods. PayPal appears only when Stripe has enabled it for the account and transaction.
+**Current deployment check:** the Beulahairs Vercel project did not return either `STRIPE_SECRET_KEY` or `STRIPE_WEBHOOK_SECRET` in its environment-variable list at the time of this review. Checkout therefore cannot be activated until the owner adds the correct test credentials and redeploys.
 
-PayPal availability through Stripe is subject to Stripe's current country, business-type, risk and account requirements. Spain is within Stripe's listed EU availability, but approval is not automatic.
+## Stripe webhook configuration
 
-## Register the Stripe webhook
+Register this endpoint in the Stripe Dashboard for the matching mode:
 
-Endpoint:
+`https://beulahair.vercel.app/api/payments/stripe/webhook`
 
-\`https://<your-active-production-host>/api/payments/stripe/webhook\`
+Subscribe to these events:
+- `checkout.session.completed`
+- `checkout.session.async_payment_succeeded`
+- `checkout.session.async_payment_failed`
+- `checkout.session.expired`
 
-Subscribe to:
-- \`checkout.session.completed\`
-- \`checkout.session.async_payment_succeeded\`
-- \`checkout.session.async_payment_failed\`
-- \`checkout.session.expired\`
+Copy the endpoint signing secret into the matching Vercel environment's `STRIPE_WEBHOOK_SECRET`, then redeploy that environment. Test and live webhook endpoints have different signing secrets.
 
-Copy the endpoint's signing secret into \`STRIPE_WEBHOOK_SECRET\` in the hosting provider, then redeploy. Use a separate Stripe test webhook and test signing secret for Preview. Never use a test secret in Production.
+The webhook handler verifies the signature against the raw request body, applies a timestamp tolerance, records event IDs to prevent duplicate processing, validates order/payment metadata, and checks the amount and EUR currency before updating payment state. The customer return page is not accepted as proof of payment.
 
-The webhook verifies Stripe's signature against the raw request body, enforces a timestamp tolerance, deduplicates event IDs, checks the order/payment metadata, amount and EUR currency, and only marks an order paid after Stripe reports a paid Checkout Session. The customer return page is not trusted as proof of payment.
+## Checkout and inventory behavior
 
-## Inventory and payment state
+- The server loads the order from the database; it does not trust a price submitted by the browser.
+- The order must be denominated in EUR and have an active stock reservation.
+- Stripe Checkout Sessions are created with an idempotency key.
+- A stock reservation lasts 45 minutes; the Checkout Session is configured to expire earlier.
+- A paid Stripe event commits the reservation. Expired or failed sessions release uncommitted stock.
+- If payment succeeds after the reservation has expired, the order is flagged for manual inventory review rather than silently overselling.
 
-Orders reserve stock for 45 minutes. Stripe Checkout Sessions expire after 40 minutes, leaving time for the customer to return while keeping the inventory reservation active. A paid webhook/status verification commits the reservation. Expired or failed sessions release uncommitted stock. If a payment succeeds after a reservation has already expired, the order is marked for manual inventory review rather than silently overselling.
+## Safe test plan — test mode only
 
-## Before live payments
+Before switching on live payments, verify all of the following using Stripe test credentials and test payment methods:
 
-- Confirm Stripe has approved the Spanish legal entity for ecommerce payments.
-- Confirm PayPal is enabled in the Stripe Dashboard.
-- Add the live secret key and live webhook signing secret in the production host.
-- Apply database migration \`012_stripe_paypal_checkout.sql\` after the existing payment foundation migration.
-- Test card and PayPal in Stripe test mode, including successful payment, decline, cancellation, expiry, duplicate webhook delivery, delayed payment events, amount mismatch, and retries.
-- Confirm the active production host and webhook URL before registering the live webhook.
-- Review Spanish/EU VAT, consumer cancellation/returns, privacy, SCA/3DS and accounting obligations with qualified advisers.
+1. A valid order creates exactly one Checkout Session with the correct order number, total and EUR currency.
+2. Repeated checkout requests reuse an open session or create no duplicate chargeable session.
+3. A successful test payment is marked paid only after Stripe confirmation.
+4. A declined test payment does not mark the order paid.
+5. Customer cancellation leaves the order unpaid and allows a safe retry while stock remains reserved.
+6. An expired session releases the stock reservation.
+7. Duplicate webhook delivery is idempotent.
+8. Invalid webhook signatures are rejected.
+9. Amount, currency, order-reference and metadata mismatches are rejected for manual review.
+10. The customer return page cannot independently mark an order as paid.
 
-This code change does not activate the Stripe account, create a PayPal agreement, set hosting secrets, apply database migrations, or turn on live payments. Those steps require the account owner and hosting/database access.
+Do not use real customer cards or initiate live charges during testing.
+
+## Before accepting real payments
+
+- Complete Stripe's business verification for the actual legal business entity and confirm the account is permitted to accept payments for this business.
+- Confirm payout bank details and the EUR settlement arrangement in Stripe.
+- Add live credentials only after Stripe has approved live processing.
+- Register the live webhook endpoint and use its live signing secret.
+- Run the complete test-mode checklist above.
+- Confirm tax/VAT treatment, consumer cancellation and returns, privacy/cookie notices, shipping terms, and customer support details for Spain with qualified advisers.
+
+This code and documentation do not create or approve a Stripe account, add credentials to Vercel, register a webhook in Stripe, or activate live payments. Those account-owner actions are still required.
