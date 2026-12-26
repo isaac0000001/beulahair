@@ -5,27 +5,26 @@ import { useSiteLanguage } from "@/components/use-site-language";
 import ProductDetailActions from "./product-detail-actions";
 
 type Product = {
- id:string; slug:string; name_en:string; name_es:string; description_en:string; description_es:string;
+ id:string; slug:string; name_en:string; name_es:string; description_en:string; description_es:string; name_fr:string; description_fr:string; name_de:string; description_de:string; name_it:string; description_it:string; name_pt:string; description_pt:string; name_nl:string; description_nl:string;
  category:string; price_eur:number; stock_quantity:number; image_url:string|null; seo_image_alt:string|null;
 };
 
 const copy = {
  en:{home:"Home",shop:"Shop",available:"Available · In stock",sold:"Currently out of stock",back:"Back to shop",details:"Product details · English",eyebrow:"BEULAHAIRS · SPAIN",brandTitle:"Beulahairs · Hair and beauty in Europe",brandText:"Discover our selection of wigs, human hair, extensions, hair care and accessories. Shop online in euros and explore our beauty services."},
  es:{home:"Inicio",shop:"Tienda",available:"Disponible · En stock",sold:"Actualmente agotado",back:"Volver a la tienda",details:"Detalles del producto · Español",eyebrow:"BEULAHAIRS · ESPAÑA",brandTitle:"Beulahairs · Belleza y cabello en Europa",brandText:"Descubre nuestra selección de pelucas, cabello humano, extensiones, cuidado capilar y accesorios. Compra online en euros y consulta nuestros servicios de belleza."},
- fr:{home:"Accueil",shop:"Boutique",available:"Disponible · En stock",sold:"Actuellement indisponible",back:"Retour à la boutique",details:"Détails du produit · Anglais",eyebrow:"BEULAHAIRS · ESPAGNE",brandTitle:"Beulahairs · Beauté et cheveux en Europe",brandText:"Découvrez notre sélection de perruques, cheveux naturels, extensions, soins capillaires et accessoires. Achetez en euros et découvrez nos services beauté."},
- de:{home:"Startseite",shop:"Shop",available:"Verfügbar · Auf Lager",sold:"Derzeit nicht verfügbar",back:"Zurück zum Shop",details:"Produktdetails · Englisch",eyebrow:"BEULAHAIRS · SPANIEN",brandTitle:"Beulahairs · Haar und Beauty in Europa",brandText:"Entdecken Sie unsere Auswahl an Perücken, Echthaar, Extensions, Haarpflege und Accessoires. Kaufen Sie online in Euro und entdecken Sie unsere Beauty-Services."},
- it:{home:"Home",shop:"Negozio",available:"Disponibile · In magazzino",sold:"Attualmente esaurito",back:"Torna al negozio",details:"Dettagli del prodotto · Inglese",eyebrow:"BEULAHAIRS · SPAGNA",brandTitle:"Beulahairs · Capelli e bellezza in Europa",brandText:"Scopri la nostra selezione di parrucche, capelli umani, extension, prodotti per la cura dei capelli e accessori. Acquista online in euro e scopri i nostri servizi beauty."},
- pt:{home:"Início",shop:"Loja",available:"Disponível · Em stock",sold:"Esgotado de momento",back:"Voltar à loja",details:"Detalhes do produto · Inglês",eyebrow:"BEULAHAIRS · ESPANHA",brandTitle:"Beulahairs · Cabelo e beleza na Europa",brandText:"Descubra a nossa seleção de perucas, cabelo humano, extensões, cuidados capilares e acessórios. Compre online em euros e conheça os nossos serviços de beleza."},
- nl:{home:"Home",shop:"Winkel",available:"Beschikbaar · Op voorraad",sold:"Momenteel uitverkocht",back:"Terug naar de winkel",details:"Productdetails · Engels",eyebrow:"BEULAHAIRS · SPANJE",brandTitle:"Beulahairs · Haar en beauty in Europa",brandText:"Ontdek onze selectie pruiken, mensenhaar, extensions, haarverzorging en accessoires. Shop online in euro's en ontdek onze beautydiensten."}
+ fr:{home:"Accueil",shop:"Boutique",available:"Disponible · En stock",sold:"Actuellement indisponible",back:"Retour à la boutique",details:"Détails du produit",eyebrow:"BEULAHAIRS · ESPAGNE",brandTitle:"Beulahairs · Beauté et cheveux en Europe",brandText:"Découvrez notre sélection de perruques, cheveux naturels, extensions, soins capillaires et accessoires. Achetez en euros et découvrez nos services beauté."},
+ de:{home:"Startseite",shop:"Shop",available:"Verfügbar · Auf Lager",sold:"Derzeit nicht verfügbar",back:"Zurück zum Shop",details:"Produktdetails",eyebrow:"BEULAHAIRS · SPANIEN",brandTitle:"Beulahairs · Haar und Beauty in Europa",brandText:"Entdecken Sie unsere Auswahl an Perücken, Echthaar, Extensions, Haarpflege und Accessoires. Kaufen Sie online in Euro und entdecken Sie unsere Beauty-Services."},
+ it:{home:"Home",shop:"Negozio",available:"Disponibile · In magazzino",sold:"Attualmente esaurito",back:"Torna al negozio",details:"Dettagli del prodotto",eyebrow:"BEULAHAIRS · SPAGNA",brandTitle:"Beulahairs · Capelli e bellezza in Europa",brandText:"Scopri la nostra selezione di parrucche, capelli umani, extension, prodotti per la cura dei capelli e accessori. Acquista online in euro e scopri i nostri servizi beauty."},
+ pt:{home:"Início",shop:"Loja",available:"Disponível · Em stock",sold:"Esgotado de momento",back:"Voltar à loja",details:"Detalhes do produto",eyebrow:"BEULAHAIRS · ESPANHA",brandTitle:"Beulahairs · Cabelo e beleza na Europa",brandText:"Descubra a nossa seleção de perucas, cabelo humano, extensões, cuidados capilares e acessórios. Compre online em euros e conheça os nossos serviços de beleza."},
+ nl:{home:"Home",shop:"Winkel",available:"Beschikbaar · Op voorraad",sold:"Momenteel uitverkocht",back:"Terug naar de winkel",details:"Productdetails",eyebrow:"BEULAHAIRS · SPANJE",brandTitle:"Beulahairs · Haar en beauty in Europa",brandText:"Ontdek onze selectie pruiken, mensenhaar, extensions, haarverzorging en accessoires. Shop online in euro's en ontdek onze beautydiensten."}
 } as const;
 const localeMap={en:"en-IE",es:"es-ES",fr:"fr-FR",de:"de-DE",it:"it-IT",pt:"pt-PT",nl:"nl-NL"} as const;
 
 export default function ProductDetailContent({product,structuredData}:{product:Product;structuredData:string}){
  const [language]=useSiteLanguage("es");
  const t=copy[language];
- const spanish=language==="es";
- const name=spanish?product.name_es:product.name_en;
- const description=spanish?(product.description_es||product.description_en):(product.description_en||product.description_es);
+ const name = language === "es" ? (product.name_es || product.name_en) : language === "fr" ? (product.name_fr || product.name_en) : language === "de" ? (product.name_de || product.name_en) : language === "it" ? (product.name_it || product.name_en) : language === "pt" ? (product.name_pt || product.name_en) : language === "nl" ? (product.name_nl || product.name_en) : product.name_en;
+ const description = language === "es" ? (product.description_es || product.description_en) : language === "fr" ? (product.description_fr || product.description_en) : language === "de" ? (product.description_de || product.description_en) : language === "it" ? (product.description_it || product.description_en) : language === "pt" ? (product.description_pt || product.description_en) : language === "nl" ? (product.description_nl || product.description_en) : product.description_en;
  const inStock=Number(product.stock_quantity)>0;
  return <main className="min-h-screen bg-[#faf7f2] text-[#302522]">
   <SiteHeader />
@@ -43,7 +42,7 @@ export default function ProductDetailContent({product,structuredData}:{product:P
     <p className="mt-6 text-sm leading-7 text-[#756963]">{description}</p>
     {product.description_en&&product.description_es&&product.description_en!==product.description_es&&language!=="es"&&language!=="en"&&<div className="mt-5 border-t border-[#e8ded3] pt-5"><h2 className="text-xs font-semibold uppercase tracking-widest text-[#512333]">{t.details}</h2><p className="mt-2 text-sm leading-7 text-[#756963]">{product.description_en}</p></div>}
     <p className="mt-6 text-xs uppercase tracking-widest text-[#756963]">{inStock?t.available:t.sold}</p>
-    <ProductDetailActions product={{id:product.id,slug:product.slug,nameEn:product.name_en,nameEs:product.name_es,priceEUR:Number(product.price_eur),imageUrl:product.image_url,stock:Number(product.stock_quantity)}}/>
+    <ProductDetailActions product={{id:product.id,slug:product.slug,nameEn:product.name_en,nameEs:product.name_es,nameFR:product.name_fr,nameDE:product.name_de,nameIT:product.name_it,namePT:product.name_pt,nameNL:product.name_nl,priceEUR:Number(product.price_eur),imageUrl:product.image_url,stock:Number(product.stock_quantity)}}/>
     <a href="/shop" className="mt-5 text-xs uppercase tracking-widest text-[#512333] underline underline-offset-4">{t.back}</a>
    </div>
   </section>
