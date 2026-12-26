@@ -37,7 +37,7 @@ export default function Shop(){
    localStorage.setItem("beulahairs_cart",JSON.stringify(cart));
    window.dispatchEvent(new Event("beulahairs-cart-change"));
    setAdded(product.id);window.setTimeout(()=>setAdded(""),1800);
-  }catch{setError(t.cartError");}
+  }catch{setError(t.cartError);}
  }
  const t = ({
   en:{title:"Shop Beulahairs",intro:"Beauty, quality and elegance in every detail.",add:"ADD TO CART",added:"ADDED TO CART",empty:"Our store is being prepared. Please visit again soon.",cart:"View cart",account:"Account",loading:"Loading products…",error:"Products could not be loaded.",quantity:"Quantity",inStock:"In stock",sold:"Sold out",search:"Search products",searchPlaceholder:"Search…",category:"Category",all:"All categories",sort:"Sort by",featured:"Featured",newest:"Newest",lowHigh:"Price: low to high",highLow:"Price: high to low",name:"Name",onlyStock:"In-stock only",decrease:"Decrease quantity",increase:"Increase quantity",more:"LOAD MORE PRODUCTS",loadingMore:"LOADING…",cartError:"Your cart could not be updated.",view:"View"},
