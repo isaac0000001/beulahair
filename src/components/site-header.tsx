@@ -6,12 +6,9 @@ import { useEffect, useState } from "react";
 type Language = "en" | "es" | "fr" | "de" | "it" | "pt" | "nl";
 
 const languageOptions: { code: Language; label: string }[] = [
-  { code: "en", label: "English" },
-  { code: "es", label: "Español" },
-  { code: "fr", label: "Français" },
-  { code: "de", label: "Deutsch" },
-  { code: "it", label: "Italiano" },
-  { code: "pt", label: "Português" },
+  { code: "en", label: "English" }, { code: "es", label: "Español" },
+  { code: "fr", label: "Français" }, { code: "de", label: "Deutsch" },
+  { code: "it", label: "Italiano" }, { code: "pt", label: "Português" },
   { code: "nl", label: "Nederlands" },
 ];
 
@@ -25,6 +22,12 @@ const navigation: Record<Language, { home: string; shop: string; about: string; 
   nl: { home: "Home", shop: "Winkel", about: "Ons verhaal", services: "Diensten", appointments: "Afspraken", orders: "Bestelling volgen", contact: "Contact", help: "Hulp", account: "Account", staff: "Medewerkerlogin", cart: "Winkelwagen", aria: "Hoofdnavigatie" },
 };
 
+function getPathLanguage(): Language | null {
+  if (typeof window === "undefined") return null;
+  const first = window.location.pathname.split("/")[1];
+  return languageOptions.some((item) => item.code === first) ? first as Language : null;
+}
+
 export default function SiteHeader() {
   const [language, setLanguage] = useState<Language>("es");
   const [cartCount, setCartCount] = useState(0);
@@ -32,8 +35,11 @@ export default function SiteHeader() {
   useEffect(() => {
     const valid = (value: unknown): value is Language =>
       typeof value === "string" && languageOptions.some((item) => item.code === value);
+    const pathLanguage = getPathLanguage();
     const saved = window.localStorage.getItem("beulahairs_language");
-    if (valid(saved)) setLanguage(saved);
+    const initial = pathLanguage || (valid(saved) ? saved : "es");
+    setLanguage(initial);
+    document.documentElement.lang = ({en:"en-GB",es:"es-ES",fr:"fr-FR",de:"de-DE",it:"it-IT",pt:"pt-PT",nl:"nl-NL"} as const)[initial];
     const updateCart = () => {
       try {
         const raw = window.localStorage.getItem("beulahairs_cart");
@@ -60,18 +66,24 @@ export default function SiteHeader() {
 
   function changeLanguage(next: Language) {
     window.localStorage.setItem("beulahairs_language", next);
+    document.cookie = `beulahairs_language=${next}; Path=/; Max-Age=31536000; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`;
     setLanguage(next);
     window.dispatchEvent(new CustomEvent("beulahairs-language-change", { detail: next }));
+    const parts = window.location.pathname.split("/").filter(Boolean);
+    if (languageOptions.some((item) => item.code === parts[0])) parts.shift();
+    window.location.assign(`/${next}${parts.length ? `/${parts.join("/")}` : ""}` + window.location.search);
   }
 
   const t = navigation[language];
+  const prefix = (path: string) => `/${language}${path === "/" ? "" : path}`;
   const links = [
-    ["/", t.home], ["/shop", t.shop], ["/about", t.about], ["/services", t.services],
-    ["/appointments", t.appointments], ["/orders", t.orders], ["/contact", t.contact], ["/faq", t.help],
+    [prefix("/"), t.home], [prefix("/shop"), t.shop], [prefix("/about"), t.about],
+    [prefix("/services"), t.services], [prefix("/appointments"), t.appointments],
+    [prefix("/contact"), t.contact], [prefix("/faq"), t.help],
   ];
 
   return <header className="site-header" aria-label="Beulahairs site header">
-    <Link href="/" className="brand-mark" aria-label="Beulahairs">BEULAHAIRS<span>BEAUTY, REFINED</span></Link>
+    <Link href={prefix("/")} className="brand-mark" aria-label="Beulahairs">BEULAHAIRS<span>BEAUTY, REFINED</span></Link>
     <nav className="main-nav" aria-label={t.aria}>
       {links.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
     </nav>
@@ -83,8 +95,7 @@ export default function SiteHeader() {
       <Link href="/account" className="header-link">{t.account}</Link>
       <Link href="/admin/login" className="header-link">{t.staff}</Link>
       <Link href="/cart" className="bag-link inline-flex items-center gap-2 rounded-full border border-[#405b24]/40 bg-white/50 px-3 py-2 font-semibold" aria-label={t.cart}>
-        <span className="text-base" aria-hidden="true">🛍</span>
-        <span>{t.cart}</span>
+        <span className="text-base" aria-hidden="true">🛍</span><span>{t.cart}</span>
         <span className="min-w-6 rounded-full bg-[#405b24] px-2 py-1 text-center text-[10px] text-white">{cartCount}</span>
       </Link>
     </div>
