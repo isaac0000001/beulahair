@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
 
-type Product={id:string;slug:string;name:string;nameEn:string;nameEs:string;description:string;descriptionEn:string;descriptionEs:string;category:string;priceEUR:number;stock:number;imageUrl:string|null;featured:boolean};
+type Product={id:string;slug:string;name:string;nameEn:string;nameEs:string;nameFR:string;nameDE:string;nameIT:string;namePT:string;nameNL:string;description:string;descriptionEn:string;descriptionEs:string;descriptionFR:string;descriptionDE:string;descriptionIT:string;descriptionPT:string;descriptionNL:string;category:string;priceEUR:number;stock:number;imageUrl:string|null;featured:boolean};
 
 export default function Shop(){
  const [language,setLanguage]=useSiteLanguage("es");
@@ -33,7 +33,7 @@ export default function Shop(){
    const cart=Array.isArray(parsed)?parsed.filter((x)=>x&&typeof x==="object"):[];
    const existing=cart.find((item:any)=>item.productId===product.id);
    if(existing)existing.quantity=Math.min(Math.max(1,Number(product.stock)||1),20,Math.max(1,Number(existing.quantity)||1)+amount);
-   else cart.push({id:product.id,productId:product.id,name:product.nameEn,spanish:product.nameEs,price:Number(product.priceEUR),currency:"EUR",market:"Spain",priceEUR:Number(product.priceEUR),image:product.imageUrl||"",quantity:amount});
+   else cart.push({id:product.id,productId:product.id,name:product.nameEn,spanish:product.nameEs,french:product.nameFR,german:product.nameDE,italian:product.nameIT,portuguese:product.namePT,dutch:product.nameNL,price:Number(product.priceEUR),currency:"EUR",market:"Spain",priceEUR:Number(product.priceEUR),image:product.imageUrl||"",quantity:amount});
    localStorage.setItem("beulahairs_cart",JSON.stringify(cart));
    window.dispatchEvent(new Event("beulahairs-cart-change"));
    setAdded(product.id);window.setTimeout(()=>setAdded(""),1800);
@@ -66,11 +66,11 @@ export default function Shop(){
      <div className="mb-4 flex min-h-5 items-center justify-end text-xs text-[#756963]" aria-live="polite">{loading?t.loading:error}</div>
      <div className="grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
       {products.map((p,index)=>{const quantity=quantities[p.id]||1;return <article key={p.id} className="group shop-product-card">
-       <Link href={"/products/"+encodeURIComponent(p.slug)} className="block overflow-hidden bg-[#eee6df]" aria-label={language==="es"?"Ver "+p.nameEs:t.view+" "+p.nameEn}>{p.imageUrl?<img src={p.imageUrl} alt={language==="es"?p.nameEs:p.nameEn} loading={index<2?"eager":"lazy"} decoding="async" fetchPriority={index<2?"high":"auto"} className="h-[390px] w-full object-cover transition duration-700 group-hover:scale-[1.035]"/>:<div className="flex h-[390px] items-center justify-center font-serif text-3xl text-[#512333]">BEULAHAIRS</div>}</Link>
+       <Link href={"/products/"+encodeURIComponent(p.slug)} className="block overflow-hidden bg-[#eee6df]" aria-label={t.view+" "+p.name}>{p.imageUrl?<img src={p.imageUrl} alt={p.name} loading={index<2?"eager":"lazy"} decoding="async" fetchPriority={index<2?"high":"auto"} className="h-[390px] w-full object-cover transition duration-700 group-hover:scale-[1.035]"/>:<div className="flex h-[390px] items-center justify-center font-serif text-3xl text-[#512333]">BEULAHAIRS</div>}</Link>
        <div className="pt-5">
         <p className="text-[9px] uppercase tracking-[.2em] text-[#b99a6a]">{p.category.replaceAll("-"," ")}</p>
-        <h2 className="mt-2 font-serif text-2xl text-[#512333]"><Link href={"/products/"+encodeURIComponent(p.slug)} className="hover:underline">{language==="es"?p.nameEs:p.nameEn}</Link></h2>
-        <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#756963]">{language==="es"?p.descriptionEs:p.descriptionEn}</p>
+        <h2 className="mt-2 font-serif text-2xl text-[#512333]"><Link href={"/products/"+encodeURIComponent(p.slug)} className="hover:underline">{p.name}</Link></h2>
+        <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#756963]">{p.description}</p>
         <div className="mt-4 flex items-center justify-between"><span className="font-serif text-xl text-[#512333]">{new Intl.NumberFormat(locale,{style:"currency",currency:"EUR"}).format(Number(p.priceEUR)||0)}</span><span className="text-[9px] uppercase tracking-widest text-[#8a7770]">{p.stock>0?(t.inStock):(t.sold)}</span></div>
         <div className="mt-5 flex items-center justify-between gap-4"><span className="text-xs text-[#756963]">{t.quantity}</span><div className="flex items-center border border-[#d9cec4] bg-white"><button type="button" disabled={p.stock<1||quantity<=1} onClick={()=>setQuantity(p,quantity-1)} aria-label={t.decrease} className="px-4 py-2 text-lg disabled:opacity-30">−</button><span className="min-w-9 text-center text-sm tabular-nums">{quantity}</span><button type="button" disabled={p.stock<1||quantity>=Math.min(20,p.stock)} onClick={()=>setQuantity(p,quantity+1)} aria-label={t.increase} className="px-4 py-2 text-lg disabled:opacity-30">+</button></div></div>
         <button disabled={p.stock<1} onClick={()=>addToCart(p)} className="mt-4 w-full border border-[#512333] py-4 text-[9px] tracking-[.18em] text-[#512333] transition hover:bg-[#512333] hover:text-white disabled:cursor-not-allowed disabled:opacity-40">{added===p.id?t.added:t.add}</button>
