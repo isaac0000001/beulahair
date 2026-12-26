@@ -58,7 +58,7 @@ export function useSiteLanguage(initial: SiteLanguage = "es") {
     window.dispatchEvent(new CustomEvent("beulahairs-language-change", { detail: next }));
     const segments = window.location.pathname.split("/").filter(Boolean);
     if (isSiteLanguage(segments[0])) segments.shift();
-    const target = `/${next}${segments.length ? `/${segments.join("/")}` : ""}`;
+    const target = next === "es" ? (`/${segments.join("/")}` || "/") : `/${next}${segments.length ? `/${segments.join("/")}` : ""}`;
     window.location.assign(target + window.location.search);
   }
 
