@@ -10,16 +10,9 @@ export const dynamic = "force-dynamic";
 type NormalizedOrderItem = { product_id: string; quantity: number };
 
 export async function POST(request: NextRequest) {
-  const worldpayEnvironment = process.env.WORLDPAY_ENVIRONMENT ?? "try";
-  const worldpayReady = Boolean(
-    process.env.WORLDPAY_API_USERNAME &&
-    process.env.WORLDPAY_API_PASSWORD &&
-    process.env.WORLDPAY_ENTITY &&
-    (worldpayEnvironment === "try" || worldpayEnvironment === "live")
-  );
-  if (!worldpayReady) {
+  if (!process.env.STRIPE_SECRET_KEY) {
     return NextResponse.json(
-      { error: "Secure Worldpay checkout is not configured yet. Your cart has not been submitted and stock has not been reserved." },
+      { error: "Secure online checkout is not configured yet. Your cart has not been submitted and stock has not been reserved." },
       { status: 503 }
     );
   }
@@ -50,8 +43,9 @@ export async function POST(request: NextRequest) {
         quantity: Number(value?.quantity),
       };
     });
-    if (normalized.some((item: NormalizedOrderItem) => !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.product_id) ||
-        !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20)) {
+    if (normalized.some((item: NormalizedOrderItem) =>
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.product_id) ||
+      !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20)) {
       return NextResponse.json({ error: "Your cart contains an invalid product or quantity." }, { status: 400 });
     }
 
@@ -69,7 +63,6 @@ export async function POST(request: NextRequest) {
 
     const customer = await getCurrentCustomer();
     const sql = getDb();
-    // Expired holds are released before checking availability for this new order.
     await sql`SELECT release_expired_order_stock_reservations()`;
     const result = await sql`
       WITH requested_raw AS MATERIALIZED (
@@ -122,9 +115,7 @@ export async function POST(request: NextRequest) {
       ),
       items_created AS (
         INSERT INTO order_items (order_id, product_id, product_name, quantity, unit_price, line_total)
-        SELECT o.id, v.id, v.name_en, v.quantity,
-          v.price_eur,
-          v.price_eur * v.quantity
+        SELECT o.id, v.id, v.name_en, v.quantity, v.price_eur, v.price_eur * v.quantity
         FROM order_created o CROSS JOIN valid_products v
         RETURNING id
       ),
@@ -132,7 +123,7 @@ export async function POST(request: NextRequest) {
         INSERT INTO order_stock_reservations (order_id, items, expires_at)
         SELECT o.id,
           jsonb_agg(jsonb_build_object('product_id', v.id, 'quantity', v.quantity)),
-          NOW() + INTERVAL '30 minutes'
+          NOW() + INTERVAL '45 minutes'
         FROM order_created o
         CROSS JOIN valid_products v
         CROSS JOIN (SELECT COUNT(*) AS item_count FROM items_created) item_guard
@@ -147,7 +138,6 @@ export async function POST(request: NextRequest) {
     }
 
     const createdOrder = result[0];
-    // Email delivery is best-effort: a mail outage must never undo a valid customer order.
     try {
       const [orderItems, adminUsers] = await Promise.all([
         sql`
@@ -164,7 +154,6 @@ export async function POST(request: NextRequest) {
       const recipients = adminUsers
         .map((admin: { email?: string }) => String(admin.email || "").trim().toLowerCase())
         .filter((adminEmail: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail));
-
       await sendOrderNotification({
         recipients,
         orderNumber: String(createdOrder.order_number),

@@ -5,7 +5,7 @@ import Link from "next/link";
 import SiteHeader from "@/components/site-header";
 import { useSiteLanguage } from "@/components/use-site-language";
 
-export default function CheckoutResultClient({ order }: { order: string }) {
+export default function CheckoutResultClient({ order, sessionId }: { order: string; sessionId: string }) {
   const [language] = useSiteLanguage("es");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -18,7 +18,8 @@ export default function CheckoutResultClient({ order }: { order: string }) {
     setMessage("");
     try {
       const params = new URLSearchParams({ order, email });
-      const response = await fetch(`/api/payments/worldpay/status?${params.toString()}`, { cache: "no-store" });
+      if (sessionId) params.set("session_id", sessionId);
+      const response = await fetch(`/api/payments/stripe/status?${params.toString()}`, { cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to verify payment.");
       setStatus(data.status || "pending");
@@ -42,18 +43,18 @@ export default function CheckoutResultClient({ order }: { order: string }) {
         <h1 className="mt-5 font-serif text-3xl text-[#34483a]">{heading}</h1>
         <p className="mt-4 text-sm text-[#647267]">{es ? "Pedido" : "Order"}: <strong>{order || "—"}</strong></p>
         {status !== "paid" && <form onSubmit={verifyPayment} className="mt-8 space-y-4 text-left">
-          <label className="block text-xs text-[#512333]">{es ? "Correo electrónico del pedido" : "Email address used for this order"}</label>
+          <label className="block text-xs text-[#34483a]">{es ? "Correo electrónico del pedido" : "Email address used for this order"}</label>
           <input type="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)}
             className="w-full border border-[#dce8d6] bg-[#fbfef9] p-4" autoComplete="email" />
           <button disabled={busy || !order} className="w-full bg-[#a9d96b] py-4 text-xs font-semibold tracking-widest text-[#26372a] disabled:opacity-60">
             {busy ? (es ? "VERIFICANDO…" : "VERIFYING…") : (es ? "VERIFICAR PAGO" : "VERIFY PAYMENT")}
           </button>
         </form>}
-        {message && <p role="status" className="mt-6 bg-[#edf7e9] p-4 text-sm leading-6 text-[#756963]">{message}</p>}
-        <p className="mt-6 text-xs leading-6 text-[#756963]">
-          {es ? "La página de retorno no confirma por sí sola un pago. Verificamos el estado directamente con Worldpay." : "Returning from the payment page does not by itself confirm payment. We verify the status directly with Worldpay."}
+        {message && <p role="status" className="mt-6 bg-[#edf7e9] p-4 text-sm leading-6 text-[#647267]">{message}</p>}
+        <p className="mt-6 text-xs leading-6 text-[#647267]">
+          {es ? "El regreso a esta página no confirma el pago. Verificamos el estado directamente con Stripe." : "Returning to this page does not itself confirm payment. We verify the payment directly with Stripe."}
         </p>
-        <Link href="/shop" className="mt-8 inline-block text-xs tracking-widest text-[#512333] underline">{es ? "VOLVER A LA TIENDA" : "RETURN TO SHOP"}</Link>
+        <Link href="/shop" className="mt-8 inline-block text-xs tracking-widest text-[#34483a] underline">{es ? "VOLVER A LA TIENDA" : "RETURN TO SHOP"}</Link>
       </div>
     </section>
   </main>;
