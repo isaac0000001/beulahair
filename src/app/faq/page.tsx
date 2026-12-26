@@ -4,12 +4,75 @@ import Link from "next/link";
 import SiteHeader from "@/components/site-header";
 import { useSiteLanguage } from "@/components/use-site-language";
 
-const questions=[
- {q:"¿Dónde opera Beulahairs?",qe:"Where does Beulahairs operate?",a:"Beulahairs está desarrollando su tienda y sus servicios para clientes en España.",ae:"Beulahairs is developing its store and services for customers in Spain."},
- {q:"¿Qué productos puedo encontrar?",qe:"What products can I find?",a:"La colección incluye pelucas, cabello humano, extensiones, productos de cuidado capilar y accesorios.",ae:"The collection includes wigs, human hair, extensions, hair care products and accessories."},
- {q:"¿Puedo reservar una cita?",qe:"Can I book an appointment?",a:"Sí. Puedes enviar tu servicio, fecha y hora preferidos desde la página de reservas. El equipo confirmará la disponibilidad.",ae:"Yes. You can submit your preferred service, date and time on the appointments page. Our team will confirm availability."},
- {q:"¿Puedo pagar online?",qe:"Can I pay online?",a:"Los pagos online estarán disponibles cuando se activen y verifiquen los proveedores de pago.",ae:"Online payments will be available once the payment providers have been activated and verified."},
- {q:"¿Cómo puedo consultar mi pedido?",qe:"How can I track my order?",a:"Utiliza la página de seguimiento e introduce el correo electrónico utilizado al realizar el pedido.",ae:"Use the order tracking page and enter the email address used at checkout."},
- {q:"¿En qué moneda están los precios?",qe:"Which currency are prices shown in?",a:"Los precios de la tienda se muestran en euros (€).",ae:"Store prices are displayed in euros (€)."}
-];
-export default function FAQPage(){const [language]=useSiteLanguage("es");const en=language!=="es";return <main className="min-h-screen bg-[#faf7f2] px-5 py-12"><div className="mx-auto max-w-3xl"><SiteHeader /><p className="mt-12 text-[9px] tracking-[.25em] text-[#b99a6a]">{en?"HELP CENTRE":"CENTRO DE AYUDA"}</p><h1 className="mt-4 font-serif text-5xl text-[#512333]">{en?"Frequently asked questions":"Preguntas frecuentes"}</h1><div className="mt-10 space-y-4">{questions.map(item=><details key={item.q} className="border border-[#e9dfd5] bg-white p-6"><summary className="cursor-pointer font-serif text-xl text-[#512333]">{en?item.qe:item.q}</summary><p className="mt-4 text-sm leading-7 text-[#756963]">{en?item.ae:item.a}</p></details>)}</div><p className="mt-8 text-center text-sm text-[#756963]">{en?"Already placed an order? ":"¿Ya realizaste un pedido? "}<Link href="/orders" className="text-[#512333] underline">{en?"Track your order.":"Consulta el estado de tu pedido."}</Link></p></div></main>}
+const questions = {
+ en:[
+  ["Where does Beulahairs operate?","Beulahairs is based in Spain and is developing services for customers across Europe. Delivery destinations and charges are confirmed before an order is accepted."],
+  ["What products can I find?","The collection includes wigs, human hair, extensions, hair care products and accessories."],
+  ["Can I book an appointment?","Yes. Submit your preferred service, date and time on the appointments page. Our team will confirm availability."],
+  ["Can I pay online?","Online checkout is processed securely by Stripe. Available payment methods are displayed during checkout."],
+  ["How can I track my order?","Use the order tracking page and enter the order number and email address used at checkout."],
+  ["Which currency are prices shown in?","Store prices are displayed in euros (€)."]
+ ],
+ es:[
+  ["¿Dónde opera Beulahairs?","Beulahairs tiene su sede en España y está desarrollando sus servicios para clientes de toda Europa. Los destinos y gastos de envío se confirman antes de aceptar un pedido."],
+  ["¿Qué productos puedo encontrar?","La colección incluye pelucas, cabello humano, extensiones, productos de cuidado capilar y accesorios."],
+  ["¿Puedo reservar una cita?","Sí. Envía el servicio, la fecha y la hora que prefieras desde la página de reservas. Nuestro equipo confirmará la disponibilidad."],
+  ["¿Puedo pagar online?","El pago online se procesa de forma segura a través de Stripe. Los métodos disponibles se muestran durante el pago."],
+  ["¿Cómo puedo consultar mi pedido?","Utiliza la página de seguimiento e introduce el número de pedido y el correo electrónico utilizado al realizarlo."],
+  ["¿En qué moneda están los precios?","Los precios de la tienda se muestran en euros (€)."]
+ ],
+ fr:[
+  ["Où Beulahairs exerce-t-elle ses activités ?","Beulahairs est basée en Espagne et développe ses services pour les clients de toute l'Europe. Les destinations et frais de livraison sont confirmés avant l'acceptation d'une commande."],
+  ["Quels produits puis-je trouver ?","La collection comprend des perruques, des cheveux humains, des extensions, des soins capillaires et des accessoires."],
+  ["Puis-je prendre rendez-vous ?","Oui. Indiquez le service, la date et l'heure souhaités sur la page de réservation. Notre équipe confirmera la disponibilité."],
+  ["Puis-je payer en ligne ?","Le paiement en ligne est traité de manière sécurisée par Stripe. Les moyens disponibles sont affichés au moment du paiement."],
+  ["Comment suivre ma commande ?","Utilisez la page de suivi et saisissez le numéro de commande ainsi que l'adresse e-mail utilisée lors de l'achat."],
+  ["Dans quelle devise les prix sont-ils affichés ?","Les prix de la boutique sont affichés en euros (€)."]
+ ],
+ de:[
+  ["Wo ist Beulahairs tätig?","Beulahairs hat seinen Sitz in Spanien und baut sein Angebot für Kunden in ganz Europa aus. Lieferziele und Versandkosten werden vor Annahme einer Bestellung bestätigt."],
+  ["Welche Produkte finde ich?","Das Sortiment umfasst Perücken, Echthaar, Haarverlängerungen, Haarpflegeprodukte und Accessoires."],
+  ["Kann ich einen Termin buchen?","Ja. Geben Sie auf der Terminseite Ihren gewünschten Service sowie Datum und Uhrzeit an. Unser Team bestätigt die Verfügbarkeit."],
+  ["Kann ich online bezahlen?","Online-Zahlungen werden sicher über Stripe abgewickelt. Verfügbare Zahlungsmethoden werden beim Bezahlen angezeigt."],
+  ["Wie kann ich meine Bestellung verfolgen?","Nutzen Sie die Bestellverfolgung und geben Sie Bestellnummer und E-Mail-Adresse aus dem Bestellvorgang ein."],
+  ["In welcher Währung werden die Preise angezeigt?","Die Shop-Preise werden in Euro (€) angezeigt."]
+ ],
+ it:[
+  ["Dove opera Beulahairs?","Beulahairs ha sede in Spagna e sta sviluppando i propri servizi per i clienti in tutta Europa. Destinazioni e costi di consegna vengono confermati prima di accettare un ordine."],
+  ["Quali prodotti posso trovare?","La collezione comprende parrucche, capelli umani, extension, prodotti per la cura dei capelli e accessori."],
+  ["Posso prenotare un appuntamento?","Sì. Indica il servizio, la data e l'orario preferiti nella pagina degli appuntamenti. Il nostro team confermerà la disponibilità."],
+  ["Posso pagare online?","I pagamenti online vengono elaborati in modo sicuro tramite Stripe. I metodi disponibili sono mostrati al checkout."],
+  ["Come posso tracciare il mio ordine?","Usa la pagina di tracciamento e inserisci il numero dell'ordine e l'indirizzo email utilizzato al momento dell'acquisto."],
+  ["In quale valuta sono indicati i prezzi?","I prezzi del negozio sono indicati in euro (€)."]
+ ],
+ pt:[
+  ["Onde opera a Beulahairs?","A Beulahairs tem sede em Espanha e está a desenvolver os seus serviços para clientes em toda a Europa. Os destinos e custos de entrega são confirmados antes da aceitação da encomenda."],
+  ["Que produtos posso encontrar?","A coleção inclui perucas, cabelo humano, extensões, produtos de cuidado capilar e acessórios."],
+  ["Posso marcar um agendamento?","Sim. Indique o serviço, a data e a hora pretendidos na página de agendamentos. A nossa equipa confirmará a disponibilidade."],
+  ["Posso pagar online?","Os pagamentos online são processados de forma segura pela Stripe. Os métodos disponíveis são apresentados no checkout."],
+  ["Como posso acompanhar a minha encomenda?","Utilize a página de acompanhamento e introduza o número da encomenda e o endereço de e-mail utilizado na compra."],
+  ["Em que moeda são apresentados os preços?","Os preços da loja são apresentados em euros (€)."]
+ ],
+ nl:[
+  ["Waar is Beulahairs actief?","Beulahairs is gevestigd in Spanje en ontwikkelt diensten voor klanten in heel Europa. Bestemmingen en bezorgkosten worden bevestigd voordat een bestelling wordt geaccepteerd."],
+  ["Welke producten kan ik vinden?","De collectie omvat pruiken, echt haar, hairextensions, haarverzorgingsproducten en accessoires."],
+  ["Kan ik een afspraak maken?","Ja. Geef je gewenste behandeling, datum en tijd door op de afsprakenpagina. Ons team bevestigt de beschikbaarheid."],
+  ["Kan ik online betalen?","Online betalingen worden veilig verwerkt via Stripe. Beschikbare betaalmethoden worden tijdens het afrekenen getoond."],
+  ["Hoe kan ik mijn bestelling volgen?","Gebruik de bestelstatuspagina en vul het bestelnummer en het e-mailadres in dat je bij het afrekenen hebt gebruikt."],
+  ["In welke valuta worden de prijzen getoond?","De winkelprijzen worden weergegeven in euro's (€)."]
+ ]
+} as const;
+export default function FAQPage(){
+ const [language]=useSiteLanguage("es");
+ const rows=questions[language];
+ const labels=({
+  en:{eyebrow:"HELP CENTRE",title:"Frequently asked questions",already:"Already placed an order? ",track:"Track your order."},
+  es:{eyebrow:"CENTRO DE AYUDA",title:"Preguntas frecuentes",already:"¿Ya realizaste un pedido? ",track:"Consulta el estado de tu pedido."},
+  fr:{eyebrow:"CENTRE D'AIDE",title:"Questions fréquentes",already:"Vous avez déjà passé commande ? ",track:"Suivre votre commande."},
+  de:{eyebrow:"HILFEBEREICH",title:"Häufig gestellte Fragen",already:"Haben Sie bereits bestellt? ",track:"Bestellung verfolgen."},
+  it:{eyebrow:"CENTRO ASSISTENZA",title:"Domande frequenti",already:"Hai già effettuato un ordine? ",track:"Traccia il tuo ordine."},
+  pt:{eyebrow:"CENTRO DE AJUDA",title:"Perguntas frequentes",already:"Já fez uma encomenda? ",track:"Acompanhe a sua encomenda."},
+  nl:{eyebrow:"HELPDESK",title:"Veelgestelde vragen",already:"Heb je al een bestelling geplaatst? ",track:"Volg je bestelling."}
+ } as const)[language];
+ return <main className="min-h-screen bg-[#faf7f2] px-5 py-12"><div className="mx-auto max-w-3xl"><SiteHeader /><p className="mt-12 text-[9px] tracking-[.25em] text-[#b99a6a]">{labels.eyebrow}</p><h1 className="mt-4 font-serif text-5xl text-[#512333]">{labels.title}</h1><div className="mt-10 space-y-4">{rows.map(([q,a])=><details key={q} className="border border-[#e9dfd5] bg-white p-6"><summary className="cursor-pointer font-serif text-xl text-[#512333]">{q}</summary><p className="mt-4 text-sm leading-7 text-[#756963]">{a}</p></details>)}</div><p className="mt-8 text-center text-sm text-[#756963]">{labels.already}<Link href="/orders" className="text-[#512333] underline">{labels.track}</Link></p></div></main>
+}
