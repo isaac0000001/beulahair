@@ -66,7 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       };
       return [
         { url: siteUrl + path, ...common },
-        ...locales.map((locale) => ({ url: siteUrl + localizedPath(path, locale), ...common })),
+        ...locales.filter((locale) => productLanguages[locale]).map((locale) => ({ url: siteUrl + localizedPath(path, locale), ...common })),
       ];
     });
 
