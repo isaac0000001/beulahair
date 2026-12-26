@@ -7,7 +7,7 @@ import { Eye, EyeOff } from "lucide-react";
 type Product = {
   id: string; slug: string; name_en: string; name_es: string;
   description_en: string; description_es: string; category: string;
-  seo_title?: string; seo_description?: string; seo_focus_keyword?: string; seo_keywords?: string; seo_image_alt?: string;
+  seo_title?: string; seo_description?: string; seo_description_en?: string; seo_focus_keyword?: string; seo_keywords?: string; seo_image_alt?: string;
   price_eur: string | number;
   stock_quantity: number; reserved_stock?: number; available_stock?: number; image_url: string | null; is_active: boolean; is_featured: boolean;
 };
@@ -16,7 +16,7 @@ const blank = {
   nameEn: "", nameEs: "", descriptionEn: "", descriptionEs: "",
   category: "wigs", priceEUR: "", stock: "0", imageUrl: "",
   isActive: true, isFeatured: false,
-  seoTitle: "", seoDescription: "", seoFocusKeyword: "", seoKeywords: "", seoImageAlt: "",
+  seoTitle: "", seoDescription: "", seoDescriptionEn: "", seoFocusKeyword: "", seoKeywords: "", seoImageAlt: "",
 };
 
 export default function AdminDashboard({ admin }: { admin: { full_name: string; email: string; role: string } }) {
@@ -118,7 +118,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
       category: product.category, priceEUR: String(product.price_eur),
       stock: String(product.stock_quantity),
       imageUrl: product.image_url || "", isActive: product.is_active, isFeatured: product.is_featured,
-      seoTitle: product.seo_title || "", seoDescription: product.seo_description || "",
+      seoTitle: product.seo_title || "", seoDescription: product.seo_description || "", seoDescriptionEn: product.seo_description_en || "",
       seoFocusKeyword: product.seo_focus_keyword || "", seoKeywords: product.seo_keywords || "",
       seoImageAlt: product.seo_image_alt || "",
     });
@@ -179,7 +179,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "SEO research could not be completed.");
-      setSeoSuggestions(data.suggestions);
+      setSeoSuggestions({ ...data.suggestions, sources: data.sources || [] });
       setNotice("SEO research is ready. Review the suggestions below and choose which to apply.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "SEO research failed. Please try again.");
@@ -194,6 +194,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
       descriptionEs: seoSuggestions.descriptionEs || current.descriptionEs,
       seoTitle: seoSuggestions.seoTitle || current.seoTitle,
       seoDescription: seoSuggestions.metaDescriptionEs || current.seoDescription,
+      seoDescriptionEn: seoSuggestions.metaDescriptionEn || current.seoDescriptionEn,
       seoFocusKeyword: seoSuggestions.primaryKeyword || current.seoFocusKeyword,
       seoKeywords: Array.isArray(seoSuggestions.secondaryKeywords) ? seoSuggestions.secondaryKeywords.join(", ") : current.seoKeywords,
       seoImageAlt: seoSuggestions.imageAltEs || current.seoImageAlt,
@@ -357,7 +358,8 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
                     <button type="button" onClick={applySeoSuggestions} className="w-full rounded-lg border border-[#526F31] p-3 font-semibold text-[#30451F]">APPLY SUGGESTIONS TO EDITABLE FIELDS</button>
                   </div>}
                   <label className="block text-sm font-semibold">SEO title<input maxLength={180} value={form.seoTitle} onChange={e => setForm({...form,seoTitle:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Optional — generated from product name if blank" /></label>
-                  <label className="block text-sm font-semibold">Spanish meta description<textarea maxLength={320} rows={2} value={form.seoDescription} onChange={e => setForm({...form,seoDescription:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Optional — generated from product description if blank" /></label>
+                  <label className="block text-sm font-semibold">Spanish meta description<textarea maxLength={160} rows={2} value={form.seoDescription} onChange={e => setForm({...form,seoDescription:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Optional — generated from product description if blank" /></label>
+                  <label className="block text-sm font-semibold">English meta description (optional)<textarea maxLength={160} rows={2} value={form.seoDescriptionEn} onChange={e => setForm({...form,seoDescriptionEn:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
                   <label className="block text-sm font-semibold">Primary focus keyword<input maxLength={160} value={form.seoFocusKeyword} onChange={e => setForm({...form,seoFocusKeyword:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
                   <label className="block text-sm font-semibold">Related keywords (comma-separated)<textarea maxLength={1200} rows={2} value={form.seoKeywords} onChange={e => setForm({...form,seoKeywords:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
                   <label className="block text-sm font-semibold">Spanish product image alt text<input maxLength={180} value={form.seoImageAlt} onChange={e => setForm({...form,seoImageAlt:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
