@@ -147,8 +147,9 @@ export async function POST(request: NextRequest) {
     params.set("metadata[payment_transaction_id]", paymentId);
     params.set("metadata[customer_email]", email);
 
-    // Stripe is the sole payment provider. Eligible payment methods are
-    // controlled in the Stripe Dashboard for the verified Spanish business.
+    // Stripe is the payment processor. Keep Stripe Checkout's dynamic payment
+    // methods enabled so eligible methods such as cards and PayPal can appear
+    // when activated for this verified Spanish business in the Stripe Dashboard.
     const response = await stripeRequest("/checkout/sessions", secret, {
       method: "POST",
       headers: {
