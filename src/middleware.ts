@@ -27,7 +27,7 @@ export function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL(rewrittenPath, request.url), 308);
     }
 
-    const requestHeaders = new Headers(request.headers);
+    if (language === "es") {\n      const response = NextResponse.redirect(new URL(rewrittenPath + request.nextUrl.search, request.url), 308);\n      response.cookies.set("beulahairs_language", "es", { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", secure: request.nextUrl.protocol === "https:", httpOnly: false });\n      return response;\n    }\n\n    const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-beulahairs-locale", language);
     const response = NextResponse.rewrite(
       new URL(rewrittenPath + request.nextUrl.search, request.url),
