@@ -7,6 +7,11 @@ type Product = {
   slug: string;
   nameEn: string;
   nameEs: string;
+  nameFR: string;
+  nameDE: string;
+  nameIT: string;
+  namePT: string;
+  nameNL: string;
   priceEUR: number;
   imageUrl: string | null;
   stock: number;
@@ -39,6 +44,11 @@ export default function ProductDetailActions({ product }: { product: Product }) 
           productId: product.id,
           name: product.nameEn,
           spanish: product.nameEs,
+          french: product.nameFR,
+          german: product.nameDE,
+          italian: product.nameIT,
+          portuguese: product.namePT,
+          dutch: product.nameNL,
           price: Number(product.priceEUR),
           currency: "EUR",
           market: "Spain",
