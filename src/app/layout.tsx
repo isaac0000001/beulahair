@@ -9,7 +9,7 @@ const languageAlternates = Object.fromEntries(
   languages.map((language) => [language, `/${language}`]),
 );
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: "Beulahairs | Premium Wigs, Hair Extensions & Salon in Europe", template: "%s | Beulahairs Europe" },
   description: "Shop carefully selected wigs, human hair extensions, hair care and accessories at Beulahairs. Discover our premium hair and beauty collection and salon services for customers across Europe. Our business is based in Spain.",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     "Echthaarperücken Europa", "parrucche capelli umani Europa",
     "perucas cabelo humano Europa", "pruiken echt haar Europa", "Beulahairs",
   ],
-  alternates: { canonical: "/", languages: { ...languageAlternates, "x-default": "/" } },
+
   openGraph: {
     type: "website", url: siteUrl, locale: "es_ES",
     alternateLocale: ["en_GB", "fr_FR", "de_DE", "it_IT", "pt_PT", "nl_NL"],
@@ -43,7 +43,7 @@ const structuredData = {
   ],
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
+export async function generateMetadata(): Promise<Metadata> {\n  const requestHeaders = await headers();\n  const locale = requestHeaders.get("x-beulahairs-locale") || "es";\n  const languages = { es: "/", ...Object.fromEntries(Object.entries(languageAlternates).filter(([key]) => key !== "es")) , "x-default": "/" };\n  const canonical = locale === "es" ? "/" : `/${locale}`;\n  return { ...baseMetadata, alternates: { canonical, languages }, openGraph: { ...baseMetadata.openGraph, locale: ({en:"en_GB",es:"es_ES",fr:"fr_FR",de:"de_DE",it:"it_IT",pt:"pt_PT",nl:"nl_NL"} as const)[locale as keyof typeof localeCodes] || "es_ES" } };\n}\n\nexport default async function RootLayout({ children }: { children: React.ReactNode }) {
   const requestHeaders = await headers();
   const locale = requestHeaders.get("x-beulahairs-locale") || "es";
   const htmlLang = localeCodes[locale as keyof typeof localeCodes] || "es-ES";
