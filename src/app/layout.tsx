@@ -58,7 +58,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: copy.title, template: "%s | Beulahairs Europe" },
     description: copy.description,
     alternates: { canonical: localePath(pathname, locale), languages: alternatesFor(pathname) },
-    openGraph: { ...baseMetadata.openGraph, title: copy.title, description: copy.description, locale: openGraphLocale },
+    openGraph: { ...baseMetadata.openGraph, url: siteUrl + localePath(pathname, locale), title: copy.title, description: copy.description, locale: openGraphLocale },
     twitter: { ...baseMetadata.twitter, title: copy.title, description: copy.description },
   };
 }
