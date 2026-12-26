@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description = (locale === "es" ? (product.seo_description?.trim() || localizedDescription || "Descubre este producto de Beulahairs.") : (localizedDescription || "Discover this Beulahairs product.")).slice(0, 160);
   const productPath = "/products/" + encodeURIComponent(product.slug);
   const canonical = locale === "es" ? productPath : "/" + locale + productPath;
-  const languages = { es: productPath, en: "/en" + productPath, fr: "/fr" + productPath, de: "/de" + productPath, it: "/it" + productPath, pt: "/pt" + productPath, nl: "/nl" + productPath, "x-default": productPath };
+  const languages: Record<string, string> = { es: productPath, en: "/en" + productPath, "x-default": productPath };\n  for (const language of ["fr", "de", "it", "pt", "nl"] as const) {\n    const translation = product[localeFields[language].name];\n    const translatedDescription = product[localeFields[language].description];\n    if (translation?.trim() && translatedDescription?.trim()) languages[language] = "/" + language + productPath;\n  }
   const image = product.image_url || undefined;
 
   return {
