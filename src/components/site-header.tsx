@@ -79,7 +79,7 @@ export default function SiteHeader() {
   const links = [
     [prefix("/"), t.home], [prefix("/shop"), t.shop], [prefix("/about"), t.about],
     [prefix("/services"), t.services], [prefix("/appointments"), t.appointments],
-    [prefix("/contact"), t.contact], [prefix("/faq"), t.help],
+    [prefix("/contact"), t.contact], [prefix("/faq"), t.help], ["/orders", t.orders],
   ];
 
   return <header className="site-header" aria-label="Beulahairs site header">
