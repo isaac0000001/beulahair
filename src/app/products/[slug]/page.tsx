@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound } from "next/navigation";\nimport { headers } from "next/headers";
 import { getDb } from "@/lib/db";
 import ProductDetailContent from "./product-detail-content";
 
-const siteUrl = "https://beulahair.vercel.app";
+const siteUrl = "https://beulahair.vercel.app";\nconst localeFields = { en: { name: "name_en", description: "description_en", html: "en-GB" }, es: { name: "name_es", description: "description_es", html: "es-ES" }, fr: { name: "name_fr", description: "description_fr", html: "fr-FR" }, de: { name: "name_de", description: "description_de", html: "de-DE" }, it: { name: "name_it", description: "description_it", html: "it-IT" }, pt: { name: "name_pt", description: "description_pt", html: "pt-PT" }, nl: { name: "name_nl", description: "description_nl", html: "nl-NL" } } as const;
 
 type Product = {
   id: string;
