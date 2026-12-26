@@ -3,24 +3,15 @@ import { headers } from "next/headers";
 import "./globals.css";
 
 const siteUrl = "https://beulahair.vercel.app";
-const languages = ["en", "es", "fr", "de", "it", "pt", "nl"] as const;
 const localeCodes = { en: "en-GB", es: "es-ES", fr: "fr-FR", de: "de-DE", it: "it-IT", pt: "pt-PT", nl: "nl-NL" } as const;
-const languageAlternates = Object.fromEntries(
-  languages.map((language) => [language, `/${language}`]),
-);
+const languageAlternates = { es: "/", en: "/en", fr: "/fr", de: "/de", it: "/it", pt: "/pt", nl: "/nl", "x-default": "/" };
 
 const baseMetadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: "Beulahairs | Premium Wigs, Hair Extensions & Salon in Europe", template: "%s | Beulahairs Europe" },
   description: "Shop carefully selected wigs, human hair extensions, hair care and accessories at Beulahairs. Discover our premium hair and beauty collection and salon services for customers across Europe. Our business is based in Spain.",
   applicationName: "Beulahairs",
-  keywords: [
-    "human hair wigs Europe", "buy wigs online Europe", "hair extensions Europe",
-    "pelucas de cabello humano Europa", "perruques cheveux naturels Europe",
-    "Echthaarperücken Europa", "parrucche capelli umani Europa",
-    "perucas cabelo humano Europa", "pruiken echt haar Europa", "Beulahairs",
-  ],
-
+  keywords: ["human hair wigs Europe", "buy wigs online Europe", "hair extensions Europe", "pelucas de cabello humano Europa", "perruques cheveux naturels Europe", "Echthaarperücken Europa", "parrucche capelli umani Europa", "perucas cabelo humano Europa", "pruiken echt haar Europa", "Beulahairs"],
   openGraph: {
     type: "website", url: siteUrl, locale: "es_ES",
     alternateLocale: ["en_GB", "fr_FR", "de_DE", "it_IT", "pt_PT", "nl_NL"],
@@ -43,7 +34,19 @@ const structuredData = {
   ],
 };
 
-export async function generateMetadata(): Promise<Metadata> {\n  const requestHeaders = await headers();\n  const locale = requestHeaders.get("x-beulahairs-locale") || "es";\n  const languages = { es: "/", ...Object.fromEntries(Object.entries(languageAlternates).filter(([key]) => key !== "es")) , "x-default": "/" };\n  const canonical = locale === "es" ? "/" : `/${locale}`;\n  return { ...baseMetadata, alternates: { canonical, languages }, openGraph: { ...baseMetadata.openGraph, locale: ({en:"en_GB",es:"es_ES",fr:"fr_FR",de:"de_DE",it:"it_IT",pt:"pt_PT",nl:"nl_NL"} as const)[locale as keyof typeof localeCodes] || "es_ES" } };\n}\n\nexport default async function RootLayout({ children }: { children: React.ReactNode }) {
+export async function generateMetadata(): Promise<Metadata> {
+  const requestHeaders = await headers();
+  const locale = requestHeaders.get("x-beulahairs-locale") || "es";
+  const canonical = locale === "es" ? "/" : `/${locale}`;
+  const openGraphLocale = ({ en: "en_GB", es: "es_ES", fr: "fr_FR", de: "de_DE", it: "it_IT", pt: "pt_PT", nl: "nl_NL" } as const)[locale as keyof typeof localeCodes] || "es_ES";
+  return {
+    ...baseMetadata,
+    alternates: { canonical, languages: languageAlternates },
+    openGraph: { ...baseMetadata.openGraph, locale: openGraphLocale },
+  };
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const requestHeaders = await headers();
   const locale = requestHeaders.get("x-beulahairs-locale") || "es";
   const htmlLang = localeCodes[locale as keyof typeof localeCodes] || "es-ES";
