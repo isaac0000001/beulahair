@@ -12,6 +12,16 @@ type Product = {
   name_es: string;
   description_en: string;
   description_es: string;
+  name_fr: string | null;
+  description_fr: string | null;
+  name_de: string | null;
+  description_de: string | null;
+  name_it: string | null;
+  description_it: string | null;
+  name_pt: string | null;
+  description_pt: string | null;
+  name_nl: string | null;
+  description_nl: string | null;
   category: string;
   price_eur: string | number;
   stock_quantity: number;
@@ -24,6 +34,7 @@ async function getProduct(slug: string): Promise<Product | null> {
   const sql = getDb();
   const rows = await sql`
     SELECT id, slug, name_en, name_es, description_en, description_es,
+           name_fr, description_fr, name_de, description_de, name_it, description_it, name_pt, description_pt, name_nl, description_nl,
            category, price_eur, stock_quantity, image_url, updated_at,
            seo_title, seo_description, seo_image_alt
     FROM products
@@ -108,6 +119,16 @@ export default async function ProductPage({ params }: PageProps) {
         name_es: product.name_es,
         description_en: product.description_en,
         description_es: product.description_es,
+        name_fr: product.name_fr || "",
+        description_fr: product.description_fr || "",
+        name_de: product.name_de || "",
+        description_de: product.description_de || "",
+        name_it: product.name_it || "",
+        description_it: product.description_it || "",
+        name_pt: product.name_pt || "",
+        description_pt: product.description_pt || "",
+        name_nl: product.name_nl || "",
+        description_nl: product.description_nl || "",
         category: product.category,
         price_eur: price,
         stock_quantity: Number(product.stock_quantity),
