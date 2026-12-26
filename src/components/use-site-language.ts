@@ -19,6 +19,12 @@ export function isSiteLanguage(value: unknown): value is SiteLanguage {
   return typeof value === "string" && SITE_LANGUAGES.includes(value as SiteLanguage);
 }
 
+function languageFromPath(): SiteLanguage | null {
+  if (typeof window === "undefined") return null;
+  const firstSegment = window.location.pathname.split("/")[1];
+  return isSiteLanguage(firstSegment) ? firstSegment : null;
+}
+
 export function useSiteLanguage(initial: SiteLanguage = "es") {
   const [language, setLanguage] = useState<SiteLanguage>(initial);
 
@@ -28,9 +34,11 @@ export function useSiteLanguage(initial: SiteLanguage = "es") {
       document.documentElement.lang = htmlLanguage[next];
     };
 
+    const pathLanguage = languageFromPath();
     const saved = window.localStorage.getItem("beulahairs_language");
-    if (isSiteLanguage(saved)) applyLanguage(saved);
-    else document.documentElement.lang = htmlLanguage[initial];
+    if (pathLanguage) applyLanguage(pathLanguage);
+    else if (isSiteLanguage(saved)) applyLanguage(saved);
+    else applyLanguage(initial);
 
     const sync = (event: Event) => {
       const next = (event as CustomEvent<unknown>).detail;
@@ -44,9 +52,14 @@ export function useSiteLanguage(initial: SiteLanguage = "es") {
   function changeLanguage(next: SiteLanguage) {
     if (!isSiteLanguage(next)) return;
     window.localStorage.setItem("beulahairs_language", next);
+    document.cookie = `beulahairs_language=${next}; Path=/; Max-Age=31536000; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`;
     setLanguage(next);
     document.documentElement.lang = htmlLanguage[next];
     window.dispatchEvent(new CustomEvent("beulahairs-language-change", { detail: next }));
+    const segments = window.location.pathname.split("/").filter(Boolean);
+    if (isSiteLanguage(segments[0])) segments.shift();
+    const target = `/${next}${segments.length ? `/${segments.join("/")}` : ""}`;
+    window.location.assign(target + window.location.search);
   }
 
   return [language, changeLanguage] as const;
