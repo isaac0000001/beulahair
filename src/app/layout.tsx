@@ -6,20 +6,20 @@ const siteUrl = "https://beulahair.vercel.app";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Beulahairs | Premium Wigs, Hair Extensions & Salon in Spain",
-    template: "%s | Beulahairs Spain",
+    default: "Beulahairs | Premium Wigs, Hair Extensions & Salon in Europe",
+    template: "%s | Beulahairs Europe",
   },
   description:
-    "Shop carefully selected wigs, human hair extensions, hair care and accessories at Beulahairs. Discover our bilingual English and Spanish beauty store and salon services in Spain.",
+    "Shop carefully selected wigs, human hair extensions, hair care and accessories at Beulahairs. Discover our English and Spanish beauty store and salon services for customers across Europe.",
   applicationName: "Beulahairs",
   keywords: [
-    "human hair wigs Spain",
-    "buy wigs online Spain",
-    "hair extensions Spain",
-    "pelucas de cabello humano España",
-    "comprar pelucas online España",
-    "extensiones de cabello España",
-    "hair care Spain",
+    "human hair wigs Europe",
+    "buy wigs online Europe",
+    "hair extensions Europe",
+    "pelucas de cabello humano Europa",
+    "comprar pelucas online Europa",
+    "extensiones de cabello Europa",
+    "hair care Europe",
     "Beulahairs",
   ],
   alternates: {
@@ -31,9 +31,9 @@ export const metadata: Metadata = {
     locale: "es_ES",
     alternateLocale: ["en_GB"],
     siteName: "Beulahairs",
-    title: "Beulahairs | Premium Hair & Beauty in Spain",
+    title: "Beulahairs | Premium Hair & Beauty in Europe",
     description:
-      "Discover carefully selected wigs, human hair extensions, hair care and salon services in Spain.",
+      "Discover carefully selected wigs, human hair extensions, hair care and salon services for customers across Europe.",
   },
   twitter: {
     card: "summary_large_image",
@@ -63,10 +63,10 @@ const structuredData = {
       name: "Beulahairs",
       url: siteUrl,
       description:
-        "A bilingual beauty retailer and salon service brand serving customers in Spain.",
+        "A bilingual beauty retailer and salon service brand serving customers across Europe.",
       areaServed: {
-        "@type": "Country",
-        name: "Spain",
+        "@type": "Place",
+        name: "Europe",
       },
       knowsLanguage: ["es", "en"],
     },
