@@ -75,7 +75,7 @@ export default function SiteHeader() {
   }
 
   const t = navigation[language];
-  const prefix = (path: string) => `/${language}${path === "/" ? "" : path}`;
+  const prefix = (path: string) => language === "es" ? path : `/${language}${path === "/" ? "" : path}`;
   const links = [
     [prefix("/"), t.home], [prefix("/shop"), t.shop], [prefix("/about"), t.about],
     [prefix("/services"), t.services], [prefix("/appointments"), t.appointments],
