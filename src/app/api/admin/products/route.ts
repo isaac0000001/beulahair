@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
       try {
         const rows = await sql`
           INSERT INTO products
-            (slug, name_en, name_es, description_en, description_es, ${fields}, category,
+            (slug, name_en, name_es, description_en, description_es, name_fr, description_fr, name_de, description_de, name_it, description_it, name_pt, description_pt, name_nl, description_nl, category,
              price_eur, price_ngn, stock_quantity, image_url, is_active, is_featured,
              seo_title, seo_description, seo_description_en, seo_focus_keyword, seo_keywords, seo_image_alt)
           VALUES
