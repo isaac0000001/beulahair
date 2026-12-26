@@ -4,9 +4,15 @@ import SiteLanguageProvider from "@/components/site-language-provider";
 import "./globals.css";
 
 const siteUrl = "https://beulahair.vercel.app";
-const localeCodes = { en: "en-GB", es: "es-ES", fr: "fr-FR", de: "de-DE", it: "it-IT", pt: "pt-PT", nl: "nl-NL" } as const;
+const supportedLocales = ["en", "es", "fr", "de", "it", "pt", "nl"] as const;
+type Locale = (typeof supportedLocales)[number];
+const localeCodes: Record<Locale, string> = { en: "en-GB", es: "es-ES", fr: "fr-FR", de: "de-DE", it: "it-IT", pt: "pt-PT", nl: "nl-NL" };
 
-function localePath(path: string, locale: string) {
+function isLocale(value: string): value is Locale {
+  return supportedLocales.includes(value as Locale);
+}
+
+function localePath(path: string, locale: Locale) {
   return locale === "es" ? path : `/${locale}${path === "/" ? "" : path}`;
 }
 
@@ -18,7 +24,7 @@ function alternatesFor(path: string) {
   };
 }
 
-const localizedMetadata = {
+const localizedMetadata: Record<Locale, { title: string; description: string }> = {
   en: { title: "Beulahairs | Premium Wigs, Hair Extensions & Salon in Europe", description: "Shop carefully selected wigs, human hair extensions, hair care and accessories at Beulahairs. Discover premium hair and beauty services from our Spain-based business." },
   es: { title: "Beulahairs | Pelucas, extensiones y belleza premium en Europa", description: "Compra pelucas, extensiones de cabello humano, cuidado capilar y accesorios cuidadosamente seleccionados. Descubre la belleza y los servicios de Beulahairs, con sede en España." },
   fr: { title: "Beulahairs | Perruques, extensions et beauté premium en Europe", description: "Découvrez des perruques, extensions de cheveux naturels, soins capillaires et accessoires soigneusement sélectionnés par Beulahairs, une entreprise basée en Espagne." },
@@ -26,7 +32,7 @@ const localizedMetadata = {
   it: { title: "Beulahairs | Parrucche, extension e bellezza premium in Europa", description: "Scopri parrucche, extension di capelli umani, prodotti per la cura dei capelli e accessori selezionati da Beulahairs, un'azienda con sede in Spagna." },
   pt: { title: "Beulahairs | Perucas, extensões e beleza premium na Europa", description: "Descubra perucas, extensões de cabelo humano, cuidados capilares e acessórios cuidadosamente selecionados pela Beulahairs, uma empresa sediada em Espanha." },
   nl: { title: "Beulahairs | Premium pruiken, extensions en beauty in Europa", description: "Ontdek zorgvuldig geselecteerde pruiken, human hair extensions, haarverzorging en accessoires bij Beulahairs, een bedrijf gevestigd in Spanje." },
-} as const;
+};
 
 const baseMetadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -49,16 +55,18 @@ const structuredData = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
-  const locale = requestHeaders.get("x-beulahairs-locale") || "es";
+  const rawLocale = requestHeaders.get("x-beulahairs-locale") || "es";
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : "es";
   const pathname = requestHeaders.get("x-beulahairs-path") || "/";
-  const copy = localizedMetadata[isSiteLanguage(locale) ? locale : "es"];
-  const openGraphLocale = ({ en: "en_GB", es: "es_ES", fr: "fr_FR", de: "de_DE", it: "it_IT", pt: "pt_PT", nl: "nl_NL" } as const)[isSiteLanguage(locale) ? locale : "es"];
+  const copy = localizedMetadata[locale];
+  const openGraphLocale = ({ en: "en_GB", es: "es_ES", fr: "fr_FR", de: "de_DE", it: "it_IT", pt: "pt_PT", nl: "nl_NL" } as const)[locale];
+  const canonical = localePath(pathname, locale);
   return {
     ...baseMetadata,
     title: { default: copy.title, template: "%s | Beulahairs Europe" },
     description: copy.description,
-    alternates: { canonical: localePath(pathname, locale), languages: alternatesFor(pathname) },
-    openGraph: { ...baseMetadata.openGraph, url: siteUrl + localePath(pathname, locale), title: copy.title, description: copy.description, locale: openGraphLocale },
+    alternates: { canonical, languages: alternatesFor(pathname) },
+    openGraph: { ...baseMetadata.openGraph, url: siteUrl + canonical, title: copy.title, description: copy.description, locale: openGraphLocale },
     twitter: { ...baseMetadata.twitter, title: copy.title, description: copy.description },
   };
 }
@@ -66,7 +74,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const requestHeaders = await headers();
   const rawLocale = requestHeaders.get("x-beulahairs-locale") || "es";
-  const supportedLocales = ["en", "es", "fr", "de", "it", "pt", "nl"] as const;\n  const locale = supportedLocales.includes(rawLocale as (typeof supportedLocales)[number]) ? rawLocale as (typeof supportedLocales)[number] : "es";
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : "es";
   const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
   return <html lang={localeCodes[locale]}><body><SiteLanguageProvider initialLanguage={locale}>{children}</SiteLanguageProvider><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} /></body></html>;
 }
