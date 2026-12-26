@@ -6,14 +6,14 @@ import { Eye, EyeOff } from "lucide-react";
 
 type Product = {
   id: string; slug: string; name_en: string; name_es: string;
-  description_en: string; description_es: string; category: string;
+  description_en: string; description_es: string; name_fr: string; description_fr: string; name_de: string; description_de: string; name_it: string; description_it: string; name_pt: string; description_pt: string; name_nl: string; description_nl: string; category: string;
   seo_title?: string; seo_description?: string; seo_description_en?: string; seo_focus_keyword?: string; seo_keywords?: string; seo_image_alt?: string;
   price_eur: string | number;
   stock_quantity: number; reserved_stock?: number; available_stock?: number; image_url: string | null; is_active: boolean; is_featured: boolean;
 };
 type Row = Record<string, any>;
 const blank = {
-  nameEn: "", nameEs: "", descriptionEn: "", descriptionEs: "",
+  nameEn: "", nameEs: "", descriptionEn: "", descriptionEs: "", name_fr: "", description_fr: "", name_de: "", description_de: "", name_it: "", description_it: "", name_pt: "", description_pt: "", name_nl: "", description_nl: "",
   category: "wigs", priceEUR: "", stock: "0", imageUrl: "",
   isActive: true, isFeatured: false,
   seoTitle: "", seoDescription: "", seoDescriptionEn: "", seoFocusKeyword: "", seoKeywords: "", seoImageAlt: "",
@@ -114,7 +114,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
     setEditing(product.id);
     setForm({
       nameEn: product.name_en, nameEs: product.name_es,
-      descriptionEn: product.description_en || "", descriptionEs: product.description_es || "",
+      descriptionEn: product.description_en || "", descriptionEs: product.description_es || "", name_fr: product.name_fr || "", description_fr: product.description_fr || "", name_de: product.name_de || "", description_de: product.description_de || "", name_it: product.name_it || "", description_it: product.description_it || "", name_pt: product.name_pt || "", description_pt: product.description_pt || "", name_nl: product.name_nl || "", description_nl: product.description_nl || "",
       category: product.category, priceEUR: String(product.price_eur),
       stock: String(product.stock_quantity),
       imageUrl: product.image_url || "", isActive: product.is_active, isFeatured: product.is_featured,
@@ -333,6 +333,37 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
                 </label><div className="flex flex-wrap items-center justify-between gap-2"><label className="block text-sm font-semibold">Product name in Spanish</label><button type="button" disabled={translating} onClick={translateProductFields} className="rounded-lg border border-[#C6A15B] px-3 py-2 text-xs font-semibold text-[#542536] disabled:opacity-50">{translating ? "Translating…" : "Translate English to Spanish"}</button></div><input required aria-label="Product name in Spanish" placeholder="Nombre del producto en español" value={form.nameEs} onChange={e => setForm({...form,nameEs:e.target.value})} className="w-full rounded-lg border p-3" />
                 <label className="block text-sm font-semibold">Description in English<textarea aria-label="Description in English" placeholder="Describe the product in English" value={form.descriptionEn} onChange={e => setForm({...form,descriptionEn:e.target.value})} onBlur={() => void translateOnBlur("description")} className="w-full rounded-lg border p-3" rows={3} />
                 </label><div className="flex flex-wrap items-center justify-between gap-2"><label className="block text-sm font-semibold">Description in Spanish</label><button type="button" disabled={translating} onClick={translateProductFields} className="rounded-lg border border-[#C6A15B] px-3 py-2 text-xs font-semibold text-[#542536] disabled:opacity-50">{translating ? "Translating…" : "Fill Spanish translation"}</button></div><textarea aria-label="Description in Spanish" placeholder="Describe el producto en español" value={form.descriptionEs} onChange={e => setForm({...form,descriptionEs:e.target.value})} className="w-full rounded-lg border p-3" rows={3} />
+                <details className="rounded-xl border border-[#D8E9B6] bg-[#FBFDF7] p-4">
+                  <summary className="cursor-pointer text-sm font-semibold text-[#30451F]">Additional product languages (French, German, Italian, Portuguese and Dutch)</summary>
+                  <p className="mt-2 text-xs leading-5 text-gray-600">Enter reviewed translations for each language. These fields are optional; when a translation is blank, the storefront displays the English product text rather than inventing a translation.</p>
+                  <div className="mt-4 space-y-4">
+                    <fieldset className="space-y-2 rounded-lg border bg-white p-3">
+                      <legend className="px-1 text-sm font-semibold">French</legend>
+                      <label className="block text-xs font-semibold">Product name · French<input maxLength={180} value={form.name_fr} onChange={e => setForm({...form,name_fr:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Nom du produit" /></label>
+                      <label className="block text-xs font-semibold">Product description · French<textarea maxLength={5000} rows={3} value={form.description_fr} onChange={e => setForm({...form,description_fr:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Description du produit" /></label>
+                    </fieldset>
+                    <fieldset className="space-y-2 rounded-lg border bg-white p-3">
+                      <legend className="px-1 text-sm font-semibold">German</legend>
+                      <label className="block text-xs font-semibold">Product name · German<input maxLength={180} value={form.name_de} onChange={e => setForm({...form,name_de:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Produktname" /></label>
+                      <label className="block text-xs font-semibold">Product description · German<textarea maxLength={5000} rows={3} value={form.description_de} onChange={e => setForm({...form,description_de:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Produktbeschreibung" /></label>
+                    </fieldset>
+                    <fieldset className="space-y-2 rounded-lg border bg-white p-3">
+                      <legend className="px-1 text-sm font-semibold">Italian</legend>
+                      <label className="block text-xs font-semibold">Product name · Italian<input maxLength={180} value={form.name_it} onChange={e => setForm({...form,name_it:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Nome del prodotto" /></label>
+                      <label className="block text-xs font-semibold">Product description · Italian<textarea maxLength={5000} rows={3} value={form.description_it} onChange={e => setForm({...form,description_it:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Descrizione del prodotto" /></label>
+                    </fieldset>
+                    <fieldset className="space-y-2 rounded-lg border bg-white p-3">
+                      <legend className="px-1 text-sm font-semibold">Portuguese</legend>
+                      <label className="block text-xs font-semibold">Product name · Portuguese<input maxLength={180} value={form.name_pt} onChange={e => setForm({...form,name_pt:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Nome do produto" /></label>
+                      <label className="block text-xs font-semibold">Product description · Portuguese<textarea maxLength={5000} rows={3} value={form.description_pt} onChange={e => setForm({...form,description_pt:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Descrição do produto" /></label>
+                    </fieldset>
+                    <fieldset className="space-y-2 rounded-lg border bg-white p-3">
+                      <legend className="px-1 text-sm font-semibold">Dutch</legend>
+                      <label className="block text-xs font-semibold">Product name · Dutch<input maxLength={180} value={form.name_nl} onChange={e => setForm({...form,name_nl:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Productnaam" /></label>
+                      <label className="block text-xs font-semibold">Product description · Dutch<textarea maxLength={5000} rows={3} value={form.description_nl} onChange={e => setForm({...form,description_nl:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Productbeschrijving" /></label>
+                    </fieldset>
+                  </div>
+                </details>
                 <label className="block text-sm font-semibold">Product category<select aria-label="Product category" value={form.category} onChange={e => setForm({...form,category:e.target.value})} className="w-full rounded-lg border bg-white p-3">
                   <option value="wigs">Wigs</option><option value="human-hair">Human hair</option><option value="extensions">Extensions</option><option value="hair-care">Hair care</option><option value="accessories">Accessories</option>
                 </select>
