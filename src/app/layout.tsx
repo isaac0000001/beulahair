@@ -4,7 +4,7 @@ import "./globals.css";
 
 const siteUrl = "https://beulahair.vercel.app";
 const localeCodes = { en: "en-GB", es: "es-ES", fr: "fr-FR", de: "de-DE", it: "it-IT", pt: "pt-PT", nl: "nl-NL" } as const;
-const languageAlternates = { es: "/", en: "/en", fr: "/fr", de: "/de", it: "/it", pt: "/pt", nl: "/nl", "x-default": "/" };
+function localePath(path: string, locale: string) {\n  if (locale === "es") return path;\n  return `/${locale}${path === "/" ? "" : path}`;\n}\n\nfunction alternatesFor(path: string) {\n  return { es: path, en: localePath(path, "en"), fr: localePath(path, "fr"), de: localePath(path, "de"), it: localePath(path, "it"), pt: localePath(path, "pt"), nl: localePath(path, "nl"), "x-default": path };\n}
 
 const baseMetadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -37,11 +37,11 @@ const structuredData = {
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
   const locale = requestHeaders.get("x-beulahairs-locale") || "es";
-  const canonical = locale === "es" ? "/" : `/${locale}`;
+  const pathname = requestHeaders.get("x-beulahairs-path") || "/";\n  const canonical = localePath(pathname, locale);
   const openGraphLocale = ({ en: "en_GB", es: "es_ES", fr: "fr_FR", de: "de_DE", it: "it_IT", pt: "pt_PT", nl: "nl_NL" } as const)[locale as keyof typeof localeCodes] || "es_ES";
   return {
     ...baseMetadata,
-    alternates: { canonical, languages: languageAlternates },
+    alternates: { canonical, languages: alternatesFor(pathname) },
     openGraph: { ...baseMetadata.openGraph, locale: openGraphLocale },
   };
 }
