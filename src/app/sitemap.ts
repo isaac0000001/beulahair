@@ -10,7 +10,7 @@ function localizedPath(path: string, locale: string) {
   return `/${locale}${path === "/" ? "" : path}`;
 }
 
-function languageAlternates(path: string) {
+function staticAlternates(path: string) {
   return {
     es: siteUrl + path,
     en: siteUrl + localizedPath(path, "en"),
@@ -36,10 +36,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticEntries: MetadataRoute.Sitemap = publicPages.flatMap(({ path, priority }) => {
     const common = {
-      lastModified: new Date(),
       changeFrequency: (path === "/" || path === "/shop" ? "weekly" : "monthly") as "weekly" | "monthly",
       priority,
-      alternates: { languages: languageAlternates(path) },
+      alternates: { languages: staticAlternates(path) },
     };
     return [
       { url: siteUrl + path, ...common },
@@ -50,7 +49,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const sql = getDb();
     const products = await sql`
-      SELECT slug, updated_at
+      SELECT slug, updated_at, name_fr, description_fr, name_de, description_de,
+             name_it, description_it, name_pt, description_pt, name_nl, description_nl
       FROM products
       WHERE is_active = TRUE
       ORDER BY updated_at DESC
@@ -58,11 +58,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const productEntries: MetadataRoute.Sitemap = products.flatMap((product) => {
       const path = "/products/" + encodeURIComponent(String(product.slug));
+      const productLanguages: Record<string, string> = {
+        es: siteUrl + path,
+        en: siteUrl + localizedPath(path, "en"),
+        "x-default": siteUrl + path,
+      };
+      for (const locale of locales) {
+        const translatedName = product["name_" + locale];
+        const translatedDescription = product["description_" + locale];
+        if (typeof translatedName === "string" && translatedName.trim() && typeof translatedDescription === "string" && translatedDescription.trim()) {
+          productLanguages[locale] = siteUrl + localizedPath(path, locale);
+        }
+      }
       const common = {
         lastModified: product.updated_at ? new Date(String(product.updated_at)) : undefined,
         changeFrequency: "weekly" as const,
         priority: 0.8,
-        alternates: { languages: languageAlternates(path) },
+        alternates: { languages: productLanguages },
       };
       return [
         { url: siteUrl + path, ...common },
