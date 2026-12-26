@@ -18,6 +18,7 @@ export async function GET() {
       SELECT id, slug, name_en, name_es, description_en, description_es, category,
              price_eur, price_ngn, stock_quantity, reserved_stock,
              (stock_quantity - reserved_stock) AS available_stock, image_url, is_active, is_featured,
+             seo_title, seo_description, seo_focus_keyword, seo_keywords, seo_image_alt,
              created_at, updated_at
       FROM products ORDER BY created_at DESC
     `;
@@ -68,11 +69,17 @@ export async function POST(request: NextRequest) {
         const rows = await sql`
           INSERT INTO products
             (slug, name_en, name_es, description_en, description_es, category,
-             price_eur, price_ngn, stock_quantity, image_url, is_active, is_featured)
+             price_eur, price_ngn, stock_quantity, image_url, is_active, is_featured,
+             seo_title, seo_description, seo_focus_keyword, seo_keywords, seo_image_alt)
           VALUES
             (${finalSlug}, ${nameEn}, ${nameEs}, ${descriptionEn}, ${descriptionEs}, ${category},
              ${priceEUR}, 0, ${stock}, ${imageUrl || null},
-             ${body.isActive !== false}, ${body.isFeatured === true})
+             ${body.isActive !== false}, ${body.isFeatured === true},
+             ${String(body.seoTitle || "").trim().slice(0, 180) || null},
+             ${String(body.seoDescription || "").trim().slice(0, 320) || null},
+             ${String(body.seoFocusKeyword || "").trim().slice(0, 160) || null},
+             ${String(body.seoKeywords || "").trim().slice(0, 1200)},
+             ${String(body.seoImageAlt || "").trim().slice(0, 180) || null})
           RETURNING *
         `;
         savedProduct = rows[0];
