@@ -10,7 +10,26 @@ This release uses the optional product SEO fields introduced in migration 013 an
 4. If migration 013 is not present, run the complete contents of `database/migrations/013_product_seo_metadata.sql`.
 5. Run the complete contents of `database/migrations/014_product_language_translations.sql`.
 6. Confirm all 16 columns exist on `products`: the six SEO columns above, plus `name_fr`, `name_de`, `name_it`, `name_pt`, `name_nl`, `description_fr`, `description_de`, `description_it`, `description_pt` and `description_nl`.
-7. Only then merge and deploy the application code that reads and writes these columns.
+7. Run this verification query in the same SQL Editor tab:
+
+```sql
+SELECT column_name
+FROM information_schema.columns
+WHERE table_schema = current_schema()
+  AND table_name = 'products'
+  AND column_name IN (
+    'seo_title', 'seo_description', 'seo_focus_keyword', 'seo_keywords',
+    'seo_image_alt', 'seo_description_en',
+    'name_fr', 'name_de', 'name_it', 'name_pt', 'name_nl',
+    'description_fr', 'description_de', 'description_it',
+    'description_pt', 'description_nl'
+  )
+ORDER BY column_name;
+```
+
+The query must return all 16 expected columns. If any are missing, do not deploy the code yet.
+
+8. Only then merge and deploy the application code that reads and writes these columns.
 
 ## Behaviour and data safety
 
