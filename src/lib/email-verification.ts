@@ -45,7 +45,7 @@ export async function verifyCustomerEmail(token: string) {
   return rows.length > 0;
 }
 
-export async function sendVerificationEmail(email: string, fullName: string, token: string) {
+export async function sendVerificationEmail(email: string, fullName: string, token: string, language: "en" | "es" = "en") {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
   if (!apiKey || !from) return false;
@@ -53,21 +53,22 @@ export async function sendVerificationEmail(email: string, fullName: string, tok
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://beulahair.com").replace(/\/$/, "");
   const verifyUrl = baseUrl + "/api/auth/verify-email?token=" + encodeURIComponent(token);
   const safeName = escapeHtml(fullName);
+  const isSpanish = language === "es";
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
     body: JSON.stringify({
       from,
       to: [email],
-      subject: "Verify your Beulahairs email address",
+      subject: isSpanish ? "Verifica tu dirección de correo de Beulahairs" : "Verify your Beulahairs email address",
       html: "<div style='font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#34232a'>" +
-        "<h1 style='color:#542536'>Welcome to Beulahairs</h1>" +
-        "<p>Hello " + safeName + ",</p>" +
-        "<p>Please confirm your email address to complete your Beulahairs account setup.</p>" +
+        "<h1 style='color:#542536'>" + (isSpanish ? "Bienvenida a Beulahairs" : "Welcome to Beulahairs") + "</h1>" +
+        "<p>" + (isSpanish ? "Hola " : "Hello ") + safeName + ",</p>" +
+        "<p>" + (isSpanish ? "Confirma tu dirección de correo para completar la configuración de tu cuenta de Beulahairs." : "Please confirm your email address to complete your Beulahairs account setup.") + "</p>" +
         "<p><a href='" + verifyUrl + "' style='display:inline-block;background:#542536;color:#fff;padding:14px 22px;text-decoration:none'>Verify email address</a></p>" +
-        "<p>This link expires in 24 hours. If you did not create this account, you can ignore this message.</p>" +
+        "<p>" + (isSpanish ? "Este enlace caduca en 24 horas. Si no has creado esta cuenta, puedes ignorar este mensaje." : "This link expires in 24 hours. If you did not create this account, you can ignore this message.") + "</p>" +
         "<p>Beulahairs</p></div>",
-      text: "Welcome to Beulahairs, " + fullName + ". Verify your email address: " + verifyUrl + ". This link expires in 24 hours.",
+      text: (isSpanish ? "Bienvenida a Beulahairs, " : "Welcome to Beulahairs, ") + fullName + ". " + (isSpanish ? "Verifica tu dirección de correo: " : "Verify your email address: ") + verifyUrl + ". " + (isSpanish ? "Este enlace caduca en 24 horas." : "This link expires in 24 hours."),
     }),
   });
   return response.ok;
