@@ -44,23 +44,35 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!product) return { title: "Product not found", robots: { index: false, follow: false } };
 
   const requestHeaders = await headers();
-  const locale = requestHeaders.get("x-beulahairs-locale") || "es";
-  const fields = localeFields[locale as keyof typeof localeFields] || localeFields.es;
-  const localizedName = product[fields.name] || product.name_en;
-  const localizedDescription = product[fields.description] || product.description_en || product.description_es;
+  const rawLocale = requestHeaders.get("x-beulahairs-locale") || "es";
+  const locale = rawLocale in localeFields ? rawLocale as keyof typeof localeFields : "es";
+  const fields = localeFields[locale];
+  const sourceName = product[fields.name];
+  const sourceDescription = product[fields.description];
+  const hasTranslation = locale === "es" || locale === "en" || Boolean(sourceName?.trim() && sourceDescription?.trim());
+  const localizedName = sourceName || product.name_en;
+  const localizedDescription = sourceDescription || product.description_en || product.description_es;
   const title = locale === "es" ? (product.seo_title?.trim() || localizedName + " | Beulahairs") : localizedName + " | Beulahairs";
   const description = (locale === "es" ? (product.seo_description?.trim() || localizedDescription || "Descubre este producto de Beulahairs.") : (localizedDescription || "Discover this Beulahairs product.")).slice(0, 160);
   const productPath = "/products/" + encodeURIComponent(product.slug);
   const canonical = locale === "es" ? productPath : "/" + locale + productPath;
-  const languages: Record<string, string> = { es: productPath, en: "/en" + productPath, "x-default": productPath };\n  for (const language of ["fr", "de", "it", "pt", "nl"] as const) {\n    const translation = product[localeFields[language].name];\n    const translatedDescription = product[localeFields[language].description];\n    if (translation?.trim() && translatedDescription?.trim()) languages[language] = "/" + language + productPath;\n  }
+  const languages: Record<string, string> = { es: productPath, en: "/en" + productPath, "x-default": productPath };
+
+  for (const language of ["fr", "de", "it", "pt", "nl"] as const) {
+    const translatedName = product[localeFields[language].name];
+    const translatedDescription = product[localeFields[language].description];
+    if (translatedName?.trim() && translatedDescription?.trim()) languages[language] = "/" + language + productPath;
+  }
+
   const image = product.image_url || undefined;
+  const openGraphLocale = ({ en: "en_GB", es: "es_ES", fr: "fr_FR", de: "de_DE", it: "it_IT", pt: "pt_PT", nl: "nl_NL" } as const)[locale];
 
   return {
     title, description,
+    robots: hasTranslation ? { index: true, follow: true } : { index: false, follow: true },
     alternates: { canonical, languages },
     openGraph: {
-      type: "website", title, description, url: canonical, siteName: "Beulahairs",
-      locale: ({ en: "en_GB", es: "es_ES", fr: "fr_FR", de: "de_DE", it: "it_IT", pt: "pt_PT", nl: "nl_NL" } as const)[locale as keyof typeof localeFields] || "es_ES",
+      type: "website", title, description, url: canonical, siteName: "Beulahairs", locale: openGraphLocale,
       ...(image ? { images: [{ url: image, alt: localizedName }] } : {}),
     },
     twitter: { card: image ? "summary_large_image" : "summary", title, description, ...(image ? { images: [image] } : {}) },
@@ -73,8 +85,9 @@ export default async function ProductPage({ params }: PageProps) {
   if (!product) notFound();
 
   const requestHeaders = await headers();
-  const locale = requestHeaders.get("x-beulahairs-locale") || "es";
-  const fields = localeFields[locale as keyof typeof localeFields] || localeFields.es;
+  const rawLocale = requestHeaders.get("x-beulahairs-locale") || "es";
+  const locale = rawLocale in localeFields ? rawLocale as keyof typeof localeFields : "es";
+  const fields = localeFields[locale];
   const localizedName = product[fields.name] || product.name_en;
   const localizedDescription = product[fields.description] || product.description_en || product.description_es;
   const price = Number(product.price_eur);
