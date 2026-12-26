@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/admin-auth";
+import { isRateLimited } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 type SeoSuggestions = {
   primaryKeyword: string;
@@ -55,6 +57,10 @@ function cleanList(value: unknown, maxItems: number, maxLength: number): string[
 export async function POST(request: NextRequest) {
   const admin = await getCurrentAdmin();
   if (!admin) return NextResponse.json({ error: "Administrator sign-in required." }, { status: 401 });
+
+  if (await isRateLimited(`ai-seo:${admin.id}`, 10, 3600)) {
+    return NextResponse.json({ error: "AI SEO research limit reached. Please try again in about an hour." }, { status: 429 });
+  }
 
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
