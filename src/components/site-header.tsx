@@ -61,6 +61,7 @@ export default function SiteHeader() {
     <div className="header-actions">
       <button type="button" onClick={toggleLanguage} className="language-switch" aria-label="Change language">{language === "es" ? "EN" : "ES"}</button>
       <Link href="/account" className="header-link">{language === "es" ? "Cuenta" : "Account"}</Link>
+      <Link href="/admin/login" className="header-link">{language === "es" ? "Acceso staff" : "Staff login"}</Link>
       <Link href="/cart" className="bag-link inline-flex items-center gap-2 rounded-full border border-[#405b24]/40 bg-white/50 px-3 py-2 font-semibold" aria-label={language === "es" ? "Cesta de compra" : "Shopping cart"}>
         <span className="text-base" aria-hidden="true">🛍</span>
         <span>{language === "es" ? "Cesta" : "Cart"}</span>
