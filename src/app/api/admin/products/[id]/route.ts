@@ -50,7 +50,8 @@ export async function PATCH(request: NextRequest, context: Context) {
         stock_quantity = ${stock}, image_url = ${imageUrl || null},
         is_active = ${body.isActive !== false}, is_featured = ${body.isFeatured === true},
         seo_title = ${String(body.seoTitle || "").trim().slice(0, 180) || null},
-        seo_description = ${String(body.seoDescription || "").trim().slice(0, 320) || null},
+        seo_description = ${String(body.seoDescription || "").trim().slice(0, 160) || null},
+        seo_description_en = ${String(body.seoDescriptionEn || "").trim().slice(0, 160) || null},
         seo_focus_keyword = ${String(body.seoFocusKeyword || "").trim().slice(0, 160) || null},
         seo_keywords = ${String(body.seoKeywords || "").trim().slice(0, 1200)},
         seo_image_alt = ${String(body.seoImageAlt || "").trim().slice(0, 180) || null}
