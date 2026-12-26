@@ -48,7 +48,12 @@ export async function PATCH(request: NextRequest, context: Context) {
         description_en = ${descriptionEn}, description_es = ${descriptionEs},
         category = ${category}, price_eur = ${priceEUR}, price_ngn = 0,
         stock_quantity = ${stock}, image_url = ${imageUrl || null},
-        is_active = ${body.isActive !== false}, is_featured = ${body.isFeatured === true}
+        is_active = ${body.isActive !== false}, is_featured = ${body.isFeatured === true},
+        seo_title = ${String(body.seoTitle || "").trim().slice(0, 180) || null},
+        seo_description = ${String(body.seoDescription || "").trim().slice(0, 320) || null},
+        seo_focus_keyword = ${String(body.seoFocusKeyword || "").trim().slice(0, 160) || null},
+        seo_keywords = ${String(body.seoKeywords || "").trim().slice(0, 1200)},
+        seo_image_alt = ${String(body.seoImageAlt || "").trim().slice(0, 180) || null}
       WHERE id = ${id}::uuid AND reserved_stock <= ${stock} RETURNING *
     `;
     if (!rows.length) return NextResponse.json({ error: "Product stock changed during this update. Please refresh and try again." }, { status: 409 });
