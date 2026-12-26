@@ -112,9 +112,12 @@ export async function POST(request: NextRequest) {
     }
 
     const payments = await sql`
-      SELECT id, order_id, provider_reference, amount, currency, status
-      FROM payment_transactions
-      WHERE id = ${paymentId}::uuid AND order_id = ${orderId}::uuid AND provider = 'stripe'
+      SELECT p.id, p.order_id, p.provider_reference, p.amount, p.currency, p.status,
+        o.order_number
+      FROM payment_transactions p
+      JOIN orders o ON o.id = p.order_id
+      WHERE p.id = ${paymentId}::uuid AND p.order_id = ${orderId}::uuid
+        AND p.provider = 'stripe'
       LIMIT 1
     `;
     const payment = payments[0];
