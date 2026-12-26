@@ -9,7 +9,7 @@ export default function ContactPage() {
   const [sent,setSent]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
-  const t=language==="en"
+  const t=language!=="es"
     ? {title:"Contact Beulahairs",intro:"Send us a question about our products, salon services or orders.",name:"Your name",email:"Email address",phone:"Phone / WhatsApp number",topic:"Enquiry type",message:"How can we help?",send:"Send message",success:"Thank you. Your message has been received.",failure:"We could not send your message. Please try again."}
     : {title:"Contactar con Beulahairs",intro:"Envíanos una pregunta sobre nuestros productos, servicios de salón o pedidos.",name:"Tu nombre",email:"Correo electrónico",phone:"Teléfono / WhatsApp",topic:"Tipo de consulta",message:"¿Cómo podemos ayudarte?",send:"Enviar mensaje",success:"Gracias. Hemos recibido tu mensaje.",failure:"No se pudo enviar tu mensaje. Inténtalo de nuevo."};
   async function submit(event:FormEvent<HTMLFormElement>) {
