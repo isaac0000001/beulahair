@@ -50,7 +50,7 @@ export async function sendVerificationEmail(email: string, fullName: string, tok
   const from = process.env.RESEND_FROM_EMAIL;
   if (!apiKey || !from) return false;
 
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://beulahair.com").replace(/\/$/, "");
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://beulahair.vercel.app").replace(/\/$/, "");
   const verifyUrl = baseUrl + "/api/auth/verify-email?token=" + encodeURIComponent(token);
   const safeName = escapeHtml(fullName);
   const isSpanish = language === "es";
@@ -65,7 +65,7 @@ export async function sendVerificationEmail(email: string, fullName: string, tok
         "<h1 style='color:#542536'>" + (isSpanish ? "Bienvenida a Beulahairs" : "Welcome to Beulahairs") + "</h1>" +
         "<p>" + (isSpanish ? "Hola " : "Hello ") + safeName + ",</p>" +
         "<p>" + (isSpanish ? "Confirma tu dirección de correo para completar la configuración de tu cuenta de Beulahairs." : "Please confirm your email address to complete your Beulahairs account setup.") + "</p>" +
-        "<p><a href='" + verifyUrl + "' style='display:inline-block;background:#542536;color:#fff;padding:14px 22px;text-decoration:none'>Verify email address</a></p>" +
+        "<p><a href='" + verifyUrl + "' style='display:inline-block;background:#542536;color:#fff;padding:14px 22px;text-decoration:none'>" + (isSpanish ? "Verificar dirección de correo" : "Verify email address") + "</a></p>" +
         "<p>" + (isSpanish ? "Este enlace caduca en 24 horas. Si no has creado esta cuenta, puedes ignorar este mensaje." : "This link expires in 24 hours. If you did not create this account, you can ignore this message.") + "</p>" +
         "<p>Beulahairs</p></div>",
       text: (isSpanish ? "Bienvenida a Beulahairs, " : "Welcome to Beulahairs, ") + fullName + ". " + (isSpanish ? "Verifica tu dirección de correo: " : "Verify your email address: ") + verifyUrl + ". " + (isSpanish ? "Este enlace caduca en 24 horas." : "This link expires in 24 hours."),
