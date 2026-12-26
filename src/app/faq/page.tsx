@@ -6,7 +6,7 @@ import { useSiteLanguage } from "@/components/use-site-language";
 
 const questions = {
  en:[
-  ["Where does Beulahairs operate?","Beulahairs is based in Spain and is developing services for customers across Europe. Delivery destinations and charges are confirmed before an order is accepted."],
+  ["Where does Beulahairs operate?","Beulahairs is based in Spain. Checkout currently accepts delivery addresses in Spain; wider European delivery will be enabled once destination arrangements and shipping rates are configured."],
   ["What products can I find?","The collection includes wigs, human hair, extensions, hair care products and accessories."],
   ["Can I book an appointment?","Yes. Submit your preferred service, date and time on the appointments page. Our team will confirm availability."],
   ["Can I pay online?","Online checkout is processed securely by Stripe. Available payment methods are displayed during checkout."],
@@ -14,7 +14,7 @@ const questions = {
   ["Which currency are prices shown in?","Store prices are displayed in euros (€)."]
  ],
  es:[
-  ["¿Dónde opera Beulahairs?","Beulahairs tiene su sede en España y está desarrollando sus servicios para clientes de toda Europa. Los destinos y gastos de envío se confirman antes de aceptar un pedido."],
+  ["¿Dónde opera Beulahairs?","Beulahairs tiene su sede en España. Actualmente, el pago admite direcciones de entrega en España; ampliaremos los envíos europeos cuando estén configurados los destinos y las tarifas."],
   ["¿Qué productos puedo encontrar?","La colección incluye pelucas, cabello humano, extensiones, productos de cuidado capilar y accesorios."],
   ["¿Puedo reservar una cita?","Sí. Envía el servicio, la fecha y la hora que prefieras desde la página de reservas. Nuestro equipo confirmará la disponibilidad."],
   ["¿Puedo pagar online?","El pago online se procesa de forma segura a través de Stripe. Los métodos disponibles se muestran durante el pago."],
@@ -22,7 +22,7 @@ const questions = {
   ["¿En qué moneda están los precios?","Los precios de la tienda se muestran en euros (€)."]
  ],
  fr:[
-  ["Où Beulahairs exerce-t-elle ses activités ?","Beulahairs est basée en Espagne et développe ses services pour les clients de toute l'Europe. Les destinations et frais de livraison sont confirmés avant l'acceptation d'une commande."],
+  ["Où Beulahairs exerce-t-elle ses activités ?","Beulahairs est basée en Espagne. Pour le moment, le paiement accepte uniquement les adresses de livraison en Espagne ; la livraison dans d'autres pays européens sera activée après la configuration des destinations et des tarifs."],
   ["Quels produits puis-je trouver ?","La collection comprend des perruques, des cheveux humains, des extensions, des soins capillaires et des accessoires."],
   ["Puis-je prendre rendez-vous ?","Oui. Indiquez le service, la date et l'heure souhaités sur la page de réservation. Notre équipe confirmera la disponibilité."],
   ["Puis-je payer en ligne ?","Le paiement en ligne est traité de manière sécurisée par Stripe. Les moyens disponibles sont affichés au moment du paiement."],
@@ -30,7 +30,7 @@ const questions = {
   ["Dans quelle devise les prix sont-ils affichés ?","Les prix de la boutique sont affichés en euros (€)."]
  ],
  de:[
-  ["Wo ist Beulahairs tätig?","Beulahairs hat seinen Sitz in Spanien und baut sein Angebot für Kunden in ganz Europa aus. Lieferziele und Versandkosten werden vor Annahme einer Bestellung bestätigt."],
+  ["Wo ist Beulahairs tätig?","Beulahairs hat seinen Sitz in Spanien. Derzeit akzeptiert der Checkout Lieferadressen in Spanien; weitere europäische Lieferziele werden freigeschaltet, sobald Versandziele und -kosten eingerichtet sind."],
   ["Welche Produkte finde ich?","Das Sortiment umfasst Perücken, Echthaar, Haarverlängerungen, Haarpflegeprodukte und Accessoires."],
   ["Kann ich einen Termin buchen?","Ja. Geben Sie auf der Terminseite Ihren gewünschten Service sowie Datum und Uhrzeit an. Unser Team bestätigt die Verfügbarkeit."],
   ["Kann ich online bezahlen?","Online-Zahlungen werden sicher über Stripe abgewickelt. Verfügbare Zahlungsmethoden werden beim Bezahlen angezeigt."],
@@ -38,7 +38,7 @@ const questions = {
   ["In welcher Währung werden die Preise angezeigt?","Die Shop-Preise werden in Euro (€) angezeigt."]
  ],
  it:[
-  ["Dove opera Beulahairs?","Beulahairs ha sede in Spagna e sta sviluppando i propri servizi per i clienti in tutta Europa. Destinazioni e costi di consegna vengono confermati prima di accettare un ordine."],
+  ["Dove opera Beulahairs?","Beulahairs ha sede in Spagna. Al momento il checkout accetta indirizzi di consegna in Spagna; le spedizioni verso altri paesi europei saranno attivate dopo la configurazione di destinazioni e tariffe."],
   ["Quali prodotti posso trovare?","La collezione comprende parrucche, capelli umani, extension, prodotti per la cura dei capelli e accessori."],
   ["Posso prenotare un appuntamento?","Sì. Indica il servizio, la data e l'orario preferiti nella pagina degli appuntamenti. Il nostro team confermerà la disponibilità."],
   ["Posso pagare online?","I pagamenti online vengono elaborati in modo sicuro tramite Stripe. I metodi disponibili sono mostrati al checkout."],
@@ -46,7 +46,7 @@ const questions = {
   ["In quale valuta sono indicati i prezzi?","I prezzi del negozio sono indicati in euro (€)."]
  ],
  pt:[
-  ["Onde opera a Beulahairs?","A Beulahairs tem sede em Espanha e está a desenvolver os seus serviços para clientes em toda a Europa. Os destinos e custos de entrega são confirmados antes da aceitação da encomenda."],
+  ["Onde opera a Beulahairs?","A Beulahairs tem sede em Espanha. Atualmente, o checkout aceita moradas de entrega em Espanha; as entregas noutros países europeus serão ativadas após a configuração dos destinos e custos de envio."],
   ["Que produtos posso encontrar?","A coleção inclui perucas, cabelo humano, extensões, produtos de cuidado capilar e acessórios."],
   ["Posso marcar um agendamento?","Sim. Indique o serviço, a data e a hora pretendidos na página de agendamentos. A nossa equipa confirmará a disponibilidade."],
   ["Posso pagar online?","Os pagamentos online são processados de forma segura pela Stripe. Os métodos disponíveis são apresentados no checkout."],
@@ -54,7 +54,7 @@ const questions = {
   ["Em que moeda são apresentados os preços?","Os preços da loja são apresentados em euros (€)."]
  ],
  nl:[
-  ["Waar is Beulahairs actief?","Beulahairs is gevestigd in Spanje en ontwikkelt diensten voor klanten in heel Europa. Bestemmingen en bezorgkosten worden bevestigd voordat een bestelling wordt geaccepteerd."],
+  ["Waar is Beulahairs actief?","Beulahairs is gevestigd in Spanje. Afrekenen accepteert momenteel alleen bezorgadressen in Spanje; bezorging naar andere Europese landen wordt ingeschakeld zodra bestemmingen en verzendtarieven zijn ingericht."],
   ["Welke producten kan ik vinden?","De collectie omvat pruiken, echt haar, hairextensions, haarverzorgingsproducten en accessoires."],
   ["Kan ik een afspraak maken?","Ja. Geef je gewenste behandeling, datum en tijd door op de afsprakenpagina. Ons team bevestigt de beschikbaarheid."],
   ["Kan ik online betalen?","Online betalingen worden veilig verwerkt via Stripe. Beschikbare betaalmethoden worden tijdens het afrekenen getoond."],
