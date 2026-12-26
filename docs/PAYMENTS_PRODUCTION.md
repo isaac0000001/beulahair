@@ -2,11 +2,11 @@
 
 ## Agreed payment architecture
 
-Stripe is the **only payment provider** for Beulahairs. The storefront charges customers in EUR. There is no separate PayPal, Worldpay, Flutterwave, Paystack, Airwallex, Checkout.com, or DPO Pay integration.
+Stripe is the payment processor for Beulahairs, and the storefront charges customers in EUR. **PayPal must remain available as a payment method through Stripe Checkout's dynamic payment-method feature** when Stripe enables it for the verified business and EUR transaction. This is not a separate PayPal API integration. Worldpay, Flutterwave, Paystack, Airwallex, Checkout.com, and DPO Pay are not part of this architecture.
 
 Checkout uses Stripe-hosted Checkout Sessions. Stripe is responsible for collecting and processing payment details. The application creates sessions from server-verified order totals and confirms payment only from Stripe's signed webhook or a server-to-server status check.
 
-Payment methods must be enabled deliberately in the Stripe Dashboard for the verified business account. Do not enable a separate payment provider or an unapproved payment method as part of this integration.
+Keep Stripe Checkout's dynamic payment methods enabled; do not hard-code a restrictive payment-method allowlist that would hide eligible options. In the Stripe Dashboard, enable PayPal under Payment methods for the verified business account, and confirm Stripe lists it as eligible for the account's country, business type, currency and transaction. Cards and other approved Stripe-supported methods may also appear. PayPal availability is subject to Stripe approval and eligibility; do not promise it will appear until verified.
 
 ## Required Vercel environment variables
 
@@ -21,7 +21,7 @@ Use separate test and live credentials. A test key and its webhook secret must n
 
 **Current deployment check:** the Beulahairs Vercel project did not return either `STRIPE_SECRET_KEY` or `STRIPE_WEBHOOK_SECRET` in its environment-variable list at the time of this review. Checkout therefore cannot be activated until the owner adds the correct test credentials and redeploys.
 
-## Stripe webhook configuration
+## Enable PayPal through Stripe\n\n1. Open the verified Beulahairs Stripe account and complete its business verification.\n2. In Stripe Dashboard, open Settings → Payment methods.\n3. Find PayPal and complete any activation or account-linking steps Stripe requests.\n4. Confirm PayPal is enabled for EUR Checkout and available to the business.\n5. Test PayPal in Stripe test mode if Stripe makes the method available in that mode.\n\nBeulahairs uses Stripe Checkout for the payment session and webhook lifecycle. There must not be a separate PayPal API secret, checkout route, or independent PayPal webhook in this implementation.\n\n## Stripe webhook configuration
 
 Register this endpoint in the Stripe Dashboard for the matching mode:
 
