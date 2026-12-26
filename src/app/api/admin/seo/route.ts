@@ -99,6 +99,7 @@ export async function POST(request: NextRequest) {
         max_tool_calls: 3,
         tool_choice: "required",
         tools: [{ type: "web_search", search_context_size: "medium" }],
+        text: { format: { type: "json_object" } },
         input,
       }),
       signal: AbortSignal.timeout(55000),
