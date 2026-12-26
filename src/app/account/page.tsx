@@ -4,11 +4,13 @@ import { useSiteLanguage } from "@/components/use-site-language";
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
+import type { SiteLanguage } from "@/components/use-site-language";
 
 const COUNTRY_CODES = "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
 
-function getCountryOptions(language: "en" | "es") {
-  const names = new Intl.DisplayNames([language === "es" ? "es" : "en"], { type: "region" });
+function getCountryOptions(language: SiteLanguage) {
+  const locale: Record<SiteLanguage, string> = { en: "en-GB", es: "es-ES", fr: "fr-FR", de: "de-DE", it: "it-IT", pt: "pt-PT", nl: "nl-NL" };
+  const names = new Intl.DisplayNames([locale[language]], { type: "region" });
   return COUNTRY_CODES.map((code) => ({ code, name: names.of(code) || code })).sort((a, b) => a.name.localeCompare(b.name, language));
 }
 
@@ -31,7 +33,8 @@ export default function AccountPage() {
   const [notice, setNotice] = useState("");
   const [resending, setResending] = useState(false);
 
-  const t = language === "en" ? {
+  const english = language !== "es";
+  const t = english ? {
     title: "My Account",
     login: "Login",
     register: "Create Account",
@@ -74,7 +77,7 @@ export default function AccountPage() {
       .then((data) => {
         if (active && data.authenticated && data.customer) {
           setCustomer(data.customer as Customer);
-          setLanguage(data.customer.preferredLanguage === "es" ? "es" : "en");
+          if (!window.localStorage.getItem("beulahairs_language")) setLanguage(data.customer.preferredLanguage === "es" ? "es" : "en");
         }
       })
       .catch(() => {
@@ -98,7 +101,7 @@ export default function AccountPage() {
             fullName: form.name,
             email: form.email,
             password: form.password,
-            preferredLanguage: language,
+            preferredLanguage: language === "es" ? "es" : "en",
             country: form.country,
           }
         : { email: form.email, password: form.password };
@@ -111,7 +114,7 @@ export default function AccountPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.error || (language === "en" ? "Something went wrong. Please try again." : "Algo salió mal. Inténtalo de nuevo."));
+        setError(data.error || (english ? "Something went wrong. Please try again." : "Algo salió mal. Inténtalo de nuevo."));
         return;
       }
 
@@ -164,12 +167,6 @@ export default function AccountPage() {
   return (
     <main className="min-h-screen bg-[#FAF7F2]">
       <SiteHeader />
-      <div className="flex justify-end px-6 pt-4">
-        <button type="button" onClick={() => setLanguage(language === "en" ? "es" : "en")} className="border border-[#cdbdb2] px-3 py-2 text-xs text-[#512333]">
-          {language === "en" ? "ESPAÑOL" : "ENGLISH"}
-        </button>
-      </div>
-
       <section className="max-w-lg mx-auto px-6 py-20">
         <div className="bg-white p-8 md:p-12 shadow-sm">
           <div className="text-center mb-10">
