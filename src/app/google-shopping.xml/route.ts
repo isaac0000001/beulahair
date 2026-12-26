@@ -15,6 +15,14 @@ function xml(value: unknown): string {
     .replace(/'/g, "&apos;");
 }
 
+function isHttpsImageUrl(value: string): boolean {
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 const categoryLabels: Record<string, string> = {
   wigs: "Pelucas",
   "human-hair": "Cabello humano",
@@ -40,10 +48,13 @@ export async function GET() {
     const items = products.map((product) => {
       const price = Number(product.price_eur);
       const stock = Number(product.stock_quantity);
-      if (!Number.isFinite(price) || price < 0) return "";
+      const imageUrl = String(product.image_url || "").trim();
+
+      // Google requires a crawlable image URL. Exclude relative, malformed,
+      // and non-HTTPS image links rather than publishing unusable feed items.
+      if (!Number.isFinite(price) || price < 0 || !isHttpsImageUrl(imageUrl)) return "";
 
       const productUrl = siteUrl + "/products/" + encodeURIComponent(String(product.slug));
-      const imageUrl = String(product.image_url);
       const availability = stock > 0 ? "in_stock" : "out_of_stock";
       const title = String(product.name_es || "").slice(0, 150);
       const description = String(product.description_es || "").slice(0, 5000);
