@@ -168,7 +168,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
 
   async function generateProductSeo() {
     if (!form.nameEn.trim() && !form.nameEs.trim()) { setNotice("Enter a product name before researching SEO."); return; }
-    setSeoResearching(true); setSeoSuggestions(null); setNotice("Researching Spanish search results and preparing SEO suggestions…");
+    setSeoResearching(true); setSeoSuggestions(null); setNotice("Researching European search results and preparing SEO suggestions…");
     try {
       const response = await fetch("/api/admin/seo", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -342,10 +342,10 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
                 <label className="block text-sm font-semibold">Physical stock on hand<input required aria-label="Physical stock on hand" type="number" min="0" step="1" placeholder="Enter number available" value={form.stock} onChange={e => setForm({...form,stock:e.target.value})} className="w-full rounded-lg border p-3" />
                 </label>
                 <section className="space-y-3 rounded-xl border border-[#D8E9B6] bg-[#FBFDF7] p-4">
-                  <div><p className="text-xs font-semibold uppercase tracking-[2px] text-[#526F31]">AI-powered search optimisation</p><h3 className="mt-1 text-lg font-semibold">Product SEO</h3><p className="mt-1 text-xs leading-5 text-gray-600">Research Spanish search results for customers in Spain. Suggestions are drafts: review and apply them before saving.</p></div>
+                  <div><p className="text-xs font-semibold uppercase tracking-[2px] text-[#526F31]">AI-powered search optimisation</p><h3 className="mt-1 text-lg font-semibold">Product SEO</h3><p className="mt-1 text-xs leading-5 text-gray-600">Research English- and Spanish-language search opportunities across Europe. Suggestions are drafts: review and apply them before saving.</p></div>
                   <button type="button" disabled={seoResearching || !form.nameEn.trim() && !form.nameEs.trim()} onClick={() => void generateProductSeo()} className="w-full rounded-lg bg-[#526F31] p-3 font-semibold text-white disabled:opacity-50">{seoResearching ? "RESEARCHING…" : "RESEARCH & GENERATE SEO"}</button>
                   {seoSuggestions && <div className="space-y-2 rounded-lg border bg-white p-3 text-sm">
-                    <p className="font-semibold text-[#30451F]">Research suggestions — Spain</p>
+                    <p className="font-semibold text-[#30451F]">Research suggestions — Europe</p>
                     <p><strong>Primary keyword:</strong> {seoSuggestions.primaryKeyword}</p>
                     <p><strong>Related keywords:</strong> {(seoSuggestions.secondaryKeywords || []).join(", ")}</p>
                     <p><strong>Long-tail phrases:</strong> {(seoSuggestions.longTailKeywords || []).join(" · ")}</p>
