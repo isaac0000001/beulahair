@@ -71,7 +71,7 @@ export default function SiteHeader() {
     window.dispatchEvent(new CustomEvent("beulahairs-language-change", { detail: next }));
     const parts = window.location.pathname.split("/").filter(Boolean);
     if (languageOptions.some((item) => item.code === parts[0])) parts.shift();
-    window.location.assign(`/${next}${parts.length ? `/${parts.join("/")}` : ""}` + window.location.search);
+    window.location.assign((next === "es" ? `/${parts.join("/")}` || "/" : `/${next}${parts.length ? `/${parts.join("/")}` : ""}`) + window.location.search);
   }
 
   const t = navigation[language];
