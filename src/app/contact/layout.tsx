@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Contact Beulahairs Spain",
+  title: "Contact Beulahairs | Europe",
   description:
-    "Contact Beulahairs with questions about wigs, human hair extensions, hair care products, orders or salon appointments in Spain.",
+    "Contact Beulahairs with questions about wigs, human hair extensions, hair care products, orders or salon appointments.",
   alternates: { canonical: "/contact" },
   openGraph: {
     title: "Contact Beulahairs",
     description:
-      "Get in touch with Beulahairs about products, orders and salon services in Spain.",
+      "Get in touch with Beulahairs about products, orders and salon services.",
     url: "/contact",
     type: "website",
   },

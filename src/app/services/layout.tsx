@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Hair & Wig Salon Services in Spain",
+  title: "Hair & Wig Salon Services | Beulahairs Europe",
   description:
-    "Explore Beulahairs salon services, including personal hair consultations, wig fitting, extensions, styling and hair care in Spain.",
+    "Explore Beulahairs salon services, including personal hair consultations, wig fitting, extensions, styling and hair care for customers across Europe.",
   alternates: { canonical: "/services" },
   keywords: [
-    "wig fitting Spain",
-    "hair extensions salon Spain",
-    "hair consultation Spain",
+    "wig fitting Europe",
+    "hair extensions salon Europe",
+    "hair consultation Europe",
     "servicios de peluquería",
     "colocación de pelucas",
   ],

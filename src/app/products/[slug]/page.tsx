@@ -18,13 +18,15 @@ type Product = {
   stock_quantity: number;
   image_url: string | null;
   updated_at: string | Date;
+  seo_title: string | null; seo_description: string | null; seo_image_alt: string | null;
 };
 
 async function getProduct(slug: string): Promise<Product | null> {
   const sql = getDb();
   const rows = await sql`
     SELECT id, slug, name_en, name_es, description_en, description_es,
-           category, price_eur, stock_quantity, image_url, updated_at
+           category, price_eur, stock_quantity, image_url, updated_at,
+           seo_title, seo_description, seo_image_alt
     FROM products
     WHERE slug = ${slug} AND is_active = TRUE
     LIMIT 1
@@ -39,8 +41,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const product = await getProduct(slug);
   if (!product) return { title: "Product not found", robots: { index: false, follow: false } };
 
-  const title = product.name_es + " | Beulahairs";
-  const description = (product.description_es || product.description_en ||
+  const title = product.seo_title?.trim() || (product.name_es + " | Beulahairs");
+  const description = (product.seo_description?.trim() || product.description_es || product.description_en ||
     "Descubre este producto de Beulahairs.").slice(0, 160);
   const image = product.image_url || undefined;
 
@@ -112,7 +114,7 @@ export default async function ProductPage({ params }: PageProps) {
         <div className="flex min-h-[320px] items-center justify-center overflow-hidden bg-[#eee6df]">
           {product.image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={product.image_url} alt={product.name_es} className="max-h-[680px] w-full object-cover" />
+            <img src={product.image_url} alt={product.seo_image_alt || product.name_es} className="max-h-[680px] w-full object-cover" />
           ) : (
             <span className="font-serif text-4xl text-[#512333]">BEULAHAIRS</span>
           )}

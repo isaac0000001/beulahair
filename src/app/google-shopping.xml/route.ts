@@ -80,7 +80,7 @@ export async function GET() {
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">',
       "<channel>",
-      "<title>Beulahairs España</title>",
+      "<title>Beulahairs | European Hair &amp; Beauty</title>",
       "<link>" + siteUrl + "</link>",
       "<description>Pelucas, cabello humano, extensiones y cuidado capilar de Beulahairs.</description>",
       items,

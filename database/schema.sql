@@ -56,6 +56,12 @@ CREATE TABLE IF NOT EXISTS products (
   image_url TEXT,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   is_featured BOOLEAN NOT NULL DEFAULT FALSE,
+  seo_title VARCHAR(180),
+  seo_description VARCHAR(160),
+  seo_description_en VARCHAR(160),
+  seo_focus_keyword VARCHAR(160),
+  seo_keywords TEXT NOT NULL DEFAULT '',
+  seo_image_alt VARCHAR(180),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

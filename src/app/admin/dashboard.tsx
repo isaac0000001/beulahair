@@ -7,6 +7,7 @@ import { Eye, EyeOff } from "lucide-react";
 type Product = {
   id: string; slug: string; name_en: string; name_es: string;
   description_en: string; description_es: string; category: string;
+  seo_title?: string; seo_description?: string; seo_description_en?: string; seo_focus_keyword?: string; seo_keywords?: string; seo_image_alt?: string;
   price_eur: string | number;
   stock_quantity: number; reserved_stock?: number; available_stock?: number; image_url: string | null; is_active: boolean; is_featured: boolean;
 };
@@ -15,6 +16,7 @@ const blank = {
   nameEn: "", nameEs: "", descriptionEn: "", descriptionEs: "",
   category: "wigs", priceEUR: "", stock: "0", imageUrl: "",
   isActive: true, isFeatured: false,
+  seoTitle: "", seoDescription: "", seoDescriptionEn: "", seoFocusKeyword: "", seoKeywords: "", seoImageAlt: "",
 };
 
 export default function AdminDashboard({ admin }: { admin: { full_name: string; email: string; role: string } }) {
@@ -32,6 +34,8 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
   const [loading, setLoading] = useState(true);
   const [discountForm, setDiscountForm] = useState({ code: "", type: "percentage", value: "", currency: "EUR", descriptionEn: "", descriptionEs: "" });
   const [translating, setTranslating] = useState(false);
+  const [seoResearching, setSeoResearching] = useState(false);
+  const [seoSuggestions, setSeoSuggestions] = useState<any | null>(null);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [admins, setAdmins] = useState<Row[]>([]);
   const [adminForm, setAdminForm] = useState({ fullName: "", email: "", password: "" });
@@ -114,7 +118,11 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
       category: product.category, priceEUR: String(product.price_eur),
       stock: String(product.stock_quantity),
       imageUrl: product.image_url || "", isActive: product.is_active, isFeatured: product.is_featured,
+      seoTitle: product.seo_title || "", seoDescription: product.seo_description || "", seoDescriptionEn: product.seo_description_en || "",
+      seoFocusKeyword: product.seo_focus_keyword || "", seoKeywords: product.seo_keywords || "",
+      seoImageAlt: product.seo_image_alt || "",
     });
+    setSeoSuggestions(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -156,6 +164,42 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
         ? { ...current, nameEs: current.nameEs || data.name || "" }
         : { ...current, descriptionEs: current.descriptionEs || data.description || "" });
     } catch { /* Manual translation button remains available if the service is offline. */ }
+  }
+
+  async function generateProductSeo() {
+    if (!form.nameEn.trim() && !form.nameEs.trim()) { setNotice("Enter a product name before researching SEO."); return; }
+    setSeoResearching(true); setSeoSuggestions(null); setNotice("Researching European search results and preparing SEO suggestions…");
+    try {
+      const response = await fetch("/api/admin/seo", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nameEn: form.nameEn, nameEs: form.nameEs, descriptionEn: form.descriptionEn,
+          descriptionEs: form.descriptionEs, category: form.category,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "SEO research could not be completed.");
+      setSeoSuggestions({ ...data.suggestions, sources: data.sources || [] });
+      setNotice("SEO research is ready. Review the suggestions below and choose which to apply.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "SEO research failed. Please try again.");
+    } finally { setSeoResearching(false); }
+  }
+
+  function applySeoSuggestions() {
+    if (!seoSuggestions) return;
+    setForm(current => ({
+      ...current,
+      descriptionEn: seoSuggestions.descriptionEn || current.descriptionEn,
+      descriptionEs: seoSuggestions.descriptionEs || current.descriptionEs,
+      seoTitle: seoSuggestions.seoTitle || current.seoTitle,
+      seoDescription: seoSuggestions.metaDescriptionEs || current.seoDescription,
+      seoDescriptionEn: seoSuggestions.metaDescriptionEn || current.seoDescriptionEn,
+      seoFocusKeyword: seoSuggestions.primaryKeyword || current.seoFocusKeyword,
+      seoKeywords: [...(seoSuggestions.secondaryKeywords || []), ...(seoSuggestions.longTailKeywords || [])].join(", ") || current.seoKeywords,
+      seoImageAlt: seoSuggestions.imageAltEs || current.seoImageAlt,
+    }));
+    setNotice("Suggestions copied into the editable product fields. Review them before saving.");
   }
 
   async function uploadProductPhoto(file?: File) {
@@ -223,7 +267,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not save product.");
-      setForm(blank); setEditing(null); setNotice("Product saved successfully."); await loadAll();
+      setForm(blank); setEditing(null); setSeoSuggestions(null); setNotice("Product saved successfully."); await loadAll();
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not save product. Please try again.");
     } finally {
@@ -296,10 +340,36 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
                   <label className="block text-sm font-semibold">Price in euros (€)<input required aria-label="Price in euros" type="number" min="0" step="0.01" placeholder="0.00" value={form.priceEUR} onChange={e => setForm({...form,priceEUR:e.target.value})} className="min-w-0 rounded-lg border p-3" /></label>
 </div>
                 <label className="block text-sm font-semibold">Physical stock on hand<input required aria-label="Physical stock on hand" type="number" min="0" step="1" placeholder="Enter number available" value={form.stock} onChange={e => setForm({...form,stock:e.target.value})} className="w-full rounded-lg border p-3" />
-                </label><div className="space-y-2"><label className="block text-sm font-semibold">Attach product photo from your phone</label><input aria-label="Choose product photo from phone" type="file" accept="image/*" disabled={uploadingPhoto} onChange={e => { void uploadProductPhoto(e.target.files?.[0]); e.currentTarget.value = ""; }} className="w-full rounded-lg border bg-white p-3 text-sm" /><p className="text-xs leading-5 text-gray-500">Choose an existing photo from your phone Gallery or a file from Files. The camera will not open. The image is resized before saving.</p>{uploadingPhoto && <p className="text-sm text-[#542536]">Preparing photo…</p>}{form.imageUrl && <div className="flex items-center gap-3 rounded-lg border p-2"><img src={form.imageUrl} alt="Product preview" className="h-20 w-20 rounded-lg object-cover" /><span className="text-sm text-green-700">Photo attached</span><button type="button" onClick={() => setForm({...form,imageUrl:""})} className="ml-auto text-sm text-red-700">Remove</button></div>}</div><label className="flex min-h-12 items-center gap-3 text-base"><input className="h-5 w-5" type="checkbox" checked={form.isActive} onChange={e => setForm({...form,isActive:e.target.checked})} /> Visible in shop</label>
+                </label>
+                <section className="space-y-3 rounded-xl border border-[#D8E9B6] bg-[#FBFDF7] p-4">
+                  <div><p className="text-xs font-semibold uppercase tracking-[2px] text-[#526F31]">AI-powered search optimisation</p><h3 className="mt-1 text-lg font-semibold">Product SEO</h3><p className="mt-1 text-xs leading-5 text-gray-600">Research English- and Spanish-language search opportunities across Europe. Suggestions are drafts: review and apply them before saving.</p></div>
+                  <button type="button" disabled={seoResearching || !form.nameEn.trim() && !form.nameEs.trim()} onClick={() => void generateProductSeo()} className="w-full rounded-lg bg-[#526F31] p-3 font-semibold text-white disabled:opacity-50">{seoResearching ? "RESEARCHING…" : "RESEARCH & GENERATE SEO"}</button>
+                  {seoSuggestions && <div className="space-y-2 rounded-lg border bg-white p-3 text-sm">
+                    <p className="font-semibold text-[#30451F]">Research suggestions — Europe</p>
+                    <p><strong>Primary keyword:</strong> {seoSuggestions.primaryKeyword}</p>
+                    <p><strong>Related keywords:</strong> {(seoSuggestions.secondaryKeywords || []).join(", ")}</p>
+                    <p><strong>Long-tail phrases:</strong> {(seoSuggestions.longTailKeywords || []).join(" · ")}</p>
+                    <p><strong>SEO title:</strong> {seoSuggestions.seoTitle}</p>
+                    <p><strong>Spanish meta description:</strong> {seoSuggestions.metaDescriptionEs}</p>
+                    <p><strong>English meta description:</strong> {seoSuggestions.metaDescriptionEn}</p>
+                    <p><strong>Search intent:</strong> {seoSuggestions.searchIntent}</p>
+                    <p><strong>Spanish image alt:</strong> {seoSuggestions.imageAltEs}</p>
+                    {seoSuggestions.researchNotes && <p className="text-xs text-gray-600">{seoSuggestions.researchNotes}</p>}
+                    {Array.isArray(seoSuggestions.sources) && seoSuggestions.sources.length > 0 && <div className="border-t pt-2"><p className="mb-1 text-xs font-semibold">Research sources</p>{seoSuggestions.sources.slice(0,5).map((source: any, index: number) => <p key={index} className="text-xs"><a className="text-[#526F31] underline" href={source.url} target="_blank" rel="noreferrer">{source.title || source.url}</a></p>)}</div>}
+                    <p className="text-xs text-gray-500">Keyword ideas are based on live web research and AI analysis. They are not verified search-volume or ranking metrics.</p>
+                    <button type="button" onClick={applySeoSuggestions} className="w-full rounded-lg border border-[#526F31] p-3 font-semibold text-[#30451F]">APPLY SUGGESTIONS TO EDITABLE FIELDS</button>
+                  </div>}
+                  <label className="block text-sm font-semibold">SEO title<input maxLength={180} value={form.seoTitle} onChange={e => setForm({...form,seoTitle:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Optional — generated from product name if blank" /></label>
+                  <label className="block text-sm font-semibold">Spanish meta description<textarea maxLength={160} rows={2} value={form.seoDescription} onChange={e => setForm({...form,seoDescription:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Optional — generated from product description if blank" /></label>
+                  <label className="block text-sm font-semibold">English meta description (optional)<textarea maxLength={160} rows={2} value={form.seoDescriptionEn} onChange={e => setForm({...form,seoDescriptionEn:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
+                  <label className="block text-sm font-semibold">Primary focus keyword<input maxLength={160} value={form.seoFocusKeyword} onChange={e => setForm({...form,seoFocusKeyword:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
+                  <label className="block text-sm font-semibold">Related keywords (comma-separated)<textarea maxLength={1200} rows={2} value={form.seoKeywords} onChange={e => setForm({...form,seoKeywords:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
+                  <label className="block text-sm font-semibold">Spanish product image alt text<input maxLength={180} value={form.seoImageAlt} onChange={e => setForm({...form,seoImageAlt:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
+                </section>
+                <div className="space-y-2"><label className="block text-sm font-semibold">Attach product photo from your phone</label><input aria-label="Choose product photo from phone" type="file" accept="image/*" disabled={uploadingPhoto} onChange={e => { void uploadProductPhoto(e.target.files?.[0]); e.currentTarget.value = ""; }} className="w-full rounded-lg border bg-white p-3 text-sm" /><p className="text-xs leading-5 text-gray-500">Choose an existing photo from your phone Gallery or a file from Files. The camera will not open. The image is resized before saving.</p>{uploadingPhoto && <p className="text-sm text-[#542536]">Preparing photo…</p>}{form.imageUrl && <div className="flex items-center gap-3 rounded-lg border p-2"><img src={form.imageUrl} alt="Product preview" className="h-20 w-20 rounded-lg object-cover" /><span className="text-sm text-green-700">Photo attached</span><button type="button" onClick={() => setForm({...form,imageUrl:""})} className="ml-auto text-sm text-red-700">Remove</button></div>}</div><label className="flex min-h-12 items-center gap-3 text-base"><input className="h-5 w-5" type="checkbox" checked={form.isActive} onChange={e => setForm({...form,isActive:e.target.checked})} /> Visible in shop</label>
                 <label className="flex min-h-12 items-center gap-3 text-base"><input className="h-5 w-5" type="checkbox" checked={form.isFeatured} onChange={e => setForm({...form,isFeatured:e.target.checked})} /> Featured product</label>
                 <button disabled={translating || uploadingPhoto} className="w-full rounded-xl bg-[#542536] p-4 text-base font-semibold text-white disabled:opacity-60">{translating ? "PLEASE WAIT…" : editing ? "SAVE PRODUCT CHANGES" : "SAVE NEW PRODUCT"}</button>
-                {editing && <button type="button" onClick={() => {setEditing(null);setForm(blank);}} className="w-full rounded-lg border p-3">Cancel</button>}
+                {editing && <button type="button" onClick={() => {setEditing(null);setForm(blank);setSeoSuggestions(null);}} className="w-full rounded-lg border p-3">Cancel</button>}
               </form>
               <div className="space-y-3">
                 {products.map(p => <article key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E8D8C3] bg-white p-4">
