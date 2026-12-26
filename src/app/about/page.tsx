@@ -6,7 +6,7 @@ import { useSiteLanguage } from "@/components/use-site-language";
 
 export default function AboutPage() {
  const [language] = useSiteLanguage("es");
- const en = language === "en";
+ const en = language !== "es";
  return <main className="min-h-screen bg-[#faf7f2] text-[#302522]">
   <SiteHeader />
   <section className="relative flex min-h-[440px] items-center overflow-hidden bg-[#351722] px-7 py-24 text-white md:px-20"><div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(35,17,24,.82),rgba(35,17,24,.25)),url('https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1800&q=85')] bg-cover bg-center"/><div className="relative max-w-2xl"><p className="text-[9px] tracking-[.3em] text-[#e8d3bd]">{en?"THE BEULAHAIRS EXPERIENCE":"LA EXPERIENCIA BEULAHAIRS"}</p><h1 className="mt-6 font-serif text-5xl leading-tight md:text-7xl">{en?"Beauty is personal.":"La belleza es personal."}</h1><p className="mt-6 max-w-xl text-sm leading-7 text-white/85">{en?"A thoughtful approach to hair, confidence and personal expression.":"Una mirada cuidada al cabello, la confianza y la expresión personal."}</p></div></section>
