@@ -196,7 +196,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
       seoDescription: seoSuggestions.metaDescriptionEs || current.seoDescription,
       seoDescriptionEn: seoSuggestions.metaDescriptionEn || current.seoDescriptionEn,
       seoFocusKeyword: seoSuggestions.primaryKeyword || current.seoFocusKeyword,
-      seoKeywords: Array.isArray(seoSuggestions.secondaryKeywords) ? seoSuggestions.secondaryKeywords.join(", ") : current.seoKeywords,
+      seoKeywords: [...(seoSuggestions.secondaryKeywords || []), ...(seoSuggestions.longTailKeywords || [])].join(", ") || current.seoKeywords,
       seoImageAlt: seoSuggestions.imageAltEs || current.seoImageAlt,
     }));
     setNotice("Suggestions copied into the editable product fields. Review them before saving.");
@@ -351,6 +351,8 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
                     <p><strong>Long-tail phrases:</strong> {(seoSuggestions.longTailKeywords || []).join(" · ")}</p>
                     <p><strong>SEO title:</strong> {seoSuggestions.seoTitle}</p>
                     <p><strong>Spanish meta description:</strong> {seoSuggestions.metaDescriptionEs}</p>
+                    <p><strong>English meta description:</strong> {seoSuggestions.metaDescriptionEn}</p>
+                    <p><strong>Search intent:</strong> {seoSuggestions.searchIntent}</p>
                     <p><strong>Spanish image alt:</strong> {seoSuggestions.imageAltEs}</p>
                     {seoSuggestions.researchNotes && <p className="text-xs text-gray-600">{seoSuggestions.researchNotes}</p>}
                     {Array.isArray(seoSuggestions.sources) && seoSuggestions.sources.length > 0 && <div className="border-t pt-2"><p className="mb-1 text-xs font-semibold">Research sources</p>{seoSuggestions.sources.slice(0,5).map((source: any, index: number) => <p key={index} className="text-xs"><a className="text-[#526F31] underline" href={source.url} target="_blank" rel="noreferrer">{source.title || source.url}</a></p>)}</div>}
