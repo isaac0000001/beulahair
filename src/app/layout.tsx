@@ -10,13 +10,18 @@ export const metadata: Metadata = {
     template: "%s | Beulahairs Europe",
   },
   description:
-    "Shop carefully selected wigs, human hair extensions, hair care and accessories at Beulahairs. Discover our English and Spanish beauty store and salon services for customers across Europe.",
+    "Shop carefully selected wigs, human hair extensions, hair care and accessories at Beulahairs. Discover our premium hair and beauty collection and salon services for customers across Europe. Our business is based in Spain.",
   applicationName: "Beulahairs",
   keywords: [
     "human hair wigs Europe",
     "buy wigs online Europe",
     "hair extensions Europe",
     "pelucas de cabello humano Europa",
+    "perruques cheveux naturels Europe",
+    "Echthaarperücken Europa",
+    "parrucche capelli umani Europa",
+    "perucas cabelo humano Europa",
+    "pruiken echt haar Europa",
     "comprar pelucas online Europa",
     "extensiones de cabello Europa",
     "hair care Europe",
@@ -29,7 +34,7 @@ export const metadata: Metadata = {
     type: "website",
     url: siteUrl,
     locale: "es_ES",
-    alternateLocale: ["en_GB"],
+    alternateLocale: ["en_GB", "fr_FR", "de_DE", "it_IT", "pt_PT", "nl_NL"],
     siteName: "Beulahairs",
     title: "Beulahairs | Premium Hair & Beauty in Europe",
     description:
@@ -68,7 +73,7 @@ const structuredData = {
         "@type": "Place",
         name: "Europe",
       },
-      knowsLanguage: ["es", "en"],
+      knowsLanguage: ["es", "en", "fr", "de", "it", "pt", "nl"],
     },
     {
       "@type": "WebSite",
@@ -78,7 +83,7 @@ const structuredData = {
       publisher: {
         "@id": siteUrl + "/#organization",
       },
-      inLanguage: ["es-ES", "en"],
+      inLanguage: ["es-ES", "en-GB", "fr-FR", "de-DE", "it-IT", "pt-PT", "nl-NL"],
     },
   ],
 };
