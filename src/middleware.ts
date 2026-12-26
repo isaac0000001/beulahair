@@ -31,7 +31,8 @@ export function middleware(request: NextRequest) {
     }
 
     const requestHeaders = new Headers(request.headers);
-    requestHeaders.set("x-beulahairs-locale", language);\n    requestHeaders.set("x-beulahairs-path", rewrittenPath);
+    requestHeaders.set("x-beulahairs-locale", language);
+    requestHeaders.set("x-beulahairs-path", rewrittenPath);
     const response = NextResponse.rewrite(new URL(rewrittenPath + request.nextUrl.search, request.url), { request: { headers: requestHeaders } });
     response.cookies.set("beulahairs_language", language, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", secure: request.nextUrl.protocol === "https:", httpOnly: false });
     return response;
@@ -43,6 +44,7 @@ export function middleware(request: NextRequest) {
       if (saved === "es") {
         const requestHeaders = new Headers(request.headers);
         requestHeaders.set("x-beulahairs-locale", "es");
+        requestHeaders.set("x-beulahairs-path", pathname);
         return NextResponse.next({ request: { headers: requestHeaders } });
       }
       return NextResponse.redirect(new URL(localePath(saved as Language, pathname) + request.nextUrl.search, request.url), 307);
@@ -51,6 +53,7 @@ export function middleware(request: NextRequest) {
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-beulahairs-locale", "es");
+  requestHeaders.set("x-beulahairs-path", pathname);
   return NextResponse.next({ request: { headers: requestHeaders } });
 }
 
