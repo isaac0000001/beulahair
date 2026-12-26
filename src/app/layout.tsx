@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import SiteLanguageProvider, { isSiteLanguage } from "@/components/site-language-provider";
+import SiteLanguageProvider from "@/components/site-language-provider";
 import "./globals.css";
 
 const siteUrl = "https://beulahair.vercel.app";
@@ -66,7 +66,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const requestHeaders = await headers();
   const rawLocale = requestHeaders.get("x-beulahairs-locale") || "es";
-  const locale = isSiteLanguage(rawLocale) ? rawLocale : "es";
+  const supportedLocales = ["en", "es", "fr", "de", "it", "pt", "nl"] as const;\n  const locale = supportedLocales.includes(rawLocale as (typeof supportedLocales)[number]) ? rawLocale as (typeof supportedLocales)[number] : "es";
   const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
   return <html lang={localeCodes[locale]}><body><SiteLanguageProvider initialLanguage={locale}>{children}</SiteLanguageProvider><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} /></body></html>;
 }
