@@ -54,46 +54,18 @@ export default function CheckoutPage() {
     () => cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
     [cart]
   );
-  const es = language === "es";
-  const t = es ? {
-    title: "Finalizar pedido",
-    name: "Nombre completo",
-    email: "Correo electrónico",
-    phone: "Teléfono",
-    city: "Ciudad",
-    address: "Dirección de entrega en España",
-    notes: "Información adicional",
-    submit: "CONTINUAR AL PAGO",
-    success: "¡Hemos recibido tu pedido!",
-    message: "Tu pedido se ha guardado. Si el pago no se ha iniciado, no se ha realizado ningún cargo; puedes volver a intentarlo.",
-    back: "Volver a la tienda",
-    empty: "Tu cesta está vacía.",
-    payment: "Pago seguro con Stripe. Elige tarjeta o PayPal en la página de pago.",
-    paymentTitle: "Stripe · Tarjeta · PayPal",
-    paymentNote: "El pago se procesa de forma segura en Stripe. PayPal aparecerá cuando esté activado para la cuenta comercial.",
-    retry: "REINTENTAR PAGO",
-    sending: "ENVIANDO…",
-    connecting: "CONECTANDO…",
-  } : {
-    title: "Complete your order",
-    name: "Full name",
-    email: "Email address",
-    phone: "Phone number",
-    city: "City",
-    address: "Delivery address in Spain",
-    notes: "Additional information",
-    submit: "CONTINUE TO PAYMENT",
-    success: "Your order has been received!",
-    message: "Your order has been saved. If payment did not start, no charge has been taken; you can try again.",
-    back: "Return to shop",
-    empty: "Your shopping bag is empty.",
-    payment: "Secure payment with Stripe. Choose card or PayPal on the payment page.",
-    paymentTitle: "Stripe · Card · PayPal",
-    paymentNote: "Payment is processed securely by Stripe. PayPal will appear when enabled for the business account.",
-    retry: "RETRY PAYMENT",
-    sending: "SUBMITTING…",
-    connecting: "CONNECTING…",
-  };
+  const locale = language;
+  const copy = {
+    en: { title:"Complete your order", name:"Full name", email:"Email address", phone:"Phone number", city:"City", address:"Delivery address in Spain", notes:"Additional information", submit:"CONTINUE TO PAYMENT", success:"Your order has been received!", message:"Your order has been saved. If payment did not start, no charge has been taken; you can try again.", back:"Return to shop", empty:"Your shopping bag is empty.", payment:"Secure payment with Stripe. Choose an available payment method on the payment page.", paymentTitle:"Stripe secure checkout", paymentNote:"Payment is processed securely by Stripe. Available methods are shown at checkout.", retry:"RETRY PAYMENT", sending:"SUBMITTING…", connecting:"CONNECTING…", total:"Order total", secure:"SECURE ORDER REQUEST · SPAIN", stripeError:"Stripe could not start the payment.", retryError:copy.retryError },
+    es: { title:"Finalizar pedido", name:"Nombre completo", email:"Correo electrónico", phone:"Teléfono", city:"Ciudad", address:"Dirección de entrega en España", notes:"Información adicional", submit:"CONTINUAR AL PAGO", success:"¡Hemos recibido tu pedido!", message:"Tu pedido se ha guardado. Si el pago no se ha iniciado, no se ha realizado ningún cargo; puedes volver a intentarlo.", back:"Volver a la tienda", empty:"Tu cesta está vacía.", payment:"Pago seguro con Stripe. Elige un método de pago disponible en la página de pago.", paymentTitle:"Pago seguro con Stripe", paymentNote:"Stripe procesa el pago de forma segura. Los métodos disponibles aparecen en el pago.", retry:"REINTENTAR PAGO", sending:"ENVIANDO…", connecting:"CONECTANDO…", total:"Total del pedido", secure:"SOLICITUD DE PEDIDO SEGURA · ESPAÑA", stripeError:"Stripe no pudo iniciar el pago.", retryError:"No se pudo reiniciar el pago. Contacta con Beulahairs." },
+    fr: { title:"Finaliser votre commande", name:"Nom complet", email:"Adresse e-mail", phone:"Téléphone", city:"Ville", address:"Adresse de livraison en Espagne", notes:"Informations complémentaires", submit:"CONTINUER VERS LE PAIEMENT", success:"Votre commande a été reçue !", message:"Votre commande a été enregistrée. Si le paiement n'a pas commencé, aucun montant n'a été prélevé ; vous pouvez réessayer.", back:"Retour à la boutique", empty:"Votre panier est vide.", payment:"Paiement sécurisé avec Stripe. Les moyens disponibles seront affichés sur la page de paiement.", paymentTitle:"Paiement sécurisé Stripe", paymentNote:"Le paiement est traité en toute sécurité par Stripe. Les moyens disponibles s'affichent au paiement.", retry:"RÉESSAYER LE PAIEMENT", sending:"ENVOI…", connecting:"CONNEXION…", total:"Total de la commande", secure:"DEMANDE DE COMMANDE SÉCURISÉE · ESPAGNE", stripeError:"Stripe n'a pas pu démarrer le paiement.", retryError:"Impossible de relancer le paiement. Contactez Beulahairs." },
+    de: { title:"Bestellung abschließen", name:"Vollständiger Name", email:"E-Mail-Adresse", phone:"Telefonnummer", city:"Stadt", address:"Lieferadresse in Spanien", notes:"Zusätzliche Informationen", submit:"WEITER ZUR ZAHLUNG", success:"Ihre Bestellung ist eingegangen!", message:"Ihre Bestellung wurde gespeichert. Wenn die Zahlung nicht gestartet wurde, wurde nichts abgebucht. Sie können es erneut versuchen.", back:"Zurück zum Shop", empty:"Ihr Warenkorb ist leer.", payment:"Sichere Zahlung mit Stripe. Verfügbare Zahlungsmethoden werden auf der Zahlungsseite angezeigt.", paymentTitle:"Sicherer Stripe-Checkout", paymentNote:"Die Zahlung wird sicher über Stripe abgewickelt. Verfügbare Methoden werden beim Bezahlen angezeigt.", retry:"ZAHLUNG ERNEUT VERSUCHEN", sending:"WIRD GESENDET…", connecting:"VERBINDUNG…", total:"Bestellsumme", secure:"SICHERE BESTELLANFRAGE · SPANIEN", stripeError:"Stripe konnte die Zahlung nicht starten.", retryError:"Zahlung konnte nicht erneut gestartet werden. Bitte kontaktieren Sie Beulahairs." },
+    it: { title:"Completa l'ordine", name:"Nome completo", email:"Indirizzo email", phone:"Telefono", city:"Città", address:"Indirizzo di consegna in Spagna", notes:"Informazioni aggiuntive", submit:"CONTINUA AL PAGAMENTO", success:"Il tuo ordine è stato ricevuto!", message:"Il tuo ordine è stato salvato. Se il pagamento non è iniziato, non è stato effettuato alcun addebito; puoi riprovare.", back:"Torna al negozio", empty:"Il carrello è vuoto.", payment:"Pagamento sicuro con Stripe. I metodi disponibili saranno mostrati nella pagina di pagamento.", paymentTitle:"Checkout sicuro Stripe", paymentNote:"Il pagamento viene elaborato in sicurezza da Stripe. I metodi disponibili sono mostrati al checkout.", retry:"RIPROVA IL PAGAMENTO", sending:"INVIO…", connecting:"CONNESSIONE…", total:"Totale ordine", secure:"RICHIESTA ORDINE SICURA · SPAGNA", stripeError:"Stripe non è riuscito ad avviare il pagamento.", retryError:"Impossibile riavviare il pagamento. Contatta Beulahairs." },
+    pt: { title:"Concluir encomenda", name:"Nome completo", email:"Endereço de e-mail", phone:"Telefone", city:"Cidade", address:"Morada de entrega em Espanha", notes:"Informações adicionais", submit:"CONTINUAR PARA PAGAMENTO", success:"A sua encomenda foi recebida!", message:"A sua encomenda foi guardada. Se o pagamento não foi iniciado, não foi efetuada qualquer cobrança; pode tentar novamente.", back:"Voltar à loja", empty:"O seu carrinho está vazio.", payment:"Pagamento seguro com Stripe. Os métodos disponíveis serão apresentados na página de pagamento.", paymentTitle:"Checkout seguro Stripe", paymentNote:"O pagamento é processado em segurança pela Stripe. Os métodos disponíveis aparecem no checkout.", retry:"TENTAR PAGAMENTO NOVAMENTE", sending:"A ENVIAR…", connecting:"A LIGAR…", total:"Total da encomenda", secure:"PEDIDO SEGURO · ESPANHA", stripeError:"A Stripe não conseguiu iniciar o pagamento.", retryError:"Não foi possível reiniciar o pagamento. Contacte a Beulahairs." },
+    nl: { title:"Bestelling afronden", name:"Volledige naam", email:"E-mailadres", phone:"Telefoonnummer", city:"Stad", address:"Bezorgadres in Spanje", notes:"Aanvullende informatie", submit:"DOORGAAN NAAR BETALING", success:"Je bestelling is ontvangen!", message:"Je bestelling is opgeslagen. Als de betaling niet is gestart, is er niets afgeschreven. Je kunt het opnieuw proberen.", back:"Terug naar de winkel", empty:"Je winkelwagen is leeg.", payment:"Veilig betalen met Stripe. Beschikbare betaalmethoden worden op de betaalpagina getoond.", paymentTitle:"Veilig afrekenen via Stripe", paymentNote:"De betaling wordt veilig verwerkt door Stripe. Beschikbare methoden worden bij het afrekenen getoond.", retry:"BETALING OPNIEUW PROBEREN", sending:"BEZIG MET VERZENDEN…", connecting:"VERBINDING MAKEN…", total:"Besteltotaal", secure:"VEILIGE BESTELAANVRAAG · SPANJE", stripeError:"Stripe kon de betaling niet starten.", retryError:"De betaling kon niet opnieuw worden gestart. Neem contact op met Beulahairs." }
+  }[locale];
+  const currencyLocale = ({ en:"en-IE", es:"es-ES", fr:"fr-FR", de:"de-DE", it:"it-IT", pt:"pt-PT", nl:"nl-NL" } as const)[locale];
+
 
   async function startStripePayment(targetOrderNumber: string) {
     const response = await fetch("/api/payments/stripe/checkout", {
@@ -103,7 +75,7 @@ export default function CheckoutPage() {
     });
     const data = await response.json();
     if (!response.ok || typeof data.redirectUrl !== "string") {
-      throw new Error(data.error || "Stripe could not start the payment.");
+      throw new Error(data.error || copy.stripeError);
     }
     localStorage.removeItem("beulahairs_cart");
     window.location.assign(data.redirectUrl);
@@ -184,7 +156,7 @@ export default function CheckoutPage() {
           </div>
         ) : (
           <div className="bg-white p-7 shadow-sm md:p-12">
-            <p className="text-[9px] tracking-[.25em] text-[#78a95b]">SECURE ORDER REQUEST · SPAIN</p>
+            <p className="text-[9px] tracking-[.25em] text-[#78a95b]">{copy.secure}</p>
             <h1 className="mb-8 mt-4 font-serif text-4xl text-[#34483a]">{t.title}</h1>
             {!cart.length ? (
               <p className="text-[#647267]">{t.empty} <Link href="/shop" className="underline">{t.back}</Link></p>
@@ -209,8 +181,8 @@ export default function CheckoutPage() {
                   <textarea maxLength={2000} rows={3} value={form.notes}
                     onChange={(event) => setForm({ ...form, notes: event.target.value })} className={inputClass} /></div>
                 <div className="bg-[#edf7e9] p-5">
-                  <p className="font-serif text-xl text-[#34483a]">{es ? "Total del pedido" : "Order total"}:{" "}
-                    {new Intl.NumberFormat(es ? "es-ES" : "en-IE", { style: "currency", currency: "EUR" }).format(total)}</p>
+                  <p className="font-serif text-xl text-[#34483a]">{copy.total}:{" "}
+                    {new Intl.NumberFormat(currencyLocale, { style: "currency", currency: "EUR" }).format(total)}</p>
                   <p className="mt-3 text-xs leading-6 text-[#647267]">{t.payment}</p>
                   <div className="mt-4 flex items-center gap-3 border border-[#cfe3c5] bg-white p-4">
                     <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#eaf5e5] text-lg text-[#78a95b]">✓</span>
