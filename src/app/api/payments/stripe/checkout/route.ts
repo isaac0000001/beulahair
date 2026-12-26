@@ -147,9 +147,9 @@ export async function POST(request: NextRequest) {
     params.set("metadata[payment_transaction_id]", paymentId);
     params.set("metadata[customer_email]", email);
 
-    // Do not pass payment_method_types: Stripe's dynamic payment methods select
-    // the eligible methods configured for this Spanish business, including PayPal
-    // once PayPal has been activated in the Stripe Dashboard.
+    // Stripe is the payment processor. Keep Stripe Checkout's dynamic payment
+    // methods enabled so eligible methods such as cards and PayPal can appear
+    // when activated for this verified Spanish business in the Stripe Dashboard.
     const response = await stripeRequest("/checkout/sessions", secret, {
       method: "POST",
       headers: {
