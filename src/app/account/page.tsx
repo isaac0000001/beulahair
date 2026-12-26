@@ -122,11 +122,11 @@ export default function AccountPage() {
       setForm({ name: "", email: "", password: "", country: "ES" });
       setNotice(mode === "register"
         ? (data.verificationEmailSent
-            ? (language === "en" ? "Your account is ready. Please check your email to verify your address." : "Tu cuenta está lista. Revisa tu correo para verificar la dirección.")
-            : (language === "en" ? "Your account is ready, but email delivery is not configured yet." : "Tu cuenta está lista, pero el envío de correos aún no está configurado."))
-        : (language === "en" ? "Welcome back." : "Te damos la bienvenida."));
+            ? (english ? "Your account is ready. Please check your email to verify your address." : "Tu cuenta está lista. Revisa tu correo para verificar la dirección.")
+            : (english ? "Your account is ready, but email delivery is not configured yet." : "Tu cuenta está lista, pero el envío de correos aún no está configurado."))
+        : (english ? "Welcome back." : "Te damos la bienvenida."));
     } catch {
-      setError(language === "en" ? "Unable to connect. Please try again." : "No se pudo conectar. Inténtalo de nuevo.");
+      setError(english ? "Unable to connect. Please try again." : "No se pudo conectar. Inténtalo de nuevo.");
     } finally {
       setBusy(false);
     }
@@ -141,7 +141,7 @@ export default function AccountPage() {
       const response = await fetch("/api/auth/resend-verification", { method: "POST" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to send verification email.");
-      setNotice(language === "en" ? "Verification email sent. Please check your inbox." : "Correo de verificación enviado. Revisa tu bandeja de entrada.");
+      setNotice(english ? "Verification email sent. Please check your inbox." : "Correo de verificación enviado. Revisa tu bandeja de entrada.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to send verification email.");
     } finally {
@@ -156,9 +156,9 @@ export default function AccountPage() {
       const response = await fetch("/api/auth/logout", { method: "POST" });
       if (!response.ok) throw new Error("Logout failed");
       setCustomer(null);
-      setNotice(language === "en" ? "You have signed out." : "Has cerrado sesión.");
+      setNotice(english ? "You have signed out." : "Has cerrado sesión.");
     } catch {
-      setError(language === "en" ? "Unable to sign out. Please try again." : "No se pudo cerrar sesión. Inténtalo de nuevo.");
+      setError(english ? "Unable to sign out. Please try again." : "No se pudo cerrar sesión. Inténtalo de nuevo.");
     } finally {
       setBusy(false);
     }
@@ -193,7 +193,7 @@ export default function AccountPage() {
               <p className="text-sm text-gray-500">{customer.email}</p>
               {!customer.emailVerified && (
                 <button type="button" onClick={resendVerification} disabled={resending} className="mt-5 w-full border border-[#542536] py-3 text-sm text-[#542536] disabled:opacity-60">
-                  {resending ? "..." : (language === "en" ? "Resend verification email" : "Reenviar correo de verificación")}
+                  {resending ? "..." : (english ? "Resend verification email" : "Reenviar correo de verificación")}
                 </button>
               )}
               <button
