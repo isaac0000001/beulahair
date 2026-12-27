@@ -10,8 +10,8 @@ This release uses the product SEO fields introduced in migration 013, the additi
 4. If migration 013 is not present, run the complete contents of `database/migrations/013_product_seo_metadata.sql`.
 5. Run the complete contents of `database/migrations/014_product_language_translations.sql`.
 6. Run the complete contents of `database/migrations/018_multilingual_product_seo.sql`. This adds 21 localized SEO fields (title, description and image alt text for English, Spanish, French, German, Italian, Portuguese and Dutch) and backfills legacy English/Spanish values where available.
-7. Confirm all 36 unique expected columns exist on `products`: the six legacy SEO columns, ten additional-language product name/description columns, and 21 localized SEO columns.
-7. Run this verification query in the same SQL Editor tab:
+7. Confirm all 36 unique expected columns exist on `products`: the six legacy SEO columns, ten additional-language product name/description columns, and 20 new localized SEO columns (the English SEO description column already exists from migration 013).
+8. Run this verification query in the same SQL Editor tab:
 
 ```sql
 SELECT column_name
