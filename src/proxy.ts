@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getMutationOriginRejection } from "./lib/csrf-policy.mjs";
 
 const languages = ["en", "es", "fr", "de", "it", "pt", "nl"] as const;
 type Language = (typeof languages)[number];
 
 const publicExactPaths = new Set(["/", "/shop", "/about", "/services", "/appointments", "/contact", "/faq"]);
-const unsafeMethods = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 function isPublicPath(path: string) {
   return publicExactPaths.has(path) || path.startsWith("/products/");
@@ -15,39 +15,24 @@ function localePath(language: Language, pathname: string) {
 }
 
 function rejectCrossOriginMutation(request: NextRequest) {
-  if (!unsafeMethods.has(request.method.toUpperCase())) return null;
+  const rejection = getMutationOriginRejection({
+    method: request.method,
+    path: request.nextUrl.pathname,
+    fetchSite: request.headers.get("sec-fetch-site"),
+    origin: request.headers.get("origin"),
+    requestOrigin: request.nextUrl.origin,
+  });
 
-  // These server-to-server endpoints use their own authentication:
-  // Stripe's timestamped HMAC signature and the cron bearer secret.
-  const path = request.nextUrl.pathname;
-  if (
-    path === "/api/payments/stripe/webhook" ||
-    path === "/api/cron/release-stock-reservations"
-  ) {
-    return null;
-  }
+  if (!rejection) return null;
 
-  if (request.headers.get("sec-fetch-site")?.toLowerCase() === "cross-site") {
-    return NextResponse.json({ error: "Cross-site requests are not allowed." }, { status: 403 });
-  }
+  const message =
+    rejection === "cross-site"
+      ? "Cross-site requests are not allowed."
+      : rejection === "origin-required"
+        ? "Request origin is required."
+        : "Request origin is not allowed.";
 
-  // Browser mutations must carry an exact same-origin Origin header.
-  // Reject missing Origin as well as malformed or cross-origin values;
-  // otherwise a request without Origin could bypass the origin comparison.
-  const origin = request.headers.get("origin");
-  if (!origin) {
-    return NextResponse.json({ error: "Request origin is required." }, { status: 403 });
-  }
-
-  try {
-    if (new URL(origin).origin !== request.nextUrl.origin) {
-      return NextResponse.json({ error: "Request origin is not allowed." }, { status: 403 });
-    }
-  } catch {
-    return NextResponse.json({ error: "Request origin is not allowed." }, { status: 403 });
-  }
-
-  return null;
+  return NextResponse.json({ error: message }, { status: 403 });
 }
 
 export function proxy(request: NextRequest) {
