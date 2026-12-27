@@ -11,12 +11,14 @@ Use accurate, narrow statements only. For example, after verifying the live depl
 - Customer passwords are hashed with scrypt and random salts.
 - Customer and admin session tokens are random and stored as SHA-256 digests in the database.
 - Session cookies are HttpOnly, SameSite=Lax and Secure in production.
-- Existing response headers include nosniff, frame denial, Referrer-Policy, Permissions-Policy and HSTS.
+- Response headers include nosniff, frame denial, Referrer-Policy, Permissions-Policy, HSTS, and this branch adds cross-domain policy and DNS-prefetch controls.
 - Admin login already calls the database-backed rate limiter.
 - Customer login previously had no corresponding rate limit; this branch adds IP- and email-bucket limits.
 - The database-backed rate limiter requires the `api_rate_limits` table created by migration 015. Apply and verify this migration before deploying this branch. If the table is missing, admin/customer login throttling cannot work.
-- The current Vercel project had no custom project firewall configuration when inspected. Default Vercel firewall protections were in effect. This is not proof that every attack is blocked.
+- The Vercel project Firewall was enabled for this project during this work. The active configuration reports generic attack, remote code execution, SQL injection and XSS detection groups in **log-only** mode. Log-only detection is not blocking and does not prove that attacks are prevented.
+- Vercel rejected enabling its OWASP Core Ruleset with a 402 payment-required response because it is not available on the current plan. Further CRS changes were also rejected for that reason. No claim is made that OWASP managed protection is active.
 - MFA for administrator accounts is not implemented by this change and remains a required pre-production security task.
+- This repository is public. Secret scanning, push protection, Dependabot alert settings and private vulnerability reporting must be checked in GitHub repository settings; adding workflow/configuration files does not automatically enable every repository security feature.
 
 ## Migration 015
 
@@ -45,8 +47,8 @@ This removes only expired throttling metadata, not customer or commerce data.
 2. Verify all state-changing API routes enforce same-origin/CSRF protections appropriate to cookie authentication.
 3. Review all admin API routes for server-side role/ownership authorization and input validation.
 4. Verify Stripe webhook signature verification, replay/idempotency handling, and order/payment state transitions.
-5. Confirm Vercel WAF managed protections and bot controls are enabled in a monitored, low-risk mode before enforcing blocking rules.
-6. Enable GitHub secret scanning, push protection where available, Dependabot alerts and security updates, and CodeQL.
+5. Review Firewall logs and available plan features; consider a plan that includes OWASP managed rules if the cost is justified. Keep new rules in log mode until false positives and payment callback behavior are understood.
+6. Verify GitHub secret scanning, push protection where available, Dependabot alerts and security updates, and CodeQL.
 7. Add centralized error/security monitoring and alerting without logging passwords, tokens, full payment data, or unnecessary personal data.
 8. Test backup restoration and incident-response steps.
 9. Commission an independent penetration test and fix findings before making certification or audit claims.
