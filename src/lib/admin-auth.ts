@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { getDb } from "@/lib/db";
+import { isAdminSessionUsable } from "@/lib/admin-auth-policy.mjs";
 
 const COOKIE = "beulahairs_admin_session";
 const SESSION_DAYS = 8;
@@ -33,15 +34,17 @@ export async function getCurrentAdmin() {
   if (!token) return null;
   const sql = getDb();
   const rows = await sql`
-    SELECT a.id, a.full_name, a.email, a.role
+    SELECT a.id, a.full_name, a.email, a.role, a.status, s.expires_at
     FROM auth_sessions s
     INNER JOIN admin_users a ON a.id = s.admin_user_id
     WHERE s.token_hash = ${digest(token)}
       AND s.expires_at > NOW()
-      AND a.status = 'active'
     LIMIT 1
   `;
-  return rows[0] ?? null;
+  const admin = rows[0];
+  if (!admin || !isAdminSessionUsable(String(admin.status), admin.expires_at)) return null;
+  const { status: _status, expires_at: _expiresAt, ...publicAdmin } = admin;
+  return publicAdmin;
 }
 
 export async function destroyAdminSession() {
