@@ -454,6 +454,85 @@ test("PostgreSQL administrator session and MFA schema integration", { skip: !dat
       assert.equal(persisted.rows[0].recovery_count, 10);
     });
 
+    await t.test("atomically consumes a recovery code and MFA challenge before issuing a session", async () => {
+      const adminId = await insertAdmin("recovery-login-atomic@example.test");
+      const challengeHash = "a".repeat(64);
+      const recoveryHash = "b".repeat(64);
+      const sessionHash = "c".repeat(64);
+      await client.query(
+        "UPDATE admin_users SET mfa_enabled_at = NOW(), mfa_secret_encrypted = 'test-encrypted-secret' WHERE id = $1",
+        [adminId],
+      );
+      await client.query(
+        "INSERT INTO admin_mfa_challenges (admin_user_id, token_hash, expires_at) VALUES ($1, $2, NOW() + INTERVAL '5 minutes')",
+        [adminId, challengeHash],
+      );
+      await client.query(
+        "INSERT INTO admin_mfa_recovery_codes (admin_user_id, code_hash) VALUES ($1, $2)",
+        [adminId, recoveryHash],
+      );
+      const recoveryLogin = (db, tokenHash) => db.query(`
+        WITH candidate AS MATERIALIZED (
+          SELECT c.id AS challenge_id, c.admin_user_id
+          FROM admin_mfa_challenges c
+          INNER JOIN admin_users a ON a.id = c.admin_user_id
+          WHERE c.token_hash = $1
+            AND c.expires_at > NOW()
+            AND c.attempts < 5
+            AND a.status = 'active'
+            AND a.mfa_enabled_at IS NOT NULL
+            AND a.mfa_secret_encrypted IS NOT NULL
+          FOR UPDATE OF c
+        ),
+        recovery_used AS (
+          UPDATE admin_mfa_recovery_codes r
+          SET used_at = NOW()
+          FROM candidate c
+          WHERE r.admin_user_id = c.admin_user_id
+            AND r.code_hash = $2
+            AND r.used_at IS NULL
+          RETURNING r.admin_user_id
+        ),
+        consumed AS (
+          DELETE FROM admin_mfa_challenges c
+          USING candidate candidate_row, recovery_used
+          WHERE c.id = candidate_row.challenge_id
+            AND c.admin_user_id = recovery_used.admin_user_id
+          RETURNING c.admin_user_id
+        ),
+        issued AS (
+          INSERT INTO auth_sessions (admin_user_id, token_hash, expires_at)
+          SELECT consumed.admin_user_id, $3, NOW() + INTERVAL '8 days'
+          FROM consumed
+          RETURNING id
+        )
+        SELECT id FROM issued
+      `, [challengeHash, recoveryHash, tokenHash]);
+
+      const contender = new Client({ connectionString: databaseUrl });
+      await contender.connect();
+      try {
+        await contender.query(`SET search_path TO "${schema}"`);
+        const outcomes = await Promise.all([
+          recoveryLogin(client, sessionHash),
+          recoveryLogin(contender, "d".repeat(64)),
+        ]);
+        assert.deepEqual(outcomes.map(result => result.rowCount).sort(), [0, 1]);
+      } finally {
+        await contender.end();
+      }
+      const state = await client.query(`
+        SELECT used_at,
+          (SELECT COUNT(*)::int FROM admin_mfa_challenges WHERE token_hash = $2) AS challenge_count,
+          (SELECT COUNT(*)::int FROM auth_sessions WHERE admin_user_id = $1) AS session_count
+        FROM admin_mfa_recovery_codes
+        WHERE admin_user_id = $1 AND code_hash = $3
+      `, [adminId, challengeHash, recoveryHash]);
+      assert.ok(state.rows[0].used_at);
+      assert.equal(state.rows[0].challenge_count, 0);
+      assert.equal(state.rows[0].session_count, 1);
+    });
+
   } finally {
     await client.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`).catch(() => {});
     await client.end();
