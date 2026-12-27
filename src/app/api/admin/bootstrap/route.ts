@@ -1,6 +1,8 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { hashPassword } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { getClientAddress, isRateLimited } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,13 +12,33 @@ export async function POST(request: NextRequest) {
   if (!configuredSecret || configuredSecret.length < 32) {
     return NextResponse.json({ error: "Admin bootstrap is not configured." }, { status: 503 });
   }
-  if (request.headers.get("x-admin-bootstrap-secret") !== configuredSecret) {
-    return NextResponse.json({ error: "Not authorized." }, { status: 401 });
-  }
 
   try {
+    const address = getClientAddress(request);
+    if (await isRateLimited(`admin-bootstrap:ip:${address}`, 5, 60 * 60)) {
+      return NextResponse.json(
+        { error: "Too many setup attempts. Please wait and try again." },
+        { status: 429, headers: { "Retry-After": "3600" } }
+      );
+    }
+
+    const suppliedSecret = request.headers.get("x-admin-bootstrap-secret") || "";
+    const expectedBytes = Buffer.from(configuredSecret, "utf8");
+    const suppliedBytes = Buffer.from(suppliedSecret, "utf8");
+    const secretMatches =
+      suppliedBytes.length === expectedBytes.length &&
+      timingSafeEqual(suppliedBytes, expectedBytes);
+
+    if (!secretMatches) {
+      return NextResponse.json({ error: "Not authorized." }, { status: 401 });
+    }
+
+    const contentLength = Number(request.headers.get("content-length") || 0);
+    if (contentLength > 8_192) {
+      return NextResponse.json({ error: "Invalid administrator setup request." }, { status: 413 });
+    }
+
     const sql = getDb();
-    await sql`CREATE UNIQUE INDEX IF NOT EXISTS idx_admin_single_owner ON admin_users ((role)) WHERE role = 'owner'`;
     const countRows = await sql`SELECT COUNT(*)::int AS count FROM admin_users`;
     if (Number(countRows[0]?.count ?? 0) > 0) {
       return NextResponse.json({ error: "An administrator has already been created. Bootstrap is closed." }, { status: 409 });
@@ -41,7 +63,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, admin: rows[0] }, { status: 201 });
   } catch (error) {
     const e = error as { code?: string };
-    if (e.code === "23505") return NextResponse.json({ error: "That administrator email is already registered." }, { status: 409 });
+    if (e.code === "23505") return NextResponse.json({ error: "Administrator setup is already complete." }, { status: 409 });
     return NextResponse.json({ error: "Administrator setup failed." }, { status: 500 });
   }
 }

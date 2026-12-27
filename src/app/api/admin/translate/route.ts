@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/admin-auth";
+import { isRateLimited } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,7 +21,16 @@ async function translate(value: string): Promise<string> {
 export async function POST(request: NextRequest) {
   const admin = await getCurrentAdmin();
   if (!admin) return NextResponse.json({ error: "Administrator sign-in required." }, { status: 401 });
+
+  if (await isRateLimited(`admin-translate:${admin.id}`, 30, 60 * 60)) {
+    return NextResponse.json({ error: "Translation limit reached. Please try again later." }, { status: 429 });
+  }
+
   try {
+    const contentLength = Number(request.headers.get("content-length") || 0);
+    if (contentLength > 16_384) {
+      return NextResponse.json({ error: "Translation request is too large." }, { status: 413 });
+    }
     const body = await request.json();
     const name = typeof body.name === "string" ? body.name.trim() : "";
     const description = typeof body.description === "string" ? body.description.trim() : "";
