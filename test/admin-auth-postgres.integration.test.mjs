@@ -307,6 +307,89 @@ test("PostgreSQL administrator session and MFA schema integration", { skip: !dat
       }
     });
 
+    await t.test("atomically consumes an MFA challenge, advances TOTP, and issues exactly one session", async () => {
+      const adminId = await insertAdmin("atomic-mfa@example.test");
+      await client.query(
+        "UPDATE admin_users SET mfa_enabled_at = NOW(), mfa_secret_encrypted = 'test-encrypted-secret' WHERE id = $1",
+        [adminId],
+      );
+      const step = "58000002";
+      const atomicLogin = (db, challengeHash, sessionHash) => db.query(`
+        WITH candidate AS MATERIALIZED (
+          SELECT c.id AS challenge_id, c.admin_user_id
+          FROM admin_mfa_challenges c
+          INNER JOIN admin_users a ON a.id = c.admin_user_id
+          WHERE c.token_hash = $1
+            AND c.expires_at > NOW()
+            AND c.attempts < 5
+            AND a.status = 'active'
+            AND a.mfa_enabled_at IS NOT NULL
+            AND a.mfa_secret_encrypted IS NOT NULL
+          FOR UPDATE OF c
+        ),
+        advanced AS (
+          UPDATE admin_users a
+          SET mfa_last_totp_step = $3
+          FROM candidate c
+          WHERE a.id = c.admin_user_id
+            AND a.status = 'active'
+            AND (a.mfa_last_totp_step IS NULL OR a.mfa_last_totp_step < $3)
+          RETURNING a.id
+        ),
+        consumed AS (
+          DELETE FROM admin_mfa_challenges c
+          USING candidate candidate_row, advanced
+          WHERE c.id = candidate_row.challenge_id
+            AND c.admin_user_id = advanced.id
+          RETURNING c.admin_user_id
+        ),
+        issued AS (
+          INSERT INTO auth_sessions (admin_user_id, token_hash, expires_at)
+          SELECT consumed.admin_user_id, $2, NOW() + INTERVAL '8 days'
+          FROM consumed
+          RETURNING id, admin_user_id, expires_at
+        )
+        SELECT id, admin_user_id, expires_at FROM issued
+      `, [challengeHash, sessionHash, step]);
+
+      // An unknown challenge must not advance the administrator's TOTP counter.
+      const invalid = await atomicLogin(client, "9".repeat(64), "a".repeat(64));
+      assert.equal(invalid.rowCount, 0);
+      const beforeValid = await client.query(
+        "SELECT mfa_last_totp_step FROM admin_users WHERE id = $1",
+        [adminId],
+      );
+      assert.equal(beforeValid.rows[0].mfa_last_totp_step, null);
+
+      const challengeHash = "7".repeat(64);
+      await client.query(
+        "INSERT INTO admin_mfa_challenges (admin_user_id, token_hash, expires_at) VALUES ($1, $2, NOW() + INTERVAL '5 minutes')",
+        [adminId, challengeHash],
+      );
+      const contender = new Client({ connectionString: databaseUrl });
+      await contender.connect();
+      try {
+        await contender.query(`SET search_path TO "${schema}"`);
+        const outcomes = await Promise.all([
+          atomicLogin(client, challengeHash, "b".repeat(64)),
+          atomicLogin(contender, challengeHash, "c".repeat(64)),
+        ]);
+        assert.deepEqual(outcomes.map(result => result.rowCount).sort(), [0, 1]);
+      } finally {
+        await contender.end();
+      }
+
+      const persisted = await client.query(`
+        SELECT a.mfa_last_totp_step,
+          (SELECT COUNT(*)::int FROM admin_mfa_challenges WHERE token_hash = $2) AS challenges,
+          (SELECT COUNT(*)::int FROM auth_sessions WHERE admin_user_id = $1) AS sessions
+        FROM admin_users a WHERE a.id = $1
+      `, [adminId, challengeHash]);
+      assert.equal(Number(persisted.rows[0].mfa_last_totp_step), Number(step));
+      assert.equal(persisted.rows[0].challenges, 0);
+      assert.equal(persisted.rows[0].sessions, 1);
+    });
+
   } finally {
     await client.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`).catch(() => {});
     await client.end();
