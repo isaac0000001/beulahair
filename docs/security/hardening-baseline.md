@@ -20,21 +20,22 @@ Use accurate, narrow statements only. For example, after verifying the live depl
 - Newsletter signups are rate-limited by IP and email, and newsletter table creation is moved into migration 017.
 - Administrator translation requests are rate-limited per administrator to reduce misuse of the external translation service.
 - Middleware now rejects cross-site browser mutations and enforces exact same-origin checks for state-changing API requests when an Origin header is present. The Stripe webhook is exempt from browser Origin matching because it uses Stripe's timestamped HMAC signature verification; it still rejects browser Fetch Metadata marked cross-site.
-- The database-backed rate limiter requires the `api_rate_limits` table created by migration 015. Apply and verify this migration before deploying this branch. If the table is missing, admin/customer login throttling cannot work.
+- The database-backed rate limiter and its cleanup function already exist in migration 010 (`010_durable_api_rate_limits.sql`). Verify that migration 010 has been applied before deploying this branch; without its `api_rate_limits` table, login and API throttling cannot work.
 - The Vercel project Firewall was enabled for this project during this work. The active configuration reports generic attack, remote code execution, SQL injection and XSS detection groups, plus bot protection, in **log-only** mode. Log-only detection is not blocking and does not prove that attacks are prevented.
 - Vercel rejected enabling its OWASP Core Ruleset with a 402 payment-required response because it is not available on the current plan. Further CRS changes were also rejected for that reason. No claim is made that OWASP managed protection is active.
 - MFA for administrator accounts is not implemented by this change and remains a required pre-production security task.
 - This repository is public. Secret scanning, push protection, Dependabot alert settings and private vulnerability reporting must be checked in GitHub repository settings; adding workflow/configuration files does not automatically enable every repository security feature.
 
-## Migrations 015, 016 and 017
+## Database migration prerequisites
 
-Apply all three migrations to the correct Neon database after taking a restorable backup, in this order:
+First verify that the existing migration `database/migrations/010_durable_api_rate_limits.sql` has been applied. It creates `api_rate_limits` and the `cleanup_expired_api_rate_limits()` function used by rate limiting.
 
-1. `database/migrations/015_security_rate_limits.sql`
-2. `database/migrations/016_admin_password_resets.sql`
-3. `database/migrations/017_newsletter_subscribers.sql`
+After taking a restorable Neon backup, apply these two new migrations in order:
 
-Migration 015 creates the database-backed rate-limit table. Migration 016 creates the administrator password-reset token table and ensures the single-owner constraint exists. Migration 017 creates newsletter subscriber storage. Verify:
+1. `database/migrations/015_admin_password_resets.sql`
+2. `database/migrations/016_newsletter_subscribers.sql`
+
+Migration 015 creates the administrator password-reset token table and ensures the single-owner constraint exists. Migration 016 creates newsletter subscriber storage. Verify:
 
 ```sql
 SELECT
@@ -46,12 +47,12 @@ FROM pg_indexes
 WHERE tablename IN ('api_rate_limits', 'admin_password_resets', 'newsletter_subscribers');
 ```
 
-Expected: all three `to_regclass` values are non-null. Do not deploy the security branch until all three tables exist.
+Expected: all three `to_regclass` values are non-null. Do not deploy until migration 010 is confirmed and migrations 015 and 016 have been applied.
 
-Expired bucket cleanup can be performed periodically:
+Expired bucket cleanup can use the existing bounded cleanup function periodically:
 
 ```sql
-DELETE FROM api_rate_limits WHERE expires_at < NOW() - INTERVAL '24 hours';
+SELECT cleanup_expired_api_rate_limits();
 ```
 
 This removes only expired throttling metadata, not customer or commerce data.
@@ -74,7 +75,7 @@ This removes only expired throttling metadata, not customer or commerce data.
 - Keep this work on its security branch and review via pull request.
 - Do not merge, deploy production, change payment providers, or enable live payments as part of this security branch.
 - Preserve existing Stripe, checkout, order, inventory, customer and admin business logic except the explicitly documented rate limits, CSRF checks and reset-flow hardening.
-- Apply migrations 015, 016 and 017 before deploying the security changes.
+- Confirm migration 010 is applied, then apply migrations 015 and 016 before deploying the security changes.
 - Validate normal login, failed login, 429 throttling, admin login, customer registration, cart, checkout, Stripe test-mode payment, webhook handling and order status after deployment.
 - Start WAF rules in log/monitor mode where supported. Move to challenge/deny only after reviewing false positives and confirming that real customers and payment callbacks are not disrupted.
 - A passing build is not a penetration test or a security certification.
