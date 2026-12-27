@@ -3,13 +3,14 @@ import { getCurrentAdmin } from "@/lib/admin-auth";
 import { hashPassword } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { readBoundedJson } from "@/lib/request-body";
+import { canManageAdministrators } from "@/lib/admin-auth-policy.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 async function requireOwner() {
   const current = await getCurrentAdmin();
-  if (!current || current.role !== "owner") return null;
+  if (!current || !canManageAdministrators(current.role)) return null;
   return current;
 }
 
