@@ -10,7 +10,7 @@ This release uses the product SEO fields introduced in migration 013, the additi
 4. If migration 013 is not present, run the complete contents of `database/migrations/013_product_seo_metadata.sql`.
 5. Run the complete contents of `database/migrations/014_product_language_translations.sql`.
 6. Run the complete contents of `database/migrations/018_multilingual_product_seo.sql`. This adds 21 localized SEO fields (title, description and image alt text for English, Spanish, French, German, Italian, Portuguese and Dutch) and backfills legacy English/Spanish values where available.
-7. Confirm all 37 expected columns exist on `products`: the six legacy SEO columns, ten additional-language product name/description columns, and 21 localized SEO columns.
+7. Confirm all 36 unique expected columns exist on `products`: the six legacy SEO columns, ten additional-language product name/description columns, and 21 localized SEO columns.
 7. Run this verification query in the same SQL Editor tab:
 
 ```sql
@@ -24,7 +24,7 @@ WHERE table_schema = current_schema()
     'name_fr', 'name_de', 'name_it', 'name_pt', 'name_nl',
     'description_fr', 'description_de', 'description_it',
     'description_pt', 'description_nl',
-    'seo_title_en', 'seo_description_en', 'seo_image_alt_en',
+    'seo_title_en', 'seo_image_alt_en',
     'seo_title_es', 'seo_description_es', 'seo_image_alt_es',
     'seo_title_fr', 'seo_description_fr', 'seo_image_alt_fr',
     'seo_title_de', 'seo_description_de', 'seo_image_alt_de',
@@ -35,7 +35,7 @@ WHERE table_schema = current_schema()
 ORDER BY column_name;
 ```
 
-The query must return all 37 expected columns. If any are missing, do not deploy the code yet.
+The query must return all 36 unique expected columns. If any are missing, do not deploy the code yet.
 
 9. Only then merge and deploy the application code that reads and writes these columns.
 
