@@ -60,6 +60,13 @@ test("PostgreSQL administrator session and MFA schema integration", { skip: !dat
     await client.query(replayMigration);
     await client.query(replayMigration); // Verify replay protection migration is repeatable.
 
+    const singleChallengeMigration = await readFile(
+      new URL("../database/migrations/021_admin_mfa_single_challenge.sql", import.meta.url),
+      "utf8",
+    );
+    await client.query(singleChallengeMigration);
+    await client.query(singleChallengeMigration); // Verify the challenge uniqueness migration is repeatable.
+
     const insertAdmin = async (email, role = "admin", status = "active") => {
       const result = await client.query(
         "INSERT INTO admin_users (full_name, email, role, status) VALUES ($1, $2, $3, $4) RETURNING id",
