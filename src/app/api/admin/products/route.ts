@@ -54,10 +54,14 @@ export async function POST(request: NextRequest) {
       name_nl: typeof body.name_nl === "string" ? body.name_nl.trim().slice(0, 180) : "",
       description_nl: typeof body.description_nl === "string" ? body.description_nl.trim().slice(0, 5000) : "",
     };
+    const seoText = (key: string, maximumLength: number): string | null => {
+      const value = body[key];
+      return typeof value === "string" ? value.trim().slice(0, maximumLength) || null : null;
+    };
     const localizedSeo = ["en","es","fr","de","it","pt","nl"].reduce((acc: Record<string, string | null>, lang: string) => {
-      acc[`seo_title_${lang}`] = typeof body[`seo_title_${lang}`] === "string" ? body[`seo_title_${lang}`].trim().slice(0, 180) || null : null;
-      acc[`seo_description_${lang}`] = typeof body[`seo_description_${lang}`] === "string" ? body[`seo_description_${lang}`].trim().slice(0, 160) || null : null;
-      acc[`seo_image_alt_${lang}`] = typeof body[`seo_image_alt_${lang}`] === "string" ? body[`seo_image_alt_${lang}`].trim().slice(0, 180) || null : null;
+      acc[`seo_title_${lang}`] = seoText(`seo_title_${lang}`, 180);
+      acc[`seo_description_${lang}`] = seoText(`seo_description_${lang}`, 160);
+      acc[`seo_image_alt_${lang}`] = seoText(`seo_image_alt_${lang}`, 180);
       return acc;
     }, {});
     localizedSeo["seo_description_en"] = localizedSeo["seo_description_en"] || (typeof body.seoDescriptionEn === "string" ? body.seoDescriptionEn.trim().slice(0, 160) || null : null);
