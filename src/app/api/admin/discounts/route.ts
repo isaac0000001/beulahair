@@ -33,8 +33,8 @@ export async function POST(request: NextRequest) {
     const descriptionEn = typeof body.descriptionEn === "string" ? body.descriptionEn.trim() : "";
     const descriptionEs = typeof body.descriptionEs === "string" ? body.descriptionEs.trim() : "";
     const usageLimit = body.usageLimit === null || body.usageLimit === "" || body.usageLimit === undefined ? null : Number(body.usageLimit);
-    const startsAt = body.startsAt ? new Date(body.startsAt) : null;
-    const endsAt = body.endsAt ? new Date(body.endsAt) : null;
+    const startsAt = typeof body.startsAt === "string" && body.startsAt ? new Date(body.startsAt) : null;
+    const endsAt = typeof body.endsAt === "string" && body.endsAt ? new Date(body.endsAt) : null;
     if (!/^[A-Z0-9_-]{3,40}$/.test(code) || !type || !Number.isFinite(value) || value <= 0 ||
         (type === "percentage" && value > 100) ||
         (usageLimit !== null && (!Number.isInteger(usageLimit) || usageLimit < 1)) ||
