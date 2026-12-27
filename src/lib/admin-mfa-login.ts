@@ -37,7 +37,8 @@ export async function completeAdminTotpLogin(input: {
     ),
     advanced AS (
       UPDATE admin_users a
-      SET mfa_last_totp_step = ${input.matchedTotpStep}
+      SET mfa_last_totp_step = ${input.matchedTotpStep},
+          last_login_at = NOW()
       FROM candidate c
       WHERE a.id = c.admin_user_id
         AND a.status = 'active'
@@ -131,10 +132,17 @@ export async function completeAdminRecoveryLogin(input: {
         AND c.admin_user_id = recovery_used.admin_user_id
       RETURNING c.admin_user_id
     ),
+    logged_in AS (
+      UPDATE admin_users a
+      SET last_login_at = NOW()
+      FROM consumed
+      WHERE a.id = consumed.admin_user_id
+      RETURNING a.id
+    ),
     issued AS (
       INSERT INTO auth_sessions (admin_user_id, token_hash, expires_at)
-      SELECT consumed.admin_user_id, ${input.sessionTokenHash}, NOW() + INTERVAL '8 days'
-      FROM consumed
+      SELECT logged_in.id, ${input.sessionTokenHash}, NOW() + INTERVAL '8 days'
+      FROM logged_in
       RETURNING id, admin_user_id, expires_at
     )
     SELECT id, admin_user_id, expires_at FROM issued
