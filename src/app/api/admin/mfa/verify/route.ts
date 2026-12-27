@@ -129,7 +129,6 @@ export async function POST(request: NextRequest) {
       return response;
     }
 
-    await sql`UPDATE admin_users SET last_login_at = NOW() WHERE id = ${session.adminId}::uuid`;
     const response = NextResponse.json({ ok: true });
     response.cookies.set(SESSION_COOKIE, sessionToken, {
       httpOnly: true,
