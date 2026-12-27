@@ -4,6 +4,23 @@
 
 Beulahairs administrator MFA uses RFC 6238 TOTP (six digits, 30-second period, SHA-1) compatible with common authenticator applications. TOTP secrets are encrypted with AES-256-GCM before database storage. Recovery codes are random, one-time values; only SHA-256 hashes are stored. Login challenges are short-lived, single-use records and are separate from administrator sessions.
 
+## Replay protection and database concurrency
+
+Migration 020 adds `admin_users.mfa_last_totp_step`. Once a TOTP code is validated cryptographically, the application must advance this counter with a conditional update:
+
+```sql
+UPDATE admin_users
+SET mfa_last_totp_step = $matched_step
+WHERE id = $admin_id
+  AND status = 'active'
+  AND (mfa_last_totp_step IS NULL OR mfa_last_totp_step < $matched_step)
+RETURNING id;
+```
+
+Only a returned row means that the time step was accepted. PostgreSQL row locking makes concurrent requests for the same time step mutually exclusive. A later time step can be accepted; an already-used or older step cannot. The challenge must also be consumed atomically before a session is issued. Do not create the session based only on an application-side TOTP check.
+
+The challenge table uses a bounded attempt counter. Failed verification should increment it with a conditional update (`attempts < 5`); successful verification should consume the challenge in the same atomic database operation that advances the TOTP counter and creates the session. If the chosen Neon driver path cannot guarantee a transaction, implement the success operation as a single PostgreSQL statement with data-modifying CTEs rather than separate HTTP queries.
+
 ## Required server secret
 
 Generate a dedicated 32-byte key, for example:
@@ -25,4 +42,4 @@ Set the output as `ADMIN_MFA_ENCRYPTION_KEY` in the deployment platform's server
 
 ## Current implementation status
 
-The initial schema and cryptographic primitives are staged in the development branch. The migration is not applied to any database. Login integration, enrolment/recovery routes, UI, and runtime integration tests remain separate work and must pass CI before any production rollout.
+The initial schema, TOTP cryptographic primitives, and replay-protection schema are staged in the development branch. The migrations are not applied to any production database. Login integration, enrolment/recovery routes, UI, and runtime integration tests remain separate work and must pass CI before any production rollout.
