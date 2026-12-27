@@ -41,3 +41,13 @@ Scope: static source review of administrator and customer session handling, admi
 ## Deployment status
 
 This review is documentation only. It does not change authentication behavior, session expiry, administrator roles, payment behavior, customer accounts, inventory, database schema, or production deployment. No migration was executed.
+
+
+## Automated security test baseline
+
+- Added a dependency-free Node.js test suite at `test/csrf-policy.test.mjs`.
+- Extracted the existing mutation-origin decision logic into `src/lib/csrf-policy.mjs`; the Next.js proxy delegates to this helper, preserving the existing rejection messages and the two server-to-server exceptions.
+- Nine test cases cover same-origin mutations, safe methods, cross-site Fetch Metadata, missing/malformed/mismatched origins, scheme/port mismatches, the Stripe webhook exception, and the stock-release cron exception.
+- Added `npm test` and made both active quality workflows run it before dependency audit, TypeScript, and production build.
+- Verified on commit `c5428a415f686df343cd73ab12b36a7b0a1c9b39`: the quality gate, quality checks, and CodeQL workflows all completed successfully.
+- Scope limitation: these tests exercise the extracted CSRF policy helper, not full Next.js proxy integration or database-backed administrator session behaviour. Admin session and role authorization tests remain outstanding.
