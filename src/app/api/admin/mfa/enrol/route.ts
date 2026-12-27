@@ -29,7 +29,8 @@ async function loadAdmin(adminId: string) {
   const sql = getDb();
   const rows = await sql`
     SELECT id, email, password_hash, status, mfa_enabled_at,
-      mfa_pending_secret_encrypted
+      mfa_pending_secret_encrypted,
+      (to_regclass('idx_admin_mfa_one_challenge_per_admin') IS NOT NULL) AS challenge_ready
     FROM admin_users
     WHERE id = ${adminId}::uuid
     LIMIT 1
@@ -45,6 +46,9 @@ export async function GET() {
     const admin = await loadAdmin(String(session.id));
     if (!admin || admin.status !== "active") {
       return NextResponse.json({ error: "Administrator account is unavailable." }, { status: 403 });
+    }
+    if (admin.challenge_ready !== true) {
+      return NextResponse.json({ available: false, enabled: false, pending: false, message: "MFA setup is awaiting a required database migration." }, { status: 503 });
     }
     return NextResponse.json({
       available: true,
@@ -80,6 +84,9 @@ export async function POST(request: NextRequest) {
     const admin = await loadAdmin(String(session.id));
     if (!admin || admin.status !== "active") {
       return NextResponse.json({ error: "Administrator account is unavailable." }, { status: 403 });
+    }
+    if (admin.challenge_ready !== true) {
+      return NextResponse.json({ error: "MFA setup is awaiting a required database migration." }, { status: 503 });
     }
     if (!(await verifyPassword(password, String(admin.password_hash)))) {
       return NextResponse.json({ error: "Current password is incorrect." }, { status: 401 });
