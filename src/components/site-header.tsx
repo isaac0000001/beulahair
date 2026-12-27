@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
 import { useSiteLanguage } from "@/components/use-site-language";
 
 type Language = "en" | "es" | "fr" | "de" | "it" | "pt" | "nl";
@@ -26,6 +27,7 @@ const navigation: Record<Language, { home: string; shop: string; about: string; 
 export default function SiteHeader() {
   const [language, changeLanguage] = useSiteLanguage("es");
   const [cartCount, setCartCount] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const updateCart = () => {
