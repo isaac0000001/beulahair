@@ -282,3 +282,5 @@ body{background:var(--bh-ivory);color:var(--bh-ink)}
 .main-nav a:hover,.main-nav a:focus-visible{transform:translateY(-3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.95),0 4px 0 rgba(79,119,35,.25),0 9px 15px rgba(64,96,31,.18)}
 .language-switch{font-weight:800;max-width:132px}
 @media(max-width:900px){.main-nav a{font-weight:800}.site-header{box-shadow:inset 0 2px 0 rgba(255,255,255,.95),inset 0 -4px 8px rgba(72,112,30,.2),0 4px 0 rgba(103,148,49,.24),0 12px 24px rgba(55,88,29,.18)}}
+
+.footer-socials{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:22px;margin:0 auto 28px}.footer-socials a{display:inline-flex;align-items:center;gap:8px;color:#e6f0dc;font-size:9px;letter-spacing:.12em;text-transform:uppercase;transition:color .2s,transform .2s}.footer-socials a:hover{color:#c9ec8b;transform:translateY(-2px)}.footer-socials a:focus-visible{outline:2px solid #c9ec8b;outline-offset:5px;border-radius:3px}.footer-socials svg{flex:none}
