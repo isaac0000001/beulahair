@@ -284,3 +284,28 @@ body{background:var(--bh-ivory);color:var(--bh-ink)}
 @media(max-width:900px){.main-nav a{font-weight:800}.site-header{box-shadow:inset 0 2px 0 rgba(255,255,255,.95),inset 0 -4px 8px rgba(72,112,30,.2),0 4px 0 rgba(103,148,49,.24),0 12px 24px rgba(55,88,29,.18)}}
 
 .footer-socials{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:22px;margin:0 auto 28px}.footer-socials a{display:inline-flex;align-items:center;gap:8px;color:#e6f0dc;font-size:9px;letter-spacing:.12em;text-transform:uppercase;transition:color .2s,transform .2s}.footer-socials a:hover{color:#c9ec8b;transform:translateY(-2px)}.footer-socials a:focus-visible{outline:2px solid #c9ec8b;outline-offset:5px;border-radius:3px}.footer-socials svg{flex:none}
+
+/* One-time window-blinds opening reveal */
+.bh-blinds-intro{
+  position:fixed;inset:0;z-index:9999;overflow:hidden;pointer-events:none;
+  background:#e8f2d8;animation:bh-blinds-fade 1.45s .12s ease forwards;
+}
+.bh-blinds-intro__slat{
+  position:absolute;left:0;width:100%;height:12.6%;
+  background:linear-gradient(105deg,#f7fbed 0%,#e5f1d3 48%,#d8e9c2 100%);
+  border-bottom:1px solid rgba(75,105,48,.13);
+  box-shadow:0 3px 9px rgba(45,67,30,.08);
+  transform:translateY(0);
+  animation:bh-blinds-rise .82s cubic-bezier(.76,0,.24,1) both;
+}
+.bh-blinds-intro__slat:nth-child(1){top:0;animation-delay:.56s}
+.bh-blinds-intro__slat:nth-child(2){top:12.5%;animation-delay:.48s}
+.bh-blinds-intro__slat:nth-child(3){top:25%;animation-delay:.40s}
+.bh-blinds-intro__slat:nth-child(4){top:37.5%;animation-delay:.32s}
+.bh-blinds-intro__slat:nth-child(5){top:50%;animation-delay:.24s}
+.bh-blinds-intro__slat:nth-child(6){top:62.5%;animation-delay:.16s}
+.bh-blinds-intro__slat:nth-child(7){top:75%;animation-delay:.08s}
+.bh-blinds-intro__slat:nth-child(8){top:87.5%;animation-delay:0s}
+@keyframes bh-blinds-rise{to{transform:translateY(-112%)}}
+@keyframes bh-blinds-fade{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.bh-blinds-intro{display:none!important}}
