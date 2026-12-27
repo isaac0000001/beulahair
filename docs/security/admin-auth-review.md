@@ -72,3 +72,11 @@ This review is documentation only. It does not change authentication behavior, s
 - Added seven service-contract tests using a fake repository and cookie store: session insert/hash/cookie properties, insert failure behaviour, hashed lookup and public-field filtering, absent-cookie short-circuit, suspended/expired rejection, logout revocation and cookie expiry, and logout without a token.
 - The suite contains 21 tests. GitHub Actions reported all 21 tests passing, dependency audit with zero vulnerabilities, and TypeScript passing on commit `1d4dece7522a39a9bf9525789464d9a20dc8f754`; CodeQL also passed. The separate quality-gate workflow was still pending at the last status check.
 - Scope limitation: the session-service tests use a fake repository. They do not connect to a live Neon database or exercise deployed HTTP routes. Real database integration tests remain outstanding.
+
+
+## Route authorization gate tests
+
+- Added `src/lib/admin-route-authorization.mjs` as a small, dependency-injected gate for administrator route authorization.
+- The administrator-management route now uses the shared gate with the explicit `owner` policy before querying or inserting administrator records.
+- Automated tests cover unauthenticated requests, ordinary administrator access, owner-only denial, owner approval, unsupported-policy fail-closed behaviour, and session lookup failures.
+- These are authorization-gate unit tests. They do not invoke Next.js route handlers, connect to Neon, or prove database permissions; route-level HTTP and database integration tests remain outstanding.
