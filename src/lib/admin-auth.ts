@@ -20,7 +20,14 @@ function repository() {
         VALUES (${input.adminId}::uuid, ${input.tokenHash}, ${input.expiresAt.toISOString()}::timestamptz)
       `;
     },
-    async findAdminSession(tokenHash: string) {
+    async findAdminSession(tokenHash: string): Promise<{
+      id: string;
+      full_name: string;
+      email: string;
+      role: string;
+      status: string;
+      expires_at: string | Date;
+    } | null> {
       const sql = getDb();
       const rows = await sql`
         SELECT a.id, a.full_name, a.email, a.role, a.status, s.expires_at
@@ -30,7 +37,16 @@ function repository() {
           AND s.expires_at > NOW()
         LIMIT 1
       `;
-      return rows[0] ?? null;
+      const row = rows[0];
+      if (!row) return null;
+      return {
+        id: String(row.id),
+        full_name: String(row.full_name),
+        email: String(row.email),
+        role: String(row.role),
+        status: String(row.status),
+        expires_at: row.expires_at as string | Date,
+      };
     },
     async deleteAdminSession(tokenHash: string) {
       const sql = getDb();
