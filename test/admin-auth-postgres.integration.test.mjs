@@ -336,7 +336,7 @@ test("PostgreSQL administrator session and MFA schema integration", { skip: !dat
         ),
         advanced AS (
           UPDATE admin_users a
-          SET mfa_last_totp_step = $3
+          SET mfa_last_totp_step = $3, last_login_at = NOW()
           FROM candidate c
           WHERE a.id = c.admin_user_id
             AND a.status = 'active'
@@ -500,10 +500,17 @@ test("PostgreSQL administrator session and MFA schema integration", { skip: !dat
             AND c.admin_user_id = recovery_used.admin_user_id
           RETURNING c.admin_user_id
         ),
+        logged_in AS (
+          UPDATE admin_users a
+          SET last_login_at = NOW()
+          FROM consumed
+          WHERE a.id = consumed.admin_user_id
+          RETURNING a.id
+        ),
         issued AS (
           INSERT INTO auth_sessions (admin_user_id, token_hash, expires_at)
-          SELECT consumed.admin_user_id, $3, NOW() + INTERVAL '8 days'
-          FROM consumed
+          SELECT logged_in.id, $3, NOW() + INTERVAL '8 days'
+          FROM logged_in
           RETURNING id
         )
         SELECT id FROM issued
