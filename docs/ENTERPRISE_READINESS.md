@@ -20,7 +20,7 @@ This is a code and deployment review, not a penetration test, payment-provider a
 
 - Next.js storefront with product catalogue, product pages, cart, checkout and customer account routes.
 - Seven locale codes in the language provider, middleware, metadata and sitemap. Translation completeness still needs a page-by-page content review.
-- Stripe Checkout, payment status and webhook route code. Live activation still depends on the real Stripe account, keys, webhook registration and test evidence.
+- Stripe Checkout, payment status and webhook route code. Online ordering and Stripe checkout are deliberately disabled by the fail-closed `PAYMENTS_ENABLED=false` switch. The customer checkout is clearly marked unavailable; the order and payment APIs reject requests until the owner authorizes activation. Live activation still depends on the real Stripe account, keys, webhook registration and test evidence.
 - EUR product pricing is present, but the current order API accepts Spain only. Europe-wide shipping is not enabled yet. Confirm the supported destinations, carriers, shipping prices, delivery windows and returns policy before widening checkout or advertising Europe-wide delivery.
 - Database-backed expiring stock reservations and a release function in migration 009.
 - Database-backed API rate-limit storage in migration 010. Registration, admin login, appointment and contact endpoints already use rate limits; this work adds customer-login and admin-bootstrap limits.
@@ -42,9 +42,9 @@ This is a code and deployment review, not a penetration test, payment-provider a
 ## Launch blockers and owner actions
 
 ### Deployment and verification
-- The latest PR commit must pass the GitHub quality gate: dependency audit, TypeScript check and production build.
+- The latest PR commit must pass the GitHub quality gate: dependency audit, TypeScript check and production build. A new preview build for the payment-paused commit is required before production release.
 - Vercel's deployment API currently reports its free daily deployment quota has been exceeded (more than 100 deployments in the day). The PR head has not received a fresh Vercel build. Retry after the quota resets or resolve the account limit; do not treat an older preview build as proof for the latest commit.
-- The Vercel project currently reports `live: false`; the latest deployment records are previews, not a confirmed production deployment.
+- The Vercel project currently reports `live: false`; the latest deployment records are previews, not a confirmed production deployment. Production release remains blocked until database migrations, backup/restore evidence and the operational checks below are verified.
 - Complete manual mobile/desktop testing of navigation, curtain transitions, account, cart, checkout, appointment and admin journeys after a fresh preview is available.
 
 ### Gmail
@@ -81,4 +81,4 @@ These should be added through reviewed migrations and tested APIs, not represent
 
 ## Release rule
 
-Do not merge or promote to production solely because a preview is visually complete. Require a successful current-commit quality gate, a fresh preview build, manual customer/admin journey tests, verified payment/email configuration, database backup/restore evidence and owner approval of legal and operational details.
+Do not merge or promote to production solely because a preview is visually complete. Require a successful current-commit quality gate, a fresh preview build, manual customer/admin journey tests, database migration and backup/restore evidence, monitoring, and owner approval of legal and operational details. Online payments must remain disabled until separately authorized and verified.
