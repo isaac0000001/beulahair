@@ -69,7 +69,6 @@ export default function SiteHeader() {
         {languageOptions.map((item) => <option key={item.code} value={item.code}>{item.label}</option>)}
       </select>
       <Link href="/account" className="header-link">{t.account}</Link>
-      <Link href="/admin/login" className="header-link">{t.staff}</Link>
       <Link href="/cart" className="bag-link inline-flex items-center gap-2 rounded-full border border-[#405b24]/40 bg-white/50 px-3 py-2 font-semibold" aria-label={t.cart}>
         <span className="text-base" aria-hidden="true">🛍</span><span>{t.cart}</span>
         <span className="min-w-6 rounded-full bg-[#405b24] px-2 py-1 text-center text-[10px] text-white">{cartCount}</span>
