@@ -1,10 +1,10 @@
-# Beulahairs Stripe and PayPal payment rollout
+# Beulahairs Stripe payment rollout
 
 ## Payment provider
 
 Stripe is the primary payment gateway for Beulahairs. PayPal is offered as an additional payment method through Stripe Checkout's dynamic payment-method selection. This is a single Stripe integration: customers select card or PayPal on Stripe's hosted checkout page. A separate PayPal API integration is not required for this design.
 
-The Spanish company must complete Stripe's business verification using its genuine legal name, company registration details, Spanish registered address, beneficial-owner/director information and business bank details. Do not use a personal account for company trading unless Stripe explicitly confirms that the account has been converted/approved for the legal entity.
+The company must complete Stripe's business verification using its genuine registered legal entity, incorporation jurisdiction, registered address, beneficial-owner/director information and eligible business bank details. Confirm directly with Stripe that the actual incorporated entity and its country are supported for the intended ecommerce account. Do not misstate the company's location, use another person's account, or attempt to bypass country or onboarding restrictions. If Stripe does not support the registered entity, stop and obtain approval before selecting a different lawful payment arrangement.
 
 ## Required hosting environment variables
 
@@ -17,14 +17,14 @@ Do not prefix either variable with \`NEXT_PUBLIC_\`.
 
 ## Enable PayPal in Stripe
 
-1. Sign in to the Stripe Dashboard for the Spanish company.
+1. Sign in to the Stripe Dashboard for the verified legal entity.
 2. Complete business verification and activate live payments when Stripe permits.
 3. Open Settings, then Payment methods.
 4. Find PayPal and complete its activation/connection requirements.
 5. Confirm PayPal is active for the account and EUR Checkout.
 6. The application deliberately omits a hard-coded payment-method allowlist so Stripe can display eligible dynamic payment methods. PayPal appears only when Stripe has enabled it for the account and transaction.
 
-PayPal availability through Stripe is subject to Stripe's current country, business-type, risk and account requirements. Spain is within Stripe's listed EU availability, but approval is not automatic.
+Any additional payment methods offered through Stripe are subject to Stripe's current country, business-type, risk and account requirements and must be explicitly enabled for the verified business. The application does not guarantee that PayPal or any other method will appear.
 
 ## Register the Stripe webhook
 
@@ -48,12 +48,12 @@ Orders reserve stock for 45 minutes. Stripe Checkout Sessions expire after 40 mi
 
 ## Before live payments
 
-- Confirm Stripe has approved the Spanish legal entity for ecommerce payments.
-- Confirm PayPal is enabled in the Stripe Dashboard.
+- Confirm Stripe has approved the actual registered legal entity and country for ecommerce payments.
+- Confirm the exact payment methods to be offered are enabled in the Stripe Dashboard.
 - Add the live secret key and live webhook signing secret in the production host.
 - Apply database migration \`012_stripe_paypal_checkout.sql\` after the existing payment foundation migration.
 - Test card and PayPal in Stripe test mode, including successful payment, decline, cancellation, expiry, duplicate webhook delivery, delayed payment events, amount mismatch, and retries.
 - Confirm the active production host and webhook URL before registering the live webhook.
-- Review Spanish/EU VAT, consumer cancellation/returns, privacy, SCA/3DS and accounting obligations with qualified advisers.
+- Review VAT, consumer cancellation/returns, privacy, SCA/3DS and accounting obligations in the company's incorporation jurisdiction and each intended customer market with qualified advisers. European targeting does not by itself establish EU establishment, tax registration or delivery capability.
 
 This code change does not activate the Stripe account, create a PayPal agreement, set hosting secrets, apply database migrations, or turn on live payments. Those steps require the account owner and hosting/database access.
