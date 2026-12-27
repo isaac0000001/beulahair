@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/admin-auth";
 import { getDb } from "@/lib/db";
+import { readBoundedJson } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,7 +33,11 @@ export async function POST(request: NextRequest) {
   const admin = await getCurrentAdmin();
   if (!admin) return NextResponse.json({ error: "Administrator sign-in required." }, { status: 401 });
   try {
-    const body = await request.json();
+    const parsed = await readBoundedJson(request, 1_250_000);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: "Invalid product request." }, { status: parsed.status });
+    }
+    const body = parsed.body;
     const nameEn = typeof body.nameEn === "string" ? body.nameEn.trim() : "";
     const nameEs = typeof body.nameEs === "string" ? body.nameEs.trim() : "";
     const descriptionEn = typeof body.descriptionEn === "string" ? body.descriptionEn.trim() : "";
