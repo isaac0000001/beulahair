@@ -14,15 +14,23 @@ Use accurate, narrow statements only. For example, after verifying the live depl
 - Response headers include nosniff, frame denial, Referrer-Policy, Permissions-Policy, HSTS, and this branch adds cross-domain policy and DNS-prefetch controls.
 - Admin login already calls the database-backed rate limiter.
 - Customer login previously had no corresponding rate limit; this branch adds IP- and email-bucket limits.
+- Administrator password-reset requests are rate-limited by IP and email, and use a generic response for known and unknown administrator addresses.
+- Administrator reset confirmation is rate-limited by IP and token digest; token claiming, password replacement and session revocation are performed atomically.
+- First-administrator bootstrap now has an IP limit and constant-time comparison for the bootstrap secret.
 - The database-backed rate limiter requires the `api_rate_limits` table created by migration 015. Apply and verify this migration before deploying this branch. If the table is missing, admin/customer login throttling cannot work.
 - The Vercel project Firewall was enabled for this project during this work. The active configuration reports generic attack, remote code execution, SQL injection and XSS detection groups, plus bot protection, in **log-only** mode. Log-only detection is not blocking and does not prove that attacks are prevented.
 - Vercel rejected enabling its OWASP Core Ruleset with a 402 payment-required response because it is not available on the current plan. Further CRS changes were also rejected for that reason. No claim is made that OWASP managed protection is active.
 - MFA for administrator accounts is not implemented by this change and remains a required pre-production security task.
 - This repository is public. Secret scanning, push protection, Dependabot alert settings and private vulnerability reporting must be checked in GitHub repository settings; adding workflow/configuration files does not automatically enable every repository security feature.
 
-## Migration 015
+## Migrations 015 and 016
 
-Apply `database/migrations/015_security_rate_limits.sql` to the correct Neon database after taking a restorable backup. Verify:
+Apply both migrations to the correct Neon database after taking a restorable backup, in this order:
+
+1. `database/migrations/015_security_rate_limits.sql`
+2. `database/migrations/016_admin_password_resets.sql`
+
+Migration 015 creates the database-backed rate-limit table. Migration 016 creates the administrator password-reset token table and ensures the single-owner constraint exists. Verify:
 
 ```sql
 SELECT to_regclass('public.api_rate_limits') AS rate_limit_table;
@@ -58,7 +66,7 @@ This removes only expired throttling metadata, not customer or commerce data.
 - Keep this work on its security branch and review via pull request.
 - Do not merge, deploy production, change payment providers, or enable live payments as part of this security branch.
 - Preserve existing Stripe, checkout, order, inventory, customer and admin business logic except the explicit customer-login rate limit.
-- Apply migration 015 before deploying the login code.
+- Apply migrations 015 and 016 before deploying the security changes.
 - Validate normal login, failed login, 429 throttling, admin login, customer registration, cart, checkout, Stripe test-mode payment, webhook handling and order status after deployment.
 - Start WAF rules in log/monitor mode where supported. Move to challenge/deny only after reviewing false positives and confirming that real customers and payment callbacks are not disrupted.
 - A passing build is not a penetration test or a security certification.
