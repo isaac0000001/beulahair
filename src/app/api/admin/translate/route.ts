@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/admin-auth";
+import { getAuthorizedAdmin } from "@/lib/admin-route-authorization.mjs";
 import { isRateLimited } from "@/lib/rate-limit";
 import { readBoundedJson } from "@/lib/request-body";
 
@@ -20,7 +21,7 @@ async function translate(value: string): Promise<string> {
 }
 
 export async function POST(request: NextRequest) {
-  const admin = await getCurrentAdmin();
+  const admin = await getAuthorizedAdmin({ getCurrentAdmin });
   if (!admin) return NextResponse.json({ error: "Administrator sign-in required." }, { status: 401 });
 
   if (await isRateLimited(`admin-translate:${admin.id}`, 30, 60 * 60)) {
