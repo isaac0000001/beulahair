@@ -1,12 +1,20 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getCurrentCustomer } from "@/lib/auth";
 import { createEmailVerificationToken, sendVerificationEmail } from "@/lib/email-verification";
 import { getDb } from "@/lib/db";
+import { getClientAddress, isRateLimited } from "@/lib/rate-limit";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function POST() {
+export async function POST(request: NextRequest) {
   try {
+    const address = getClientAddress(request);
+    if (await isRateLimited(`customer-resend-verification:ip:${address}`, 10, 60 * 60)) {
+      return NextResponse.json(
+        { error: "Too many verification requests. Please try again later." },
+        { status: 429, headers: { "Retry-After": "3600" } }
+      );
+    }
     const customer = await getCurrentCustomer();
     if (!customer) return NextResponse.json({ error: "Please sign in first." }, { status: 401 });
     const sql = getDb();
