@@ -22,10 +22,10 @@ This document supersedes the earlier audit below, which described an obsolete Sp
 - The active development branch is `beulahairs-next16-upgrade-dec-2026`; recent work has been committed there.
 - The production deployment remains on `google-merchant-feed-dec-2026`. No production deployment or production database migration has been performed by this work.
 - The development branch uses Next.js 16.5.2, React 19.3.1 and Node.js 22.
-- GitHub Quality Checks, Quality Gate and CodeQL passed for commit `a5bddc01797398922e99c6ed48acfa643b0a4d4e`. Later commits have new workflow runs; their results must be checked against the latest branch head before release.
-- Vercel has rejected new deployments because the project's build/deployment rate limit was reached. There is no verified preview deployment for the latest development commits.
+- GitHub Quality Checks, Quality Gate and CodeQL all passed for the latest verified development commit `cd963e23c85db5e641c027feeb5ae7b0cf1df736` (27 December 2026), including dependency audit, security policy tests, TypeScript and production build.
+- A Vercel preview for that exact commit is READY at `https://beulahair-3hzah1ya5-isaaciwayemi-3794.vercel.app`. This is a preview deployment, not production. Preview access may be subject to the project's Vercel SSO protection.
 - Stripe secrets are not configured in the Vercel environment. Stripe checkout is therefore not confirmed as operational or live.
-- Database migrations 017 and 018 have not been applied to the target database. Do not deploy application code that depends on their columns until the correct database has been backed up, migrated and verified.
+- Database migrations 015–021 have not been confirmed as applied to the intended target database. In particular, do not deploy application code that depends on new password-reset, newsletter, Stripe webhook lease, localized SEO, or MFA schema until the correct database has been backed up, migrated in order and verified.
 
 ## Work included on the development branch
 
@@ -36,6 +36,9 @@ This document supersedes the earlier audit below, which described an obsolete Sp
 - Registration payload-size enforcement and IP rate limiting for verification-email resend requests.
 - Updated migration instructions for localized product SEO and webhook processing leases.
 - Corrected migration backfill expressions so generated English SEO titles stay within the database column length.
+- Administrator MFA implementation: opt-in enrolment with password reauthentication, encrypted TOTP secrets, short-lived single-use login challenges, replay protection, one-time recovery codes, atomic session issuance and a bounded attempt count. This is development-branch code; it is not yet enabled or verified in production.
+- Administrator API source review: ordinary admin endpoints use server-side session checks; administrator account management is owner-only; login, bootstrap, password reset and logout use their dedicated authentication flows.
+- Added the supplied TikTok, Instagram and Facebook links to the homepage footer; this change is in the preview branch only.
 
 These are source-code changes. They are not evidence that the corresponding database migrations, payment account, email delivery, preview deployment or customer journeys are live and working.
 
@@ -57,14 +60,14 @@ Never apply migrations to production merely because the source branch contains t
 
 ### Deployment and verification
 - Resolve the Vercel deployment/build-rate limit or obtain the owner's approval for a plan change. Do not change the plan without approval.
-- Obtain a successful preview deployment of the exact release commit.
-- Confirm the latest GitHub Quality Checks, Quality Gate, dependency audit, TypeScript build and CodeQL results.
+- Obtain a successful preview deployment of the exact release commit and perform browser/API smoke tests on it. The current development preview is READY, but full end-to-end acceptance is not yet complete.
+- Re-run and confirm GitHub Quality Checks, Quality Gate, dependency audit, TypeScript build and CodeQL for any later release commit.
 - Run automated and manual end-to-end tests for registration, login, admin product CRUD, cart, checkout, Stripe test payments, webhook retries, stock reservations, order status, appointments and all seven locale routes.
 - Verify the sitemap, canonical URLs, hreflang alternates, robots rules and product structured data on the preview.
 
 ### Security and operations
-- Administrator MFA and recovery remain outstanding; do not claim MFA protection.
-- Review all admin API routes for server-side authorization and input validation.
+- MFA code is implemented on the development branch, but production rollout remains blocked on migrations 019–021, secure encryption-key configuration/backup, tested recovery and deployed end-to-end verification. Do not claim production MFA protection.
+- Complete the route-by-route authorization and input-validation review and test it against the deployed preview; the current source-level pass found server-side session checks on operational admin routes and owner-only administrator management.
 - Test CSRF protections across state-changing routes and confirm Stripe webhook delivery is unaffected.
 - Verify database-backed rate limiting prerequisites and cleanup.
 - Confirm GitHub secret scanning, push protection, Dependabot settings and private vulnerability reporting in repository settings.
@@ -80,7 +83,7 @@ Never apply migrations to production merely because the source branch contains t
 
 ## Release policy
 
-- Keep the work on the existing development branch until review and testing are complete.
+- Keep the work on the existing development branch until review and testing are complete. The latest social-link and documentation commits remain on this branch.
 - Do not merge the large, divergent feature/security branches wholesale into `main`.
 - Do not deploy to production or apply production migrations without explicit owner approval and a tested rollback/restore plan.
 - Keep the existing production deployment unchanged while preview, database and payment prerequisites remain unresolved.
