@@ -42,8 +42,9 @@ This is a code and deployment review, not a penetration test, payment-provider a
 ## Launch blockers and owner actions
 
 ### Deployment and verification
-- The latest PR commit must pass the GitHub quality gate: dependency audit, TypeScript check and production build. A new preview build for the payment-paused commit is required before production release.
-- Vercel's deployment API currently reports its free daily deployment quota has been exceeded (more than 100 deployments in the day). The PR head has not received a fresh Vercel build. Retry after the quota resets or resolve the account limit; do not treat an older preview build as proof for the latest commit.
+- The latest PR commit must pass the GitHub quality gate: dependency audit, TypeScript check and production build. The latest commit has passed all three checks. A new Vercel build for the latest commit is still required before production release.
+- A manual request to the current preview product API returned HTTP 500 while the database connectivity and basic table-health endpoints returned healthy. The public schema check previously verified only table presence and one customer column; it did not verify all product translation fields. The schema readiness endpoint has now been expanded to check the five additional product-name/description translations, `reserved_stock`, stock-reservation table and durable rate-limit table. Re-run it after the updated code is deployed, and investigate any missing columns before release.
+- Vercel's deployment API currently reports its free daily deployment quota has been exceeded (more than 100 deployments in the day). The most recent available preview is READY but was built from an earlier commit than the latest PR head. Retry a fresh deployment after the quota resets or resolve the account limit; do not treat an older preview build as proof for the latest commit.
 - The Vercel project currently reports `live: false`; the latest deployment records are previews, not a confirmed production deployment. Production release remains blocked until database migrations, backup/restore evidence and the operational checks below are verified.
 - Complete manual mobile/desktop testing of navigation, curtain transitions, account, cart, checkout, appointment and admin journeys after a fresh preview is available.
 
