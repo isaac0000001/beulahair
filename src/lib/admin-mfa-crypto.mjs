@@ -29,6 +29,7 @@ export function generateTotpSecret() {
 }
 
 export function decodeBase32(input) {
+  if (typeof input !== "string") throw new Error("Invalid TOTP secret.");
   const normalized = input.toUpperCase().replace(/=+$/g, "").replace(/\s/g, "");
   if (!normalized || !/^[A-Z2-7]+$/.test(normalized)) throw new Error("Invalid TOTP secret.");
   let bits = 0;
@@ -46,6 +47,7 @@ export function decodeBase32(input) {
 }
 
 export function createTotpCode(secret, timeMs = Date.now()) {
+  if (!Number.isFinite(timeMs) || timeMs < 0) throw new Error("Invalid TOTP timestamp.");
   const counter = Math.floor(timeMs / 1000 / STEP_SECONDS);
   const message = Buffer.alloc(8);
   message.writeBigUInt64BE(BigInt(counter));
@@ -55,14 +57,34 @@ export function createTotpCode(secret, timeMs = Date.now()) {
   return String(binary % (10 ** DIGITS)).padStart(DIGITS, "0");
 }
 
-export function verifyTotpCode(secret, suppliedCode, timeMs = Date.now(), window = 1) {
-  if (!/^\d{6}$/.test(suppliedCode) || !Number.isInteger(window) || window < 0 || window > 2) return false;
+/**
+ * Returns the matched 30-second counter so callers can atomically reject
+ * replayed codes by comparing it with the administrator's last accepted step.
+ */
+export function findMatchingTotpStep(secret, suppliedCode, timeMs = Date.now(), window = 1) {
+  if (
+    typeof suppliedCode !== "string" ||
+    !/^\d{6}$/.test(suppliedCode) ||
+    !Number.isFinite(timeMs) ||
+    timeMs < 0 ||
+    !Number.isInteger(window) ||
+    window < 0 ||
+    window > 2
+  ) return null;
+
   const supplied = Buffer.from(suppliedCode);
+  const currentStep = Math.floor(timeMs / 1000 / STEP_SECONDS);
   for (let offset = -window; offset <= window; offset += 1) {
-    const expected = Buffer.from(createTotpCode(secret, timeMs + offset * STEP_SECONDS * 1000));
-    if (expected.length === supplied.length && timingSafeEqual(expected, supplied)) return true;
+    const step = currentStep + offset;
+    if (step < 0) continue;
+    const expected = Buffer.from(createTotpCode(secret, step * STEP_SECONDS * 1000));
+    if (expected.length === supplied.length && timingSafeEqual(expected, supplied)) return step;
   }
-  return false;
+  return null;
+}
+
+export function verifyTotpCode(secret, suppliedCode, timeMs = Date.now(), window = 1) {
+  return findMatchingTotpStep(secret, suppliedCode, timeMs, window) !== null;
 }
 
 function encryptionKey(keyHex) {
