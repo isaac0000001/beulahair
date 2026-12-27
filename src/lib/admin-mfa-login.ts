@@ -65,7 +65,7 @@ export async function completeAdminTotpLogin(input: {
   return {
     sessionId: String(row.id),
     adminId: String(row.admin_user_id),
-    expiresAt: new Date(row.expires_at as string | Date).toISOString(),
+    expiresAt: (row.expires_at instanceof Date ? row.expires_at : new Date(String(row.expires_at))).toISOString(),
   };
 }
 
