@@ -17,6 +17,7 @@ Use accurate, narrow statements only. For example, after verifying the live depl
 - Administrator password-reset requests are rate-limited by IP and email, and use a generic response for known and unknown administrator addresses.
 - Administrator reset confirmation is rate-limited by IP and token digest; token claiming, password replacement and session revocation are performed atomically.
 - First-administrator bootstrap now has an IP limit and constant-time comparison for the bootstrap secret.
+- Middleware now rejects cross-site browser mutations and enforces exact same-origin checks for state-changing API requests when an Origin header is present. The Stripe webhook is exempt from browser Origin matching because it uses Stripe's timestamped HMAC signature verification; it still rejects browser Fetch Metadata marked cross-site.
 - The database-backed rate limiter requires the `api_rate_limits` table created by migration 015. Apply and verify this migration before deploying this branch. If the table is missing, admin/customer login throttling cannot work.
 - The Vercel project Firewall was enabled for this project during this work. The active configuration reports generic attack, remote code execution, SQL injection and XSS detection groups, plus bot protection, in **log-only** mode. Log-only detection is not blocking and does not prove that attacks are prevented.
 - Vercel rejected enabling its OWASP Core Ruleset with a 402 payment-required response because it is not available on the current plan. Further CRS changes were also rejected for that reason. No claim is made that OWASP managed protection is active.
@@ -52,7 +53,7 @@ This removes only expired throttling metadata, not customer or commerce data.
 ## Controls still required before a security assurance statement
 
 1. Administrator MFA with recovery codes, secure enrollment, and tested recovery.
-2. Verify all state-changing API routes enforce same-origin/CSRF protections appropriate to cookie authentication.
+2. Test the new same-origin/Fetch Metadata CSRF guard across every state-changing API route, including preview and production hostnames, and verify that Stripe webhook delivery is unaffected.
 3. Review all admin API routes for server-side role/ownership authorization and input validation.
 4. Verify Stripe webhook signature verification, replay/idempotency handling, and order/payment state transitions.
 5. Review Firewall logs and available plan features; consider a plan that includes OWASP managed rules if the cost is justified. Keep new rules in log mode until false positives and payment callback behavior are understood.
