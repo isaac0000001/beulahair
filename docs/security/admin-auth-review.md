@@ -51,3 +51,14 @@ This review is documentation only. It does not change authentication behavior, s
 - Added `npm test` and made both active quality workflows run it before dependency audit, TypeScript, and production build.
 - Verified on commit `c5428a415f686df343cd73ab12b36a7b0a1c9b39`: the quality gate, quality checks, and CodeQL workflows all completed successfully.
 - Scope limitation: these tests exercise the extracted CSRF policy helper, not full Next.js proxy integration or database-backed administrator session behaviour. Admin session and role authorization tests remain outstanding.
+
+
+## Administrator authorization policy tests
+
+- Added `src/lib/admin-auth-policy.mjs` as the shared pure policy used by administrator session lookup and owner-only administrator management.
+- `getCurrentAdmin` now checks the returned administrator status and expiry through `isAdminSessionUsable`; the SQL query still excludes expired sessions using the database clock, and suspended accounts are rejected by the shared policy.
+- The administrator-management route now calls `canManageAdministrators`, preserving owner-only access.
+- Added five tests for active/unexpired sessions, suspended administrators, expired sessions, invalid expiry/status, and owner-only management.
+- The combined CSRF and administrator policy suite now has 14 tests.
+- On code commit `76aa78edb1a721fd6647715acb08139ea8c27f91`, the quality gate (tests, dependency audit, TypeScript, production build) and quality checks completed successfully. CodeQL was still running at the last status check.
+- These are policy-level tests. Database-backed session creation, logout revocation, and route-level authorization integration tests remain outstanding; no claim is made that those flows are fully tested.
