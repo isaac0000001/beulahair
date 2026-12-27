@@ -1,0 +1,62 @@
+# Beulahairs security hardening
+
+## Honest security and trust claims
+
+Beulahairs must never claim that it is "unhackable", certified, independently audited, PCI DSS compliant, insured, or protected by a named vendor unless the exact claim has been independently verified and is current. Security controls are not certifications. A badge must never be copied from another provider or displayed without that provider's authorization and current eligibility.
+
+Use accurate, narrow statements only. For example, after verifying the live deployment: "This page uses HTTPS encryption." For payments, describe the actual Stripe-hosted/payment flow and do not claim that Beulahairs itself stores or protects card data beyond what the integration actually does. Do not publish a security seal until the issuer confirms the business and grants permission.
+
+## Current security baseline and known gaps
+
+- Customer passwords are hashed with scrypt and random salts.
+- Customer and admin session tokens are random and stored as SHA-256 digests in the database.
+- Session cookies are HttpOnly, SameSite=Lax and Secure in production.
+- Existing response headers include nosniff, frame denial, Referrer-Policy, Permissions-Policy and HSTS.
+- Admin login already calls the database-backed rate limiter.
+- Customer login previously had no corresponding rate limit; this branch adds IP- and email-bucket limits.
+- The database-backed rate limiter requires the `api_rate_limits` table created by migration 015. Apply and verify this migration before deploying this branch. If the table is missing, admin/customer login throttling cannot work.
+- The current Vercel project had no custom project firewall configuration when inspected. Default Vercel firewall protections were in effect. This is not proof that every attack is blocked.
+- MFA for administrator accounts is not implemented by this change and remains a required pre-production security task.
+
+## Migration 015
+
+Apply `database/migrations/015_security_rate_limits.sql` to the correct Neon database after taking a restorable backup. Verify:
+
+```sql
+SELECT to_regclass('public.api_rate_limits') AS rate_limit_table;
+SELECT indexname
+FROM pg_indexes
+WHERE tablename = 'api_rate_limits';
+```
+
+Expected table result: `api_rate_limits`. Do not deploy rate-limited login code until the table exists.
+
+Expired bucket cleanup can be performed periodically:
+
+```sql
+DELETE FROM api_rate_limits WHERE expires_at < NOW() - INTERVAL '24 hours';
+```
+
+This removes only expired throttling metadata, not customer or commerce data.
+
+## Controls still required before a security assurance statement
+
+1. Administrator MFA with recovery codes, secure enrollment, and tested recovery.
+2. Verify all state-changing API routes enforce same-origin/CSRF protections appropriate to cookie authentication.
+3. Review all admin API routes for server-side role/ownership authorization and input validation.
+4. Verify Stripe webhook signature verification, replay/idempotency handling, and order/payment state transitions.
+5. Confirm Vercel WAF managed protections and bot controls are enabled in a monitored, low-risk mode before enforcing blocking rules.
+6. Enable GitHub secret scanning, push protection where available, Dependabot alerts and security updates, and CodeQL.
+7. Add centralized error/security monitoring and alerting without logging passwords, tokens, full payment data, or unnecessary personal data.
+8. Test backup restoration and incident-response steps.
+9. Commission an independent penetration test and fix findings before making certification or audit claims.
+
+## Deployment and rollout safety
+
+- Keep this work on its security branch and review via pull request.
+- Do not merge, deploy production, change payment providers, or enable live payments as part of this security branch.
+- Preserve existing Stripe, checkout, order, inventory, customer and admin business logic except the explicit customer-login rate limit.
+- Apply migration 015 before deploying the login code.
+- Validate normal login, failed login, 429 throttling, admin login, customer registration, cart, checkout, Stripe test-mode payment, webhook handling and order status after deployment.
+- Start WAF rules in log/monitor mode where supported. Move to challenge/deny only after reviewing false positives and confirming that real customers and payment callbacks are not disrupted.
+- A passing build is not a penetration test or a security certification.
