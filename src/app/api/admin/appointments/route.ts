@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/admin-auth";
+import { getAuthorizedAdmin } from "@/lib/admin-route-authorization.mjs";
 import { getDb } from "@/lib/db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const admin = await getCurrentAdmin();
+  const admin = await getAuthorizedAdmin({ getCurrentAdmin });
   if (!admin) return NextResponse.json({ error: "Administrator sign-in required." }, { status: 401 });
   try {
     const sql = getDb();
