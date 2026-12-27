@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - beulahairs-localization-quality-dec-2026
+  pull_request:
+    branches:
+      - beulahairs-localization-quality-dec-2026
   workflow_dispatch:
 
 permissions:
@@ -15,7 +18,7 @@ concurrency:
 
 jobs:
   verify:
-    name: TypeScript and Next.js production build
+    name: Dependency audit, TypeScript and Next.js production build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -29,6 +32,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Audit installed dependencies
+        run: npm audit --audit-level=high
       - name: Type-check
         run: npx tsc --noEmit
       - name: Build production application
