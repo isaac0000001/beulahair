@@ -40,27 +40,38 @@ export async function POST(request: NextRequest) {
     }
     const body = parsed.body;
 
-    const sql = getDb();
-    const countRows = await sql`SELECT COUNT(*)::int AS count FROM admin_users`;
-    if (Number(countRows[0]?.count ?? 0) > 0) {
-      return NextResponse.json({ error: "An administrator has already been created. Bootstrap is closed." }, { status: 409 });
-    }
-
     const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
     if (fullName.length < 2 || fullName.length > 160 ||
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
+        !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254 ||
         password.length < 14 || password.length > 128) {
       return NextResponse.json({ error: "Provide a valid name, email, and password of at least 14 characters." }, { status: 400 });
     }
 
     const passwordHash = await hashPassword(password);
+    const sql = getDb();
+
+    // Serialize first-owner creation inside PostgreSQL. The advisory transaction
+    // lock and empty-table check run in the same statement/transaction, so two
+    // concurrent bootstrap requests cannot both claim the initial owner slot.
     const rows = await sql`
+      WITH bootstrap_lock AS MATERIALIZED (
+        SELECT pg_advisory_xact_lock(hashtext('beulahairs-admin-bootstrap-v1'))
+      ),
+      first_owner_slot AS MATERIALIZED (
+        SELECT 1 AS allowed
+        FROM bootstrap_lock
+        WHERE NOT EXISTS (SELECT 1 FROM admin_users)
+      )
       INSERT INTO admin_users (full_name, email, password_hash, role)
-      VALUES (${fullName}, ${email}, ${passwordHash}, 'owner')
+      SELECT ${fullName}, ${email}, ${passwordHash}, 'owner'
+      FROM first_owner_slot
       RETURNING id, full_name, email, role
     `;
+    if (!rows.length) {
+      return NextResponse.json({ error: "An administrator has already been created. Bootstrap is closed." }, { status: 409 });
+    }
     return NextResponse.json({ ok: true, admin: rows[0] }, { status: 201 });
   } catch (error) {
     const e = error as { code?: string };
