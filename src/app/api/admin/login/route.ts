@@ -45,7 +45,8 @@ export async function POST(request: NextRequest) {
     const rows = await sql`
       SELECT id, full_name, email, password_hash, role,
         mfa_enabled_at, mfa_secret_encrypted,
-        (to_regclass('idx_admin_mfa_one_challenge_per_admin') IS NOT NULL) AS mfa_challenge_ready
+        (to_regclass('idx_admin_mfa_one_challenge_per_admin') IS NOT NULL) AS mfa_challenge_ready,
+        EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'admin_users' AND column_name = 'mfa_last_totp_step') AS mfa_replay_ready
       FROM admin_users
       WHERE email = ${email} AND status = 'active'
       LIMIT 1
@@ -58,7 +59,7 @@ export async function POST(request: NextRequest) {
     if (admin.mfa_enabled_at) {
       // Never silently downgrade an enrolled administrator to password-only login.
       const encryptionKey = process.env.ADMIN_MFA_ENCRYPTION_KEY;
-      if (admin.mfa_challenge_ready !== true || !admin.mfa_secret_encrypted || !encryptionKey || !/^[a-f0-9]{64}$/i.test(encryptionKey)) {
+      if (admin.mfa_challenge_ready !== true || admin.mfa_replay_ready !== true || !admin.mfa_secret_encrypted || !encryptionKey || !/^[a-f0-9]{64}$/i.test(encryptionKey)) {
         return NextResponse.json(
           { error: "Multi-factor sign-in is temporarily unavailable. Contact the system owner." },
           { status: 503 }
