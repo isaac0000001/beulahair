@@ -13,6 +13,7 @@ Branch: `beulahairs-next16-upgrade-dec-2026`
 - Session lookup requires an unexpired session and an active administrator account.
 - Logout deletes the current administrator's session record and expires its browser cookie.
 - Owner-only administrator management is enforced by a shared fail-closed authorization policy.
+- First-owner bootstrap now uses a PostgreSQL transaction-scoped advisory lock and an atomic empty-table check/insert in one statement, preventing concurrent requests from both claiming the initial owner slot. This source change still requires the CI suite and a deployed integration test.
 - The administrator dashboard has a Security tab for reviewing the current administrator's active sessions and revoking other sessions while preserving the current one.
 - Session inventory returns timestamps and a current-session indicator only. The application does not collect or display device fingerprints, user-agent details, or session IP addresses.
 - Unsafe API mutations are checked for same-origin Origin and Fetch Metadata. Stripe webhook and stock-release cron exceptions rely on their own authentication mechanisms.
