@@ -15,6 +15,7 @@ Use accurate, narrow statements only. For example, after verifying the live depl
 - Admin login already calls the database-backed rate limiter.
 - Customer login previously had no corresponding rate limit; this branch adds IP- and email-bucket limits. Customer registration also enforces an 8 KiB request-size ceiling, and verification-email resends are limited by IP in addition to the existing per-account one-minute cooldown.
 - Administrator password-reset requests are rate-limited by IP and email, and use a generic response for known and unknown administrator addresses.
+- Authentication and administrator account workflows use a shared bounded JSON reader that enforces actual UTF-8 body size rather than trusting `Content-Length`: 8 KiB for customer/admin sign-in, administrator creation/bootstrap and password-reset requests; product create/update permits up to 1.25 MB to preserve the existing base64 image upload limit; AI SEO requests are capped at 50 KB and translation requests at 16 KiB.
 - Administrator reset confirmation is rate-limited by IP and token digest; token claiming, password replacement and session revocation are performed atomically.
 - First-administrator bootstrap now has an IP limit and constant-time comparison for the bootstrap secret.
 - Newsletter signups are rate-limited by IP and email, and newsletter table creation is moved into migration 016.
