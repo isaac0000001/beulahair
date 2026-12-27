@@ -26,7 +26,7 @@ test("creates and verifies a six-digit time-based code", () => {
   const secret = "JBSWY3DPEHPK3PXP";
   const now = 1_700_000_000_000;
   const code = createTotpCode(secret, now);
-  assert.match(code, /^\\d{6}$/);
+  assert.match(code, /^\d{6}$/);
   assert.equal(verifyTotpCode(secret, code, now), true);
   assert.equal(verifyTotpCode(secret, code, now + 180_000, 1), false);
   assert.equal(verifyTotpCode(secret, "abcdef", now), false);
