@@ -38,6 +38,7 @@ This document supersedes the earlier audit below, which described an obsolete Sp
 - Corrected migration backfill expressions so generated English SEO titles stay within the database column length.
 - Administrator MFA implementation: opt-in enrolment with password reauthentication, encrypted TOTP secrets, short-lived single-use login challenges, replay protection, one-time recovery codes, atomic session issuance and a bounded attempt count. This is development-branch code; it is not yet enabled or verified in production.
 - Administrator API source review: ordinary admin endpoints use server-side session checks; administrator account management is owner-only; login, bootstrap, password reset and logout use their dedicated authentication flows.
+- Hardened first-owner bootstrap against concurrent claims using a PostgreSQL transaction-scoped advisory lock and a single atomic empty-table check/insert. CI and deployed concurrency testing for this latest change are still pending.
 - Added the supplied TikTok, Instagram and Facebook links to the homepage footer; this change is in the preview branch only.
 
 These are source-code changes. They are not evidence that the corresponding database migrations, payment account, email delivery, preview deployment or customer journeys are live and working.
