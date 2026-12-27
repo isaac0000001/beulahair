@@ -321,3 +321,7 @@ body{background:var(--bh-ivory);color:var(--bh-ink)}
   .language-switch{max-width:116px}
   .bag-link{padding:8px 10px}
 }
+
+.social-links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;margin:0 auto 28px}
+.social-links a{min-width:104px;padding:11px 16px;border:1px solid rgba(224,240,207,.32);border-radius:999px;color:#e6f0dc;font-size:9px;letter-spacing:.16em;text-transform:uppercase;transition:background .2s,color .2s,transform .2s}
+.social-links a:hover,.social-links a:focus-visible{background:#d9edbf;color:#304a25;transform:translateY(-2px)}
