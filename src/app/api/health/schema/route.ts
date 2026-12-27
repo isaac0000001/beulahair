@@ -16,12 +16,20 @@ const requiredTables = [
   "audit_logs",
   "contact_messages",
   "email_verification_tokens",
+  "order_stock_reservations",
+  "api_rate_limits",
+] as const;
+
+const requiredProductColumns = [
+  "name_fr", "name_de", "name_it", "name_pt", "name_nl",
+  "description_fr", "description_de", "description_it", "description_pt", "description_nl",
+  "reserved_stock",
 ] as const;
 
 export async function GET() {
   try {
     const sql = getDb();
-    const [tableRows, columnRows] = await Promise.all([
+    const [tableRows, columnRows, productColumnRows] = await Promise.all([
       sql`
         SELECT table_name
         FROM information_schema.tables
@@ -36,12 +44,21 @@ export async function GET() {
           AND table_name = 'customers'
           AND column_name = 'email_verified_at'
       `,
+      sql`
+        SELECT column_name
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'products'
+          AND column_name = ANY(${requiredProductColumns})
+      `,
     ]);
 
     const existing = new Set(tableRows.map((row) => String(row.table_name)));
     const missingTables = requiredTables.filter((table) => !existing.has(table));
     const hasEmailVerificationColumn = columnRows.length > 0;
-    const ok = missingTables.length === 0 && hasEmailVerificationColumn;
+    const existingProductColumns = new Set(productColumnRows.map((row) => String(row.column_name)));
+    const missingProductColumns = requiredProductColumns.filter((column) => !existingProductColumns.has(column));
+    const ok = missingTables.length === 0 && hasEmailVerificationColumn && missingProductColumns.length === 0;
 
     return NextResponse.json({
       ok,
@@ -49,7 +66,10 @@ export async function GET() {
       tablesFound: requiredTables.length - missingTables.length,
       tablesRequired: requiredTables.length,
       missingTables,
-      missingColumns: hasEmailVerificationColumn ? [] : ["customers.email_verified_at"],
+      missingColumns: [
+        ...(hasEmailVerificationColumn ? [] : ["customers.email_verified_at"]),
+        ...missingProductColumns.map((column) => `products.${column}`),
+      ],
     });
   } catch {
     return NextResponse.json(
