@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
+import AdminSessionManagement from "./session-management";
 
 type Product = {
   id: string; slug: string; name_en: string; name_es: string;
@@ -350,7 +351,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
     setNotice("Discount created."); await loadAll();
   }
 
-  const tabs = ["Products", "Orders", "Appointments", "Customers", "Discounts", "Messages", ...(admin.role === "owner" ? ["Administrators"] : [])];
+  const tabs = ["Products", "Orders", "Appointments", "Customers", "Discounts", "Messages", "Security", ...(admin.role === "owner" ? ["Administrators"] : [])];
   return (
     <main className="min-h-screen bg-[#FAF7F2] text-[#24191B]">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8D8C3] bg-white px-5 py-4">
@@ -494,6 +495,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
                 {!admins.length && <p className="rounded-xl bg-white p-6 text-sm text-gray-500">No administrator accounts were returned.</p>}
               </div>
             </section>}
+            {tab === "Security" && <AdminSessionManagement />}
             {tab === "Messages" && <section className="space-y-3">{messages.map(m=><article key={m.id} className="rounded-xl border bg-white p-5"><p className="font-semibold">{m.customer_name} · {m.topic}</p><p className="text-sm text-gray-500">{m.customer_email} · {m.customer_phone}</p><p className="mt-3 whitespace-pre-wrap text-sm">{m.message}</p></article>)}{!messages.length && <p className="rounded-xl bg-white p-6">No messages yet.</p>}</section>}
           </>
         )}
