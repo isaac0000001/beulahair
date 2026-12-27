@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/admin-auth";
+import { getAuthorizedAdmin } from "@/lib/admin-route-authorization.mjs";
 import { getDb } from "@/lib/db";
 import { readBoundedJson } from "@/lib/request-body";
 
@@ -11,7 +12,7 @@ const slugify = (value: string) => value.toLowerCase().normalize("NFKD")
   .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 160);
 
 export async function GET() {
-  const admin = await getCurrentAdmin();
+  const admin = await getAuthorizedAdmin({ getCurrentAdmin });
   if (!admin) return NextResponse.json({ error: "Administrator sign-in required." }, { status: 401 });
   try {
     const sql = getDb();
@@ -30,7 +31,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const admin = await getCurrentAdmin();
+  const admin = await getAuthorizedAdmin({ getCurrentAdmin });
   if (!admin) return NextResponse.json({ error: "Administrator sign-in required." }, { status: 401 });
   try {
     const parsed = await readBoundedJson(request, 1_250_000);
