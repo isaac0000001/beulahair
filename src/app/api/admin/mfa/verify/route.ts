@@ -58,8 +58,14 @@ export async function POST(request: NextRequest) {
 
     const code = typeof parsed.body.code === "string" ? parsed.body.code.trim() : "";
     const recoveryCode = typeof parsed.body.recoveryCode === "string" ? parsed.body.recoveryCode.trim() : "";
-    if ((!/^\d{6}$/.test(code) && !recoveryCode) || (code && recoveryCode)) {
+    if ((!code && !recoveryCode) || (code && recoveryCode)) {
       return NextResponse.json({ error: "Enter an authenticator code or one recovery code." }, { status: 400 });
+    }
+    if (code && !/^\d{6}$/.test(code)) {
+      const attempts = await recordAdminMfaFailure(challengeHash);
+      const response = NextResponse.json({ error: "The authenticator code is incorrect." }, { status: 401 });
+      if (attempts === null || attempts >= 5) clearChallenge(response);
+      return response;
     }
 
     const sql = getDb();
