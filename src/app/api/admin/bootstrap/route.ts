@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { hashPassword } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getClientAddress, isRateLimited } from "@/lib/rate-limit";
+import { readBoundedJson } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,10 +34,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Not authorized." }, { status: 401 });
     }
 
-    const contentLength = Number(request.headers.get("content-length") || 0);
-    if (contentLength > 8_192) {
-      return NextResponse.json({ error: "Invalid administrator setup request." }, { status: 413 });
+    const parsed = await readBoundedJson(request, 8_192);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: "Invalid administrator setup request." }, { status: parsed.status });
     }
+    const body = parsed.body;
 
     const sql = getDb();
     const countRows = await sql`SELECT COUNT(*)::int AS count FROM admin_users`;
@@ -44,7 +46,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "An administrator has already been created. Bootstrap is closed." }, { status: 409 });
     }
 
-    const body = await request.json();
     const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
