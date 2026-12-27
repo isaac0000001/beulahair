@@ -4,6 +4,7 @@ import { useSiteLanguage } from "@/components/use-site-language";
 import NewsletterSignup from "@/components/newsletter-signup";
 import FeaturedProducts from "@/components/featured-products";
 import SiteHeader from "@/components/site-header";
+import { Facebook, Instagram, Music2 } from "lucide-react";
 
 const copy = {
   en: {
@@ -78,6 +79,6 @@ export default function Home() {
     <section className="story-section reveal-section" id="about"><div className="story-photo" role="img" aria-label="Beulahairs beauty editorial portrait" /><div className="story-copy"><p className="eyebrow">{t.storyEyebrow}</p><h2>{t.storyTitle}</h2><p>{t.story}</p><a className="text-link" href="/about">{t.storyLink} <span>↗</span></a></div></section>
     <section className="salon-section reveal-section" id="salon"><p className="eyebrow">{t.salonEyebrow}</p><h2>{t.salonTitle}</h2><p>{t.salonText}</p><a className="button-dark" href="/appointments">{t.book}</a></section>
     <section className="contact-section reveal-section"><p className="eyebrow">BEULAHAIRS · {t.contactEyebrow}</p><h2>{t.contactTitle}</h2><p>{t.contactText}</p><a className="button-dark" href="/contact">{t.contactLink}</a></section>
-    <footer className="site-footer"><a href="#home" className="footer-brand">BEULAHAIRS</a><p>{t.footer}</p><div className="footer-links"><a href="/shop">{t.shop}</a><a href="/about">{t.about}</a><a href="/services">{t.services}</a><a href="/contact">{t.contact}</a><a href="/faq">FAQ</a><a href="/orders">{t.orderTracking}</a></div><small>© {new Date().getFullYear()} Beulahairs. {t.copyright}</small></footer>
+    <footer className="site-footer"><a href="#home" className="footer-brand">BEULAHAIRS</a><p>{t.footer}</p><div className="footer-links"><a href="/shop">{t.shop}</a><a href="/about">{t.about}</a><a href="/services">{t.services}</a><a href="/contact">{t.contact}</a><a href="/faq">FAQ</a><a href="/orders">{t.orderTracking}</a></div><nav className="footer-socials" aria-label="Beulahairs social media"><a href="https://www.tiktok.com/@funkysalonreus?_r=1&_t=ZG-9CYGgcVR8fx" target="_blank" rel="noopener noreferrer" aria-label="TikTok — Funky Salon Reus" title="TikTok"><Music2 aria-hidden="true" size={19}/><span>TikTok</span></a><a href="https://www.instagram.com/funkysalonreus?avpt=amkxaHVhdmo3cHd1&utm_source=qr" target="_blank" rel="noopener noreferrer" aria-label="Instagram — Funky Salon Reus" title="Instagram"><Instagram aria-hidden="true" size={19}/><span>Instagram</span></a><a href="https://www.facebook.com/share/1G36YDjtn8/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="Facebook — Funky Salon Reus" title="Facebook"><Facebook aria-hidden="true" size={19}/><span>Facebook</span></a></nav><small>© {new Date().getFullYear()} Beulahairs. {t.copyright}</small></footer>
   </main>;
 }
