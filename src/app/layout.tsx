@@ -16,7 +16,13 @@ function localePath(path: string, locale: Locale) {
   return locale === "es" ? path : `/${locale}${path === "/" ? "" : path}`;
 }
 
-const publicLocalizedPaths = new Set(["/", "/shop", "/services", "/appointments", "/about", "/contact", "/faq"]);\n\nfunction supportsLocalizedPath(path: string) {\n  return publicLocalizedPaths.has(path) || path.startsWith("/products/");\n}\n\nfunction alternatesFor(path: string) {
+const publicLocalizedPaths = new Set(["/", "/shop", "/services", "/appointments", "/about", "/contact", "/faq"]);
+
+function supportsLocalizedPath(path: string) {
+  return publicLocalizedPaths.has(path) || path.startsWith("/products/");
+}
+
+function alternatesFor(path: string) {
   return {
     es: localePath(path, "es"), en: localePath(path, "en"), fr: localePath(path, "fr"),
     de: localePath(path, "de"), it: localePath(path, "it"), pt: localePath(path, "pt"),
@@ -60,7 +66,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const pathname = requestHeaders.get("x-beulahairs-path") || "/";
   const copy = localizedMetadata[locale];
   const openGraphLocale = ({ en: "en_GB", es: "es_ES", fr: "fr_FR", de: "de_DE", it: "it_IT", pt: "pt_PT", nl: "nl_NL" } as const)[locale];
-  const localizedRoute = supportsLocalizedPath(pathname);\n  const canonical = localizedRoute ? localePath(pathname, locale) : pathname;
+  const localizedRoute = supportsLocalizedPath(pathname);
+  const canonical = localizedRoute ? localePath(pathname, locale) : pathname;
   return {
     ...baseMetadata,
     title: { default: copy.title, template: "%s | Beulahairs Europe" },
