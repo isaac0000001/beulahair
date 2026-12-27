@@ -33,6 +33,7 @@ This is a code and deployment review, not a penetration test, payment-provider a
 - Add an accessible two-panel curtain transition for internal storefront page navigation.
 - Respect reduced-motion preferences and bypass external, hash-only, download, API and admin links.
 - Add a compact mobile navigation drawer and remove staff sign-in from the public navigation.
+- Extend the seven-language product finder with debounced minimum/maximum EUR price filters, using the existing server-side price filter.
 - Add the supplied TikTok, Instagram and Facebook links to the storefront footer.
 - Add a Gmail API OAuth mailer for verification and order messages. Email delivery remains inactive until the owner configures Gmail OAuth credentials in Vercel.
 - Send order-created notifications to active administrators and the customer. The customer message explicitly says order creation is not payment confirmation.
