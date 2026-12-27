@@ -15,7 +15,7 @@ Use accurate, narrow statements only. For example, after verifying the live depl
 - Admin login already calls the database-backed rate limiter.
 - Customer login previously had no corresponding rate limit; this branch adds IP- and email-bucket limits.
 - The database-backed rate limiter requires the `api_rate_limits` table created by migration 015. Apply and verify this migration before deploying this branch. If the table is missing, admin/customer login throttling cannot work.
-- The Vercel project Firewall was enabled for this project during this work. The active configuration reports generic attack, remote code execution, SQL injection and XSS detection groups in **log-only** mode. Log-only detection is not blocking and does not prove that attacks are prevented.
+- The Vercel project Firewall was enabled for this project during this work. The active configuration reports generic attack, remote code execution, SQL injection and XSS detection groups, plus bot protection, in **log-only** mode. Log-only detection is not blocking and does not prove that attacks are prevented.
 - Vercel rejected enabling its OWASP Core Ruleset with a 402 payment-required response because it is not available on the current plan. Further CRS changes were also rejected for that reason. No claim is made that OWASP managed protection is active.
 - MFA for administrator accounts is not implemented by this change and remains a required pre-production security task.
 - This repository is public. Secret scanning, push protection, Dependabot alert settings and private vulnerability reporting must be checked in GitHub repository settings; adding workflow/configuration files does not automatically enable every repository security feature.
