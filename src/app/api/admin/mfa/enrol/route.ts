@@ -126,7 +126,7 @@ export async function POST(request: NextRequest) {
         secret,
         otpauthUri: createTotpUri({ secret, accountName: String(admin.email) }),
         instructions: "Add this account to your authenticator app, then enter its current six-digit code to confirm setup.",
-      });
+      }, { headers: { "Cache-Control": "no-store" } });
     }
 
     if (action === "confirm") {
@@ -192,7 +192,7 @@ export async function POST(request: NextRequest) {
         enabled: true,
         recoveryCodes,
         message: "MFA is enabled. Save these recovery codes now; they will not be shown again.",
-      });
+      }, { headers: { "Cache-Control": "no-store" } });
     }
 
     return NextResponse.json({ error: "Unsupported MFA action." }, { status: 400 });
