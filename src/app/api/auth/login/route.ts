@@ -2,17 +2,18 @@ import { NextRequest, NextResponse } from "next/server";
 import { createCustomerSession, verifyPassword } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getClientAddress, isRateLimited } from "@/lib/rate-limit";
+import { readBoundedJson } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   try {
-    // Bound the request size before parsing untrusted JSON.
-    const contentLength = Number(request.headers.get("content-length") || 0);
-    if (contentLength > 8_192) {
-      return NextResponse.json({ error: "Invalid sign-in request." }, { status: 413 });
+    const parsed = await readBoundedJson(request, 8_192);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: "Invalid sign-in request." }, { status: parsed.status });
     }
+    const body = parsed.body;
 
     const address = getClientAddress(request);
     if (await isRateLimited(`customer-login:ip:${address}`, 30, 15 * 60)) {
@@ -22,7 +23,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
 
