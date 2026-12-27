@@ -215,7 +215,7 @@ test("PostgreSQL administrator session and MFA schema integration", { skip: !dat
     });
 
     await t.test("limits MFA challenge attempts to the schema's five-attempt ceiling", async () => {
-      const adminId = await insertAdmin("challenge@example.test");
+      const adminId = await insertAdmin("challenge-ceiling@example.test");
       await assert.rejects(
         client.query(
           "INSERT INTO admin_mfa_challenges (admin_user_id, token_hash, expires_at, attempts) VALUES ($1, $2, NOW() + INTERVAL '5 minutes', 6)",
