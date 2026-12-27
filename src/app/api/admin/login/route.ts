@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
       SELECT id, full_name, email, password_hash, role,
         mfa_enabled_at, mfa_secret_encrypted,
         (to_regclass('idx_admin_mfa_one_challenge_per_admin') IS NOT NULL) AS mfa_challenge_ready,
-        EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'admin_users' AND column_name = 'mfa_last_totp_step') AS mfa_replay_ready
+        EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = ANY(current_schemas(false)) AND table_name = 'admin_users' AND column_name = 'mfa_last_totp_step') AS mfa_replay_ready
       FROM admin_users
       WHERE email = ${email} AND status = 'active'
       LIMIT 1
