@@ -20,7 +20,7 @@ Scope: static source review of administrator and customer session handling, admi
 ## Gaps and limitations
 
 - Administrator login currently uses password-only authentication. No MFA enrollment, challenge, recovery-code, or enforcement flow was found.
-- Administrator session inventory and revoke-other-sessions APIs have now been added; there is not yet a corresponding administrator dashboard interface.
+- Administrator session inventory and revoke-other-sessions APIs have now been added, with an administrator dashboard Security tab.
 - Session rows do not currently record last activity, device/user-agent metadata, or an issuance IP. The eight-day expiry is absolute, not an idle timeout.
 - The current session lookup does not rotate the session token or extend expiry during use.
 - The client-address helper trusts platform/proxy headers. Its exact trust boundary must be verified against the deployed Vercel ingress behavior before changing header precedence or using the value for security decisions.
@@ -91,3 +91,7 @@ This review is documentation only. It does not change authentication behavior, s
 - The session policy suite now contains 25 tests (9 CSRF, 5 administrator policy, 7 session lifecycle, and 4 session inventory/revocation tests).
 - GitHub Actions run `52101666874` for commit `b2610d7bbaccdfeffc9cb93ec1f1df01134e7250` completed successfully: policy tests, dependency audit, TypeScript check, and Next.js production build all passed.
 - Limitations: tests use injected fake repositories; they do not prove live Neon database behaviour or deployed HTTP route behaviour. No session inventory UI, last-activity tracking, device/IP metadata, MFA, or production rollout has been added.
+
+
+- The administrator dashboard now includes a Security tab for all authenticated administrator roles. It shows the current session and other active sessions with creation and expiry timestamps, offers a refresh action, and confirms before revoking other sessions. It intentionally does not imply device/IP identification because those fields are not collected.
+- On dashboard commit `ef7cfd26e986936300e150c2ea9df5d26dd61c41`, GitHub Quality Checks and the quality gate completed successfully, including tests, dependency audit, TypeScript and production build. CodeQL analysis was still running at the last check.
