@@ -83,3 +83,68 @@ export async function recordAdminMfaFailure(challengeTokenHash: string): Promise
   `;
   return rows[0] ? Number(rows[0].attempts) : null;
 }
+
+/**
+ * Atomically consumes a one-time recovery code and login challenge, then
+ * creates the administrator session. Recovery-code hashes are never returned.
+ */
+export async function completeAdminRecoveryLogin(input: {
+  challengeTokenHash: string;
+  recoveryCodeHash: string;
+  sessionTokenHash: string;
+}): Promise<{ sessionId: string; adminId: string; expiresAt: string } | null> {
+  if (
+    !/^[a-f0-9]{64}$/i.test(input.challengeTokenHash) ||
+    !/^[a-f0-9]{64}$/i.test(input.recoveryCodeHash) ||
+    !/^[a-f0-9]{64}$/i.test(input.sessionTokenHash)
+  ) {
+    return null;
+  }
+
+  const sql = getDb();
+  const rows = await sql`
+    WITH candidate AS MATERIALIZED (
+      SELECT c.id AS challenge_id, c.admin_user_id
+      FROM admin_mfa_challenges c
+      INNER JOIN admin_users a ON a.id = c.admin_user_id
+      WHERE c.token_hash = ${input.challengeTokenHash}
+        AND c.expires_at > NOW()
+        AND c.attempts < 5
+        AND a.status = 'active'
+        AND a.mfa_enabled_at IS NOT NULL
+        AND a.mfa_secret_encrypted IS NOT NULL
+      FOR UPDATE OF c
+    ),
+    recovery_used AS (
+      UPDATE admin_mfa_recovery_codes r
+      SET used_at = NOW()
+      FROM candidate c
+      WHERE r.admin_user_id = c.admin_user_id
+        AND r.code_hash = ${input.recoveryCodeHash}
+        AND r.used_at IS NULL
+      RETURNING r.admin_user_id
+    ),
+    consumed AS (
+      DELETE FROM admin_mfa_challenges c
+      USING candidate candidate_row, recovery_used
+      WHERE c.id = candidate_row.challenge_id
+        AND c.admin_user_id = recovery_used.admin_user_id
+      RETURNING c.admin_user_id
+    ),
+    issued AS (
+      INSERT INTO auth_sessions (admin_user_id, token_hash, expires_at)
+      SELECT consumed.admin_user_id, ${input.sessionTokenHash}, NOW() + INTERVAL '8 days'
+      FROM consumed
+      RETURNING id, admin_user_id, expires_at
+    )
+    SELECT id, admin_user_id, expires_at FROM issued
+  `;
+
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    sessionId: String(row.id),
+    adminId: String(row.admin_user_id),
+    expiresAt: (row.expires_at instanceof Date ? row.expires_at : new Date(String(row.expires_at))).toISOString(),
+  };
+}
