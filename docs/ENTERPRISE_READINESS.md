@@ -21,7 +21,7 @@ This is a code and deployment review, not a penetration test, payment-provider a
 - Next.js storefront with product catalogue, product pages, cart, checkout and customer account routes.
 - Seven locale codes in the language provider, middleware, metadata and sitemap. Translation completeness still needs a page-by-page content review.
 - Stripe Checkout, payment status and webhook route code. Live activation still depends on the real Stripe account, keys, webhook registration and test evidence.
-- EUR product pricing and Spain/EU delivery form rules in the current checkout implementation; confirm the actual shipping countries, prices, delivery windows and returns policy before publishing them.
+- EUR product pricing is present, but the current order API accepts Spain only. Europe-wide shipping is not enabled yet. Confirm the supported destinations, carriers, shipping prices, delivery windows and returns policy before widening checkout or advertising Europe-wide delivery.
 - Database-backed expiring stock reservations and a release function in migration 009.
 - Database-backed API rate-limit storage in migration 010. Registration, admin login, appointment and contact endpoints already use rate limits; this work adds customer-login and admin-bootstrap limits.
 - Product SEO metadata, locale-aware metadata, sitemap, robots rules and a Google Shopping feed route.
