@@ -95,3 +95,13 @@ This review is documentation only. It does not change authentication behavior, s
 
 - The administrator dashboard now includes a Security tab for all authenticated administrator roles. It shows the current session and other active sessions with creation and expiry timestamps, offers a refresh action, and confirms before revoking other sessions. It intentionally does not imply device/IP identification because those fields are not collected.
 - On dashboard commit `ef7cfd26e986936300e150c2ea9df5d26dd61c41`, GitHub Quality Checks and the quality gate completed successfully, including tests, dependency audit, TypeScript and production build. CodeQL analysis was still running at the last check.
+
+
+## PostgreSQL-backed administrator security integration tests
+
+- Added `test/admin-auth-postgres.integration.test.mjs` using a dedicated PostgreSQL 16 service in both CI quality workflows.
+- The test creates an isolated temporary schema and minimal production-shaped administrator, customer, and session tables. It applies migration 019 twice to verify repeatability; it does not touch any deployed database.
+- Seven database-backed cases cover administrator session insert/lookup by token hash, suspended and expired session rejection conditions, admin-only logout deletion (without deleting customer sessions), revoking other sessions while preserving the current session and other administrators, owner uniqueness and one-owner-per-session constraints, one-time recovery-code consumption, and the MFA challenge attempt ceiling.
+- Added `pg` as a development-only dependency. CI sets `TEST_DATABASE_URL` to its ephemeral PostgreSQL service; local runs without that variable skip only the PostgreSQL integration group.
+- Verified on commit `03c008ddb2e06a06230752a1dc27d781387aebc9`: the policy and PostgreSQL integration tests, dependency audit, TypeScript check, Next.js production build, and CodeQL all passed.
+- Scope: these tests execute real PostgreSQL statements and migration 019 against an isolated test schema. They do not yet run the deployed Neon adapter or Next.js HTTP route handlers end-to-end. Production migrations remain unapplied.
