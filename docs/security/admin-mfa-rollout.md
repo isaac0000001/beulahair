@@ -42,6 +42,25 @@ Set the output as `ADMIN_MFA_ENCRYPTION_KEY` in the deployment platform's server
 
 ## Current implementation status
 
-The initial schema, TOTP cryptographic primitives, replay-protection schema, and a single-statement TOTP login completion operation are staged in the development branch. `src/lib/admin-mfa-login.ts` verifies the challenge is live and belongs to an active MFA-enabled administrator, advances the accepted TOTP counter, consumes the challenge, and inserts the eight-day session in one PostgreSQL statement. If any prerequisite fails, no session is returned; a failed insert rolls back the statement. The companion failure helper increments attempts only for live challenges below the five-attempt ceiling. A PostgreSQL concurrency test now exercises competing requests and verifies exactly one session is issued.
+The development branch now contains:
 
-The migrations are not applied to any production database. The atomic operation is not yet wired into administrator sign-in: password login remains unchanged. Challenge issuance/cookie handling, the verification route, MFA enrolment and recovery routes, UI, and end-to-end route tests remain outstanding. Do not enable MFA or claim it is active until those pieces are implemented, tested, and deployed with `ADMIN_MFA_ENCRYPTION_KEY` configured.
+- Migrations 019–021 for encrypted/pending TOTP secret fields, recovery-code hashes, short-lived challenges, TOTP replay protection, and one challenge per administrator.
+- TOTP generation/verification, AES-256-GCM secret encryption, and one-time recovery-code generation/hashing.
+- Reauthenticated enrolment in `src/app/api/admin/mfa/enrol/route.ts`. The administrator must re-enter their password to start and confirm setup. Confirmation atomically enables the encrypted secret, seeds the accepted TOTP counter, and stores ten recovery-code hashes. Raw recovery codes are returned once.
+- Password login that issues a five-minute HttpOnly challenge cookie instead of a session for MFA-enabled accounts.
+- `src/app/api/admin/mfa/verify/route.ts` for TOTP or recovery-code verification. The challenge cookie is HttpOnly, SameSite=Strict, scoped to the verification endpoint, and is cleared after successful or exhausted verification.
+- Atomic database operations in `src/lib/admin-mfa-login.ts`: TOTP acceptance advances the replay counter, consumes the challenge, and inserts the eight-day session in one statement; recovery login consumes the recovery code and challenge before inserting the session in one statement.
+- Administrator Security-tab enrolment UI and a two-step login UI with recovery-code fallback.
+- PostgreSQL integration tests for concurrent enrolment, challenge consumption, TOTP replay protection, and recovery-code use.
+
+MFA enrolment is gated on the dedicated `ADMIN_MFA_ENCRYPTION_KEY` and migration 021's unique challenge index. An enrolled administrator is never silently downgraded to password-only sign-in if the key or challenge index is unavailable.
+
+## Deployment and verification gates
+
+- The code is committed only to the development branch. No production database migrations have been run and no production deployment has been made.
+- Before deploying this code, apply migrations 019, 020, and 021 in order, after reviewing the production schema and taking a verified backup.
+- Configure `ADMIN_MFA_ENCRYPTION_KEY` as a server-only deployment secret before enabling enrolment. Back it up securely; loss of the key makes stored TOTP secrets unusable.
+- Verify the complete login, TOTP, recovery-code, expired-challenge, five-attempt lockout, suspended-account, and replay scenarios in a production-like environment.
+- Recovery codes are shown once only. There is currently no self-service MFA disable/reset or owner break-glass workflow. Do not force MFA for every administrator until those operational recovery paths are designed, reviewed, and tested.
+- CI for the current development commit must pass before treating this work as verified. Automated PostgreSQL integration tests are not a substitute for deployed end-to-end testing.
+- Do not enable MFA on any production administrator until migrations, environment secret, backups, recovery procedure, and deployment verification are all complete.
