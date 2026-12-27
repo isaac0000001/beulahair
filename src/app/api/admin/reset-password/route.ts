@@ -41,8 +41,26 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const passwordHash = await hashPassword(password);
     const sql = getDb();
+    const validTokens = await sql`
+      SELECT 1
+      FROM admin_password_resets r
+      INNER JOIN admin_users a ON a.id = r.admin_user_id
+      WHERE r.token_hash = ${tokenHash}
+        AND r.used_at IS NULL
+        AND r.expires_at > NOW()
+        AND a.status = 'active'
+      LIMIT 1
+    `;
+    if (!validTokens.length) {
+      return NextResponse.json(
+        { error: "This reset link is invalid, expired, or already used. Please request a new one." },
+        { status: 400 }
+      );
+    }
+
+    // Only spend password-hashing CPU after the high-entropy reset token is validated.
+    const passwordHash = await hashPassword(password);
 
     // Claim the token, change the password, and revoke sessions as one atomic statement.
     // Concurrent submissions cannot successfully reuse the same one-time token.
