@@ -226,7 +226,7 @@ test("PostgreSQL administrator session and MFA schema integration", { skip: !dat
     });
 
     await t.test("limits MFA challenge attempts to five", async () => {
-      const adminId = await insertAdmin("challenge@example.test");
+      const adminId = await insertAdmin("challenge-attempts@example.test");
       const tokenHash = "5".repeat(64);
       await client.query("INSERT INTO admin_mfa_challenges (admin_user_id, token_hash, expires_at) VALUES ($1, $2, NOW() + INTERVAL '5 minutes')", [adminId, tokenHash]);
       const increment = "UPDATE admin_mfa_challenges SET attempts = attempts + 1 WHERE token_hash = $1 AND expires_at > NOW() AND attempts < 5 RETURNING attempts";
@@ -255,6 +255,56 @@ test("PostgreSQL administrator session and MFA schema integration", { skip: !dat
       assert.equal(stale.rowCount, 0);
       const nextStep = await client.query(updateStep, [adminId, acceptedStep + 1]);
       assert.equal(nextStep.rowCount, 1);
+    });
+
+    await t.test("allows only one concurrent acceptance of a TOTP time step", async () => {
+      const adminId = await insertAdmin("totp-concurrent@example.test");
+      const contender = new Client({ connectionString: databaseUrl });
+      await contender.connect();
+      try {
+        await contender.query(`SET search_path TO "${schema}"`);
+        const step = "58000001";
+        const updateStep = (db) => db.query(`
+          UPDATE admin_users
+          SET mfa_last_totp_step = $2
+          WHERE id = $1 AND status = 'active'
+            AND (mfa_last_totp_step IS NULL OR mfa_last_totp_step < $2)
+          RETURNING id
+        `, [adminId, step]);
+        const outcomes = await Promise.all([updateStep(client), updateStep(contender)]);
+        assert.deepEqual(outcomes.map(result => result.rowCount).sort(), [0, 1]);
+        const replay = await client.query(
+          "UPDATE admin_users SET mfa_last_totp_step = $2 WHERE id = $1 AND (mfa_last_totp_step IS NULL OR mfa_last_totp_step < $2) RETURNING id",
+          [adminId, step],
+        );
+        assert.equal(replay.rowCount, 0);
+      } finally {
+        await contender.end();
+      }
+    });
+
+    await t.test("consumes a login challenge only once under concurrent requests", async () => {
+      const adminId = await insertAdmin("challenge-concurrent@example.test");
+      const tokenHash = "8".repeat(64);
+      await client.query(
+        "INSERT INTO admin_mfa_challenges (admin_user_id, token_hash, expires_at) VALUES ($1, $2, NOW() + INTERVAL '5 minutes')",
+        [adminId, tokenHash],
+      );
+      const contender = new Client({ connectionString: databaseUrl });
+      await contender.connect();
+      try {
+        await contender.query(`SET search_path TO "${schema}"`);
+        const consume = (db) => db.query(`
+          DELETE FROM admin_mfa_challenges
+          WHERE token_hash = $1 AND admin_user_id = $2
+            AND expires_at > NOW() AND attempts < 5
+          RETURNING admin_user_id
+        `, [tokenHash, adminId]);
+        const outcomes = await Promise.all([consume(client), consume(contender)]);
+        assert.deepEqual(outcomes.map(result => result.rowCount).sort(), [0, 1]);
+      } finally {
+        await contender.end();
+      }
     });
 
   } finally {
