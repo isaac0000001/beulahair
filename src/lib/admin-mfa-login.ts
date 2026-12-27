@@ -33,7 +33,7 @@ export async function completeAdminTotpLogin(input: {
         AND a.status = 'active'
         AND a.mfa_enabled_at IS NOT NULL
         AND a.mfa_secret_encrypted IS NOT NULL
-      FOR UPDATE OF c
+      FOR UPDATE OF c, a
     ),
     advanced AS (
       UPDATE admin_users a
@@ -114,7 +114,7 @@ export async function completeAdminRecoveryLogin(input: {
         AND a.status = 'active'
         AND a.mfa_enabled_at IS NOT NULL
         AND a.mfa_secret_encrypted IS NOT NULL
-      FOR UPDATE OF c
+      FOR UPDATE OF c, a
     ),
     recovery_used AS (
       UPDATE admin_mfa_recovery_codes r
@@ -137,6 +137,9 @@ export async function completeAdminRecoveryLogin(input: {
       SET last_login_at = NOW()
       FROM consumed
       WHERE a.id = consumed.admin_user_id
+        AND a.status = 'active'
+        AND a.mfa_enabled_at IS NOT NULL
+        AND a.mfa_secret_encrypted IS NOT NULL
       RETURNING a.id
     ),
     issued AS (
