@@ -18,6 +18,13 @@ function encodeHeader(value: string) {
   return "=?UTF-8?B?" + Buffer.from(safe, "utf8").toString("base64") + "?=";
 }
 
+function encodeMimeBody(value: string) {
+  return Buffer.from(value, "utf8").toString("base64").replace(/.{1,76}/g, "function encodeHeader(value: string) {
+  const safe = value.replace(/[\r\n]/g, " ").trim();
+  return "=?UTF-8?B?" + Buffer.from(safe, "utf8").toString("base64") + "?=";
+}\r\n").trimEnd();
+}
+
 async function getGmailAccessToken() {
   const clientId = process.env.GMAIL_CLIENT_ID;
   const clientSecret = process.env.GMAIL_CLIENT_SECRET;
@@ -91,12 +98,12 @@ export async function sendGmailMessage(message: GmailMessage) {
     "--" + boundary,
     'Content-Type: text/plain; charset="UTF-8"',
     "Content-Transfer-Encoding: base64",
-    Buffer.from(message.text, "utf8").toString("base64"),
+    encodeMimeBody(message.text),
     "",
     "--" + boundary,
     'Content-Type: text/html; charset="UTF-8"',
     "Content-Transfer-Encoding: base64",
-    Buffer.from(message.html, "utf8").toString("base64"),
+    encodeMimeBody(message.html),
     "",
     "--" + boundary + "--",
     "",
