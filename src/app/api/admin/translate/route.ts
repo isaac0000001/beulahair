@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/admin-auth";
 import { isRateLimited } from "@/lib/rate-limit";
+import { readBoundedJson } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,11 +28,11 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const contentLength = Number(request.headers.get("content-length") || 0);
-    if (contentLength > 16_384) {
-      return NextResponse.json({ error: "Translation request is too large." }, { status: 413 });
+    const parsed = await readBoundedJson(request, 16_384);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: "Translation request is invalid or too large." }, { status: parsed.status });
     }
-    const body = await request.json();
+    const body = parsed.body;
     const name = typeof body.name === "string" ? body.name.trim() : "";
     const description = typeof body.description === "string" ? body.description.trim() : "";
     if ((!name && !description) || name.length > 180 || description.length > 4500) {
