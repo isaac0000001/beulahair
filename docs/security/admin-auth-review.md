@@ -1,0 +1,43 @@
+# Administrator authentication review
+
+Review date: 2026-12-27
+Reviewed branch: `beulahairs-next16-upgrade-dec-2026`
+Scope: static source review of administrator and customer session handling, administrator login, authorization checks, and database session schema.
+
+## Current controls observed
+
+- Administrator passwords are verified using the application's scrypt password-hash format.
+- Administrator login uses database-backed rate limits keyed by hashed IP and email buckets.
+- Administrator session tokens are generated from 32 random bytes. Only SHA-256 token hashes are stored in `auth_sessions`.
+- Administrator session cookies are HttpOnly, SameSite=Lax, path-wide, and Secure in production.
+- Administrator sessions have an eight-day absolute expiry.
+- Session lookup checks that the administrator account remains active.
+- Logout deletes the current administrator session record and expires the browser cookie.
+- The session table enforces that each row belongs to exactly one customer or administrator.
+- Operational administrator API routes reviewed use `getCurrentAdmin`; administrator creation is restricted to the owner role.
+- Unsafe API mutations are subject to same-origin Origin and Fetch Metadata checks in `src/proxy.ts`, except the Stripe webhook and stock-release cron endpoints, which use their own authentication.
+
+## Gaps and limitations
+
+- Administrator login currently uses password-only authentication. No MFA enrollment, challenge, recovery-code, or enforcement flow was found.
+- There is no administrator-facing list of active sessions or revoke-other-sessions control.
+- Session rows do not currently record last activity, device/user-agent metadata, or an issuance IP. The eight-day expiry is absolute, not an idle timeout.
+- The current session lookup does not rotate the session token or extend expiry during use.
+- The client-address helper trusts platform/proxy headers. Its exact trust boundary must be verified against the deployed Vercel ingress behavior before changing header precedence or using the value for security decisions.
+- No dedicated automated test suite was found in the repository tree during this review. Existing CI checks pass, but a successful build and CodeQL scan do not replace runtime authorization, CSRF, or session tests.
+- Static inspection does not establish that every authorization boundary has been tested against a live database and deployed runtime.
+
+## Safe implementation sequence
+
+1. Add automated tests for session lookup, suspended-admin rejection, owner-only administrator management, logout revocation, and cross-origin mutation rejection.
+2. Introduce MFA as an opt-in enrollment flow first. Use TOTP secrets encrypted at rest with a dedicated, independently generated key held in the deployment secret store. Do not store plaintext TOTP secrets or derive encryption keys from the database URL or public configuration.
+3. Provide one-time recovery codes stored only as salted/hashed verifiers, with single-use transactional consumption and a documented recovery process.
+4. Add a staged MFA enforcement policy. Do not force-enable it for existing administrators until enrollment and recovery have been tested and the owner has confirmed readiness.
+5. Add session inventory and owner/admin-appropriate revocation controls. Preserve the current session until a replacement session is confirmed, to avoid accidental lockout.
+6. Add last-activity tracking and a configurable idle timeout only after evaluating the database write overhead and user experience.
+7. Verify Vercel's trusted client-IP header behavior with authoritative platform documentation and deployed request observations before changing `getClientAddress`.
+8. Run migrations only after a restorable backup and staging verification. Never apply these changes directly to production as part of this review.
+
+## Deployment status
+
+This review is documentation only. It does not change authentication behavior, session expiry, administrator roles, payment behavior, customer accounts, inventory, database schema, or production deployment. No migration was executed.
