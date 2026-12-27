@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/admin-auth";
 import { hashPassword } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { readBoundedJson } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,7 +33,11 @@ export async function POST(request: NextRequest) {
     const owner = await requireOwner();
     if (!owner) return NextResponse.json({ error: "Owner access is required." }, { status: 403 });
 
-    const body = await request.json();
+    const parsed = await readBoundedJson(request, 8_192);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: "Invalid administrator details." }, { status: parsed.status });
+    }
+    const body = parsed.body;
     const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
