@@ -42,6 +42,12 @@ This document supersedes the earlier audit below, which described an obsolete Sp
 
 These are source-code changes. They are not evidence that the corresponding database migrations, payment account, email delivery, preview deployment or customer journeys are live and working.
 
+## Repository governance
+
+- GitHub reports `protected: false` for every listed repository branch, including `main` and `google-merchant-feed-dec-2026`; the repository rulesets endpoint currently returns an empty list. No branch protection or repository ruleset is therefore verified as active.
+- Enable protection for `main` and the production branch before any production merge: require pull requests, at least one independent approval where practical, dismissal of stale approvals, required successful quality/security checks, and block force pushes and branch deletion. Keep emergency bypass limited to named administrators and document its use.
+- The connected GitHub integration cannot read the detailed branch-protection endpoint (403), so verify the saved settings directly in GitHub after configuration. Do not treat this source-level review as proof of repository governance.
+
 ## Database release prerequisites
 
 Before deploying code that reads or writes the new fields:
