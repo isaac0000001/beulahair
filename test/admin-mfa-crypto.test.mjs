@@ -16,6 +16,11 @@ test("decodes RFC 4648 base32 secret", () => {
   assert.equal(decodeBase32("JBSWY3DPEHPK3PXP").toString("hex"), "48656c6c6f21deadbeef");
 });
 
+test("matches the RFC 6238 SHA-1 six-digit reference vector", () => {
+  const secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+  assert.equal(createTotpCode(secret, 59_000), "287082");
+});
+
 test("generates valid random base32 secrets", () => {
   const secret = generateTotpSecret();
   assert.match(secret, /^[A-Z2-7]{32}$/);
