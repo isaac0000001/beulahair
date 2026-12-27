@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/admin-auth";
 import { getDb } from "@/lib/db";
@@ -13,7 +12,7 @@ import {
   hashRecoveryCode,
 } from "@/lib/admin-mfa-crypto.mjs";
 import { readBoundedJson } from "@/lib/request-body";
-import { getClientAddress, isRateLimited } from "@/lib/rate-limit";
+import { isRateLimited } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,10 +23,6 @@ function encryptionKey() {
     throw new Error("Administrator MFA is not configured on this deployment.");
   }
   return key;
-}
-
-function digest(value: string) {
-  return createHash("sha256").update(value).digest("hex");
 }
 
 async function loadAdmin(adminId: string) {
@@ -44,6 +39,7 @@ async function loadAdmin(adminId: string) {
 
 export async function GET() {
   try {
+    encryptionKey();
     const session = await getCurrentAdmin();
     if (!session) return NextResponse.json({ error: "Administrator sign-in required." }, { status: 401 });
     const admin = await loadAdmin(String(session.id));
