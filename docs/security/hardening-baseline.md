@@ -37,13 +37,16 @@ Apply all three migrations to the correct Neon database after taking a restorabl
 Migration 015 creates the database-backed rate-limit table. Migration 016 creates the administrator password-reset token table and ensures the single-owner constraint exists. Migration 017 creates newsletter subscriber storage. Verify:
 
 ```sql
-SELECT to_regclass('public.api_rate_limits') AS rate_limit_table;
+SELECT
+  to_regclass('public.api_rate_limits') AS rate_limit_table,
+  to_regclass('public.admin_password_resets') AS admin_password_resets_table,
+  to_regclass('public.newsletter_subscribers') AS newsletter_table;
 SELECT indexname
 FROM pg_indexes
-WHERE tablename = 'api_rate_limits';
+WHERE tablename IN ('api_rate_limits', 'admin_password_resets', 'newsletter_subscribers');
 ```
 
-Expected table result: `api_rate_limits`. Do not deploy rate-limited login code until the table exists.
+Expected: all three `to_regclass` values are non-null. Do not deploy the security branch until all three tables exist.
 
 Expired bucket cleanup can be performed periodically:
 
@@ -70,8 +73,8 @@ This removes only expired throttling metadata, not customer or commerce data.
 
 - Keep this work on its security branch and review via pull request.
 - Do not merge, deploy production, change payment providers, or enable live payments as part of this security branch.
-- Preserve existing Stripe, checkout, order, inventory, customer and admin business logic except the explicit customer-login rate limit.
-- Apply migrations 015 and 016 before deploying the security changes.
+- Preserve existing Stripe, checkout, order, inventory, customer and admin business logic except the explicitly documented rate limits, CSRF checks and reset-flow hardening.
+- Apply migrations 015, 016 and 017 before deploying the security changes.
 - Validate normal login, failed login, 429 throttling, admin login, customer registration, cart, checkout, Stripe test-mode payment, webhook handling and order status after deployment.
 - Start WAF rules in log/monitor mode where supported. Move to challenge/deny only after reviewing false positives and confirming that real customers and payment callbacks are not disrupted.
 - A passing build is not a penetration test or a security certification.
