@@ -13,7 +13,7 @@ Use accurate, narrow statements only. For example, after verifying the live depl
 - Session cookies are HttpOnly, SameSite=Lax and Secure in production.
 - Response headers include nosniff, frame denial, Referrer-Policy, Permissions-Policy, HSTS, and this branch adds cross-domain policy and DNS-prefetch controls.
 - Admin login already calls the database-backed rate limiter.
-- Customer login previously had no corresponding rate limit; this branch adds IP- and email-bucket limits.
+- Customer login previously had no corresponding rate limit; this branch adds IP- and email-bucket limits. Customer registration also enforces an 8 KiB request-size ceiling, and verification-email resends are limited by IP in addition to the existing per-account one-minute cooldown.
 - Administrator password-reset requests are rate-limited by IP and email, and use a generic response for known and unknown administrator addresses.
 - Administrator reset confirmation is rate-limited by IP and token digest; token claiming, password replacement and session revocation are performed atomically.
 - First-administrator bootstrap now has an IP limit and constant-time comparison for the bootstrap secret.
