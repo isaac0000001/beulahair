@@ -31,7 +31,7 @@ async function loadAdmin(adminId: string) {
     SELECT id, email, password_hash, status, mfa_enabled_at,
       mfa_pending_secret_encrypted,
       (to_regclass('idx_admin_mfa_one_challenge_per_admin') IS NOT NULL) AS challenge_ready,
-      EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'admin_users' AND column_name = 'mfa_last_totp_step') AS replay_ready
+      EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = ANY(current_schemas(false)) AND table_name = 'admin_users' AND column_name = 'mfa_last_totp_step') AS replay_ready
     FROM admin_users
     WHERE id = ${adminId}::uuid
     LIMIT 1
