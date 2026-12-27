@@ -175,6 +175,11 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
         body: JSON.stringify({
           nameEn: form.nameEn, nameEs: form.nameEs, descriptionEn: form.descriptionEn,
           descriptionEs: form.descriptionEs, category: form.category,
+          name_fr: form.name_fr, description_fr: form.description_fr,
+          name_de: form.name_de, description_de: form.description_de,
+          name_it: form.name_it, description_it: form.description_it,
+          name_pt: form.name_pt, description_pt: form.description_pt,
+          name_nl: form.name_nl, description_nl: form.description_nl,
           seo_title_en: form.seo_title_en,
           seo_description_en: form.seo_description_en,
           seo_image_alt_en: form.seo_image_alt_en,
