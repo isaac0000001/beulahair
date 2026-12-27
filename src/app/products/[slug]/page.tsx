@@ -119,5 +119,9 @@ export default async function ProductPage({ params }: PageProps) {
     name_nl: product.name_nl || "", description_nl: product.description_nl || "",
     category: product.category, price_eur: price, stock_quantity: Number(product.stock_quantity),
     image_url: product.image_url, seo_image_alt: product.seo_image_alt,
+    seo_image_alt_en: product.seo_image_alt_en, seo_image_alt_es: product.seo_image_alt_es,
+    seo_image_alt_fr: product.seo_image_alt_fr, seo_image_alt_de: product.seo_image_alt_de,
+    seo_image_alt_it: product.seo_image_alt_it, seo_image_alt_pt: product.seo_image_alt_pt,
+    seo_image_alt_nl: product.seo_image_alt_nl,
   }} structuredData={jsonLd} />;
 }
