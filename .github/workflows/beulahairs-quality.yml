@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - beulahairs-localization-quality-dec-2026
-      - beulahairs-security-hardening-pr14-dec-2026
   pull_request:
     branches:
       - beulahairs-localization-quality-dec-2026
@@ -19,7 +18,7 @@ concurrency:
 
 jobs:
   verify:
-    name: TypeScript and Next.js production build
+    name: Dependency audit, TypeScript and Next.js production build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
