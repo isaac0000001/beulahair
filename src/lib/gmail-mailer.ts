@@ -67,7 +67,13 @@ export async function sendGmailMessage(message: GmailMessage) {
     return false;
   }
 
-  const accessToken = await getGmailAccessToken();
+  let accessToken: string | null = null;
+  try {
+    accessToken = await getGmailAccessToken();
+  } catch (error) {
+    console.error("Beulahairs Gmail OAuth request failed:", error);
+    return false;
+  }
   if (!accessToken) {
     console.warn("Beulahairs email was not sent: Gmail OAuth is not configured or token refresh failed.");
     return false;
