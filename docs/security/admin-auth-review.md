@@ -20,7 +20,7 @@ Scope: static source review of administrator and customer session handling, admi
 ## Gaps and limitations
 
 - Administrator login currently uses password-only authentication. No MFA enrollment, challenge, recovery-code, or enforcement flow was found.
-- There is no administrator-facing list of active sessions or revoke-other-sessions control.
+- Administrator session inventory and revoke-other-sessions APIs have now been added; there is not yet a corresponding administrator dashboard interface.
 - Session rows do not currently record last activity, device/user-agent metadata, or an issuance IP. The eight-day expiry is absolute, not an idle timeout.
 - The current session lookup does not rotate the session token or extend expiry during use.
 - The client-address helper trusts platform/proxy headers. Its exact trust boundary must be verified against the deployed Vercel ingress behavior before changing header precedence or using the value for security decisions.
@@ -80,3 +80,14 @@ This review is documentation only. It does not change authentication behavior, s
 - The administrator-management route now uses the shared gate with the explicit `owner` policy before querying or inserting administrator records.
 - Automated tests cover unauthenticated requests, ordinary administrator access, owner-only denial, owner approval, unsupported-policy fail-closed behaviour, and session lookup failures.
 - These are authorization-gate unit tests. They do not invoke Next.js route handlers, connect to Neon, or prove database permissions; route-level HTTP and database integration tests remain outstanding.
+
+
+## Administrator session inventory and revocation
+
+- Added authenticated `GET /api/admin/sessions` to list up to 50 unexpired sessions belonging only to the currently authenticated administrator. The response contains the session ID, creation time, expiry time, and a current-session indicator; it never returns raw tokens or token hashes.
+- Added authenticated `DELETE /api/admin/sessions` to revoke all other sessions belonging to that same administrator while preserving the current session. The database delete is constrained by both the authenticated administrator ID and the current session's token hash.
+- Reused the existing `auth_sessions` schema; no migration or production database change is required.
+- Extracted the inventory/revocation orchestration into a dependency-injected service and added four unit tests for scoped listing, missing-auth short-circuiting, scoped revocation, and missing-auth revocation prevention.
+- The session policy suite now contains 25 tests (9 CSRF, 5 administrator policy, 7 session lifecycle, and 4 session inventory/revocation tests).
+- GitHub Actions run `52101666874` for commit `b2610d7bbaccdfeffc9cb93ec1f1df01134e7250` completed successfully: policy tests, dependency audit, TypeScript check, and Next.js production build all passed.
+- Limitations: tests use injected fake repositories; they do not prove live Neon database behaviour or deployed HTTP route behaviour. No session inventory UI, last-activity tracking, device/IP metadata, MFA, or production rollout has been added.
