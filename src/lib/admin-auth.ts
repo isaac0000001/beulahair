@@ -12,15 +12,16 @@ function digest(token: string) {
 }
 
 function repository() {
-  const sql = getDb();
   return {
     async insertSession(input: { adminId: string; tokenHash: string; expiresAt: Date }) {
+      const sql = getDb();
       await sql`
         INSERT INTO auth_sessions (admin_user_id, token_hash, expires_at)
         VALUES (${input.adminId}::uuid, ${input.tokenHash}, ${input.expiresAt.toISOString()}::timestamptz)
       `;
     },
     async findAdminSession(tokenHash: string) {
+      const sql = getDb();
       const rows = await sql`
         SELECT a.id, a.full_name, a.email, a.role, a.status, s.expires_at
         FROM auth_sessions s
@@ -32,6 +33,7 @@ function repository() {
       return rows[0] ?? null;
     },
     async deleteAdminSession(tokenHash: string) {
+      const sql = getDb();
       await sql`DELETE FROM auth_sessions WHERE token_hash = ${tokenHash} AND admin_user_id IS NOT NULL`;
     },
   };
