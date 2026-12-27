@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/admin-auth";
+import { getAuthorizedAdmin } from "@/lib/admin-route-authorization.mjs";
 import { getDb } from "@/lib/db";
 
 export const runtime = "nodejs";
@@ -7,7 +8,7 @@ export const dynamic = "force-dynamic";
 type Context = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: NextRequest, context: Context) {
-  const admin = await getCurrentAdmin();
+  const admin = await getAuthorizedAdmin({ getCurrentAdmin });
   if (!admin) return NextResponse.json({ error: "Administrator sign-in required." }, { status: 401 });
   const { id } = await context.params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
