@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHash, randomBytes } from "node:crypto";
 import { getDb } from "@/lib/db";
 import { getClientAddress, isRateLimited } from "@/lib/rate-limit";
+import { readBoundedJson } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,12 +24,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const contentLength = Number(request.headers.get("content-length") || 0);
-    if (contentLength > 8_192) {
-      return NextResponse.json({ error: "Invalid password-reset request." }, { status: 413 });
+    const parsed = await readBoundedJson(request, 8_192);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: "Invalid password-reset request." }, { status: parsed.status });
     }
-
-    const body = await request.json();
+    const body = parsed.body;
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
