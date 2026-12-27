@@ -74,15 +74,17 @@ export async function sendOrderNotification(order: OrderNotification) {
     ". Total: " + money(order.total) + ". Current payment status: " + order.paymentStatus +
     ". This confirms order creation only, not payment. We will send another update when payment has been verified.";
 
-  const adminSent = order.recipients.length
-    ? await sendGmailMessage({ to: order.recipients, subject: "New Beulahairs order " + order.orderNumber, html: adminHtml, text: adminText })
-    : false;
-  const customerSent = await sendGmailMessage({
-    to: order.customerEmail,
-    subject: "We received your Beulahairs order " + order.orderNumber,
-    html: customerHtml,
-    text: customerText,
-  });
+  const [adminSent, customerSent] = await Promise.all([
+    order.recipients.length
+      ? sendGmailMessage({ to: order.recipients, subject: "New Beulahairs order " + order.orderNumber, html: adminHtml, text: adminText })
+      : Promise.resolve(false),
+    sendGmailMessage({
+      to: order.customerEmail,
+      subject: "We received your Beulahairs order " + order.orderNumber,
+      html: customerHtml,
+      text: customerText,
+    }),
+  ]);
 
   return { adminSent, customerSent };
 }
