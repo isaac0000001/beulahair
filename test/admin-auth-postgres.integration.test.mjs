@@ -390,6 +390,63 @@ test("PostgreSQL administrator session and MFA schema integration", { skip: !dat
       assert.equal(persisted.rows[0].sessions, 1);
     });
 
+    await t.test("enables MFA and creates all recovery-code hashes atomically once", async () => {
+      const adminId = await insertAdmin("mfa-enrol-atomic@example.test");
+      const pendingSecret = "test-pending-encrypted-secret";
+      await client.query(
+        "UPDATE admin_users SET mfa_pending_secret_encrypted = $2 WHERE id = $1",
+        [adminId, pendingSecret],
+      );
+      const hashes = Array.from({ length: 10 }, (_, index) => String(index + 1).padStart(64, "0"));
+      const matchedStep = 58000003;
+      const confirm = (db) => db.query(`
+        WITH enabled AS (
+          UPDATE admin_users
+          SET mfa_secret_encrypted = mfa_pending_secret_encrypted,
+              mfa_pending_secret_encrypted = NULL,
+              mfa_enabled_at = NOW(),
+              mfa_last_totp_step = $3
+          WHERE id = $1
+            AND status = 'active'
+            AND mfa_enabled_at IS NULL
+            AND mfa_pending_secret_encrypted = $2
+          RETURNING id
+        ),
+        recovery AS (
+          INSERT INTO admin_mfa_recovery_codes (admin_user_id, code_hash)
+          SELECT enabled.id, hashes.code_hash
+          FROM enabled
+          CROSS JOIN LATERAL jsonb_array_elements_text($4::jsonb) AS hashes(code_hash)
+          RETURNING id
+        )
+        SELECT enabled.id, COUNT(recovery.id)::int AS recovery_count
+        FROM enabled LEFT JOIN recovery ON TRUE
+        GROUP BY enabled.id
+      `, [adminId, pendingSecret, matchedStep, JSON.stringify(hashes)]);
+
+      const contender = new Client({ connectionString: databaseUrl });
+      await contender.connect();
+      try {
+        await contender.query(`SET search_path TO "${schema}"`);
+        const outcomes = await Promise.all([confirm(client), confirm(contender)]);
+        assert.deepEqual(outcomes.map(result => result.rowCount).sort(), [0, 1]);
+        assert.equal(Number(outcomes.find(result => result.rowCount === 1).rows[0].recovery_count), 10);
+      } finally {
+        await contender.end();
+      }
+
+      const persisted = await client.query(`
+        SELECT mfa_enabled_at, mfa_secret_encrypted, mfa_pending_secret_encrypted, mfa_last_totp_step,
+          (SELECT COUNT(*)::int FROM admin_mfa_recovery_codes WHERE admin_user_id = $1) AS recovery_count
+        FROM admin_users WHERE id = $1
+      `, [adminId]);
+      assert.ok(persisted.rows[0].mfa_enabled_at);
+      assert.equal(persisted.rows[0].mfa_secret_encrypted, pendingSecret);
+      assert.equal(persisted.rows[0].mfa_pending_secret_encrypted, null);
+      assert.equal(Number(persisted.rows[0].mfa_last_totp_step), matchedStep);
+      assert.equal(persisted.rows[0].recovery_count, 10);
+    });
+
   } finally {
     await client.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`).catch(() => {});
     await client.end();
