@@ -378,8 +378,8 @@ test("PostgreSQL administrator session and MFA schema integration", { skip: !dat
       try {
         await contender.query(`SET search_path TO "${schema}"`);
         const outcomes = await Promise.all([
-          atomicLogin(client, challengeHash, "b".repeat(64)),
-          atomicLogin(contender, challengeHash, "c".repeat(64)),
+          atomicLogin(client, challengeHash, "e".repeat(64)),
+          atomicLogin(contender, challengeHash, "f".repeat(64)),
         ]);
         assert.deepEqual(outcomes.map(result => result.rowCount).sort(), [0, 1]);
       } finally {
@@ -458,7 +458,7 @@ test("PostgreSQL administrator session and MFA schema integration", { skip: !dat
       const adminId = await insertAdmin("recovery-login-atomic@example.test");
       const challengeHash = "a".repeat(64);
       const recoveryHash = "b".repeat(64);
-      const sessionHash = "c".repeat(64);
+      const sessionHash = "g".repeat(64);
       await client.query(
         "UPDATE admin_users SET mfa_enabled_at = NOW(), mfa_secret_encrypted = 'test-encrypted-secret' WHERE id = $1",
         [adminId],
@@ -515,7 +515,7 @@ test("PostgreSQL administrator session and MFA schema integration", { skip: !dat
         await contender.query(`SET search_path TO "${schema}"`);
         const outcomes = await Promise.all([
           recoveryLogin(client, sessionHash),
-          recoveryLogin(contender, "d".repeat(64)),
+          recoveryLogin(contender, "h".repeat(64)),
         ]);
         assert.deepEqual(outcomes.map(result => result.rowCount).sort(), [0, 1]);
       } finally {
