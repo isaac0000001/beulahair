@@ -9,6 +9,10 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   try {
+    const contentLength = Number(request.headers.get("content-length") || 0);
+    if (contentLength > 8_192) {
+      return NextResponse.json({ error: "Registration request is too large." }, { status: 413 });
+    }
     const address = getClientAddress(request);
     if (await isRateLimited(`customer-register:ip:${address}`, 20, 60 * 60)) {
       return NextResponse.json(
