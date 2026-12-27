@@ -17,7 +17,7 @@ Use accurate, narrow statements only. For example, after verifying the live depl
 - Administrator password-reset requests are rate-limited by IP and email, and use a generic response for known and unknown administrator addresses.
 - Administrator reset confirmation is rate-limited by IP and token digest; token claiming, password replacement and session revocation are performed atomically.
 - First-administrator bootstrap now has an IP limit and constant-time comparison for the bootstrap secret.
-- Newsletter signups are rate-limited by IP and email, and newsletter table creation is moved into migration 017.
+- Newsletter signups are rate-limited by IP and email, and newsletter table creation is moved into migration 016.
 - Administrator translation requests are rate-limited per administrator to reduce misuse of the external translation service.
 - Middleware now rejects cross-site browser mutations and enforces exact same-origin checks for state-changing API requests when an Origin header is present. The Stripe webhook is exempt from browser Origin matching because it uses Stripe's timestamped HMAC signature verification; it still rejects browser Fetch Metadata marked cross-site.
 - The database-backed rate limiter and its cleanup function already exist in migration 010 (`010_durable_api_rate_limits.sql`). Verify that migration 010 has been applied before deploying this branch; without its `api_rate_limits` table, login and API throttling cannot work.
