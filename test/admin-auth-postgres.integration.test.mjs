@@ -53,6 +53,13 @@ test("PostgreSQL administrator session and MFA schema integration", { skip: !dat
     await client.query(migration);
     await client.query(migration); // Verify the foundation migration is repeatable.
 
+    const replayMigration = await readFile(
+      new URL("../database/migrations/020_admin_mfa_totp_replay_protection.sql", import.meta.url),
+      "utf8",
+    );
+    await client.query(replayMigration);
+    await client.query(replayMigration); // Verify replay protection migration is repeatable.
+
     const insertAdmin = async (email, role = "admin", status = "active") => {
       const result = await client.query(
         "INSERT INTO admin_users (full_name, email, role, status) VALUES ($1, $2, $3, $4) RETURNING id",
@@ -217,6 +224,39 @@ test("PostgreSQL administrator session and MFA schema integration", { skip: !dat
         /admin_mfa_challenges_attempts_check|check constraint/i,
       );
     });
+
+    await t.test("limits MFA challenge attempts to five", async () => {
+      const adminId = await insertAdmin("challenge@example.test");
+      const tokenHash = "5".repeat(64);
+      await client.query("INSERT INTO admin_mfa_challenges (admin_user_id, token_hash, expires_at) VALUES ($1, $2, NOW() + INTERVAL '5 minutes')", [adminId, tokenHash]);
+      const increment = "UPDATE admin_mfa_challenges SET attempts = attempts + 1 WHERE token_hash = $1 AND expires_at > NOW() AND attempts < 5 RETURNING attempts";
+      for (let attempt = 1; attempt <= 5; attempt += 1) {
+        const result = await client.query(increment, [tokenHash]);
+        assert.equal(result.rows[0].attempts, attempt);
+      }
+      const locked = await client.query(increment, [tokenHash]);
+      assert.equal(locked.rowCount, 0);
+      await assert.rejects(
+        client.query("INSERT INTO admin_mfa_challenges (admin_user_id, token_hash, expires_at, attempts) VALUES ($1, $2, NOW() + INTERVAL '5 minutes', 6)", [adminId, "6".repeat(64)]),
+        /admin_mfa_challenges_attempts_check|check constraint/i,
+      );
+    });
+
+    await t.test("accepts each TOTP time step only once and rejects older steps", async () => {
+      const adminId = await insertAdmin("totp-replay@example.test");
+      const acceptedStep = 58_000_000;
+      const updateStep = "UPDATE admin_users SET mfa_last_totp_step = $2 WHERE id = $1 AND status = 'active' AND (mfa_last_totp_step IS NULL OR mfa_last_totp_step < $2) RETURNING mfa_last_totp_step";
+      const first = await client.query(updateStep, [adminId, acceptedStep]);
+      assert.equal(first.rowCount, 1);
+      assert.equal(Number(first.rows[0].mfa_last_totp_step), acceptedStep);
+      const replay = await client.query(updateStep, [adminId, acceptedStep]);
+      assert.equal(replay.rowCount, 0);
+      const stale = await client.query(updateStep, [adminId, acceptedStep - 1]);
+      assert.equal(stale.rowCount, 0);
+      const nextStep = await client.query(updateStep, [adminId, acceptedStep + 1]);
+      assert.equal(nextStep.rowCount, 1);
+    });
+
   } finally {
     await client.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`).catch(() => {});
     await client.end();
