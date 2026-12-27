@@ -3,12 +3,19 @@ import { verifyPassword } from "@/lib/auth";
 import { createAdminSession } from "@/lib/admin-auth";
 import { getDb } from "@/lib/db";
 import { getClientAddress, isRateLimited } from "@/lib/rate-limit";
+import { readBoundedJson } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   try {
+    const parsed = await readBoundedJson(request, 8_192);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: "Invalid sign-in request." }, { status: parsed.status });
+    }
+    const body = parsed.body;
+
     const address = getClientAddress(request);
     if (await isRateLimited(`admin-login:ip:${address}`, 20, 15 * 60)) {
       return NextResponse.json(
@@ -17,7 +24,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
 
