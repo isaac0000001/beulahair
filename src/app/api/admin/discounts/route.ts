@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/admin-auth";
 import { getDb } from "@/lib/db";
+import { readBoundedJson } from "@/lib/request-body";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,11 @@ export async function POST(request: NextRequest) {
   const admin = await getCurrentAdmin();
   if (!admin) return NextResponse.json({ error: "Administrator sign-in required." }, { status: 401 });
   try {
-    const body = await request.json();
+    const parsed = await readBoundedJson(request, 8_192);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: "Invalid discount request." }, { status: parsed.status });
+    }
+    const body = parsed.body;
     const code = typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
     const type = body.type === "fixed" ? "fixed" : body.type === "percentage" ? "percentage" : "";
     const value = Number(body.value);
