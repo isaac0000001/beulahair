@@ -28,5 +28,5 @@ UPDATE products
 SET seo_title_es = COALESCE(seo_title_es, seo_title),
     seo_description_es = COALESCE(seo_description_es, seo_description),
     seo_image_alt_es = COALESCE(seo_image_alt_es, seo_image_alt),
-    seo_title_en = COALESCE(seo_title_en, name_en || ' | Beulahairs'),
-    seo_image_alt_en = COALESCE(seo_image_alt_en, name_en);
+    seo_title_en = COALESCE(seo_title_en, LEFT(name_en || ' | Beulahairs', 180)),
+    seo_image_alt_en = COALESCE(seo_image_alt_en, LEFT(name_en, 180));
