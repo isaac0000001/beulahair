@@ -4,6 +4,7 @@ const languages = ["en", "es", "fr", "de", "it", "pt", "nl"] as const;
 type Language = (typeof languages)[number];
 
 const publicExactPaths = new Set(["/", "/shop", "/about", "/services", "/appointments", "/contact", "/faq"]);
+const unsafeMethods = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 function isPublicPath(path: string) {
   return publicExactPaths.has(path) || path.startsWith("/products/");
@@ -13,8 +14,41 @@ function localePath(language: Language, pathname: string) {
   return `/${language}${pathname === "/" ? "" : pathname}`;
 }
 
+function rejectCrossOriginMutation(request: NextRequest) {
+  if (!unsafeMethods.has(request.method.toUpperCase())) return null;
+
+  // Fetch Metadata catches cross-site browser requests even if Origin is absent.
+  if (request.headers.get("sec-fetch-site")?.toLowerCase() === "cross-site") {
+    return NextResponse.json({ error: "Cross-site requests are not allowed." }, { status: 403 });
+  }
+
+  // Stripe authenticates its webhook with the Stripe-Signature HMAC instead.
+  // All other browser-originated mutations must match this exact site origin.
+  if (request.nextUrl.pathname !== "/api/payments/stripe/webhook") {
+    const origin = request.headers.get("origin");
+    if (origin) {
+      try {
+        if (new URL(origin).origin !== request.nextUrl.origin) {
+          return NextResponse.json({ error: "Request origin is not allowed." }, { status: 403 });
+        }
+      } catch {
+        return NextResponse.json({ error: "Request origin is not allowed." }, { status: 403 });
+      }
+    }
+  }
+
+  return null;
+}
+
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+
+  // API routes do not participate in locale rewriting. Cookie-authenticated
+  // state changes receive a same-origin / Fetch Metadata CSRF check.
+  if (pathname.startsWith("/api/")) {
+    return rejectCrossOriginMutation(request) ?? NextResponse.next();
+  }
+
   const firstSegment = pathname.split("/")[1];
 
   if (languages.includes(firstSegment as Language)) {
@@ -58,5 +92,8 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)"],
+  matcher: [
+    "/api/:path*",
+    "/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)",
+  ],
 };
