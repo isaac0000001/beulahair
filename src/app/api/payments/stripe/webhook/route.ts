@@ -111,6 +111,28 @@ export async function POST(request: NextRequest) {
       webhookEventId = prior.id;
     }
 
+    // Atomically claim this event so concurrent Stripe deliveries cannot
+    // process the same event simultaneously. Expired leases allow recovery
+    // when a worker crashes; Stripe receives a retryable response meanwhile.
+    const claimed = await sql`
+      UPDATE payment_webhook_events
+      SET processing_status = 'processing',
+          processing_started_at = NOW(),
+          processing_attempts = processing_attempts + 1
+      WHERE id = ${webhookEventId}::uuid
+        AND (
+          processing_status IN ('received', 'failed')
+          OR (processing_status = 'processing' AND processing_started_at < NOW() - INTERVAL '5 minutes')
+        )
+      RETURNING id
+    `;
+    if (!claimed.length) {
+      return NextResponse.json(
+        { error: "Stripe event is already being processed. Please retry." },
+        { status: 503, headers: { "Retry-After": "60" } }
+      );
+    }
+
     const payments = await sql`
       SELECT p.id, p.order_id, p.provider_reference, p.amount, p.currency, p.status,
         o.order_number
@@ -122,7 +144,7 @@ export async function POST(request: NextRequest) {
     `;
     const payment = payments[0];
     if (!payment) {
-      await sql`UPDATE payment_webhook_events SET processing_status = 'ignored', processed_at = NOW() WHERE id = ${webhookEventId}::uuid`;
+      await sql`UPDATE payment_webhook_events SET processing_status = 'ignored', processed_at = NOW(), processing_started_at = NULL WHERE id = ${webhookEventId}::uuid`;
       return NextResponse.json({ received: true, ignored: true });
     }
 
@@ -131,7 +153,7 @@ export async function POST(request: NextRequest) {
     const orderNumber = typeof metadata.order_number === "string" ? metadata.order_number : "";
     if (!Number.isSafeInteger(amount) || amount !== Math.round(Number(payment.amount) * 100) ||
         currency !== "EUR" || orderNumber !== String(payment.order_number) || !session.id.startsWith("cs_")) {
-      await sql`UPDATE payment_webhook_events SET processing_status = 'failed' WHERE id = ${webhookEventId}::uuid`;
+      await sql`UPDATE payment_webhook_events SET processing_status = 'failed', processing_started_at = NULL WHERE id = ${webhookEventId}::uuid`;
       return NextResponse.json({ error: "Stripe session amount, currency, or order reference mismatch." }, { status: 409 });
     }
 
@@ -165,7 +187,7 @@ export async function POST(request: NextRequest) {
       `;
     }
 
-    await sql`UPDATE payment_webhook_events SET processing_status = 'processed', processed_at = NOW() WHERE id = ${webhookEventId}::uuid`;
+    await sql`UPDATE payment_webhook_events SET processing_status = 'processed', processed_at = NOW(), processing_started_at = NULL WHERE id = ${webhookEventId}::uuid`;
     return NextResponse.json({ received: true });
   } catch {
     return NextResponse.json({ error: "Stripe event could not be processed. Please retry." }, { status: 503 });
