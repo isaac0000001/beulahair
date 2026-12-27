@@ -29,7 +29,7 @@ export function generateTotpSecret() {
 }
 
 export function decodeBase32(input) {
-  const normalized = input.toUpperCase().replace(/=+$/g, "").replace(/\\s/g, "");
+  const normalized = input.toUpperCase().replace(/=+$/g, "").replace(/\s/g, "");
   if (!normalized || !/^[A-Z2-7]+$/.test(normalized)) throw new Error("Invalid TOTP secret.");
   let bits = 0;
   let value = 0;
@@ -56,7 +56,7 @@ export function createTotpCode(secret, timeMs = Date.now()) {
 }
 
 export function verifyTotpCode(secret, suppliedCode, timeMs = Date.now(), window = 1) {
-  if (!/^\\d{6}$/.test(suppliedCode) || !Number.isInteger(window) || window < 0 || window > 2) return false;
+  if (!/^\d{6}$/.test(suppliedCode) || !Number.isInteger(window) || window < 0 || window > 2) return false;
   const supplied = Buffer.from(suppliedCode);
   for (let offset = -window; offset <= window; offset += 1) {
     const expected = Buffer.from(createTotpCode(secret, timeMs + offset * STEP_SECONDS * 1000));
@@ -103,7 +103,7 @@ export function createRecoveryCodes(count = 10) {
 }
 
 export function hashRecoveryCode(code) {
-  const normalized = String(code).replace(/[-\\s]/g, "").toUpperCase();
+  const normalized = String(code).replace(/[-\s]/g, "").toUpperCase();
   if (!/^[A-F0-9]{20}$/.test(normalized)) return null;
   return createHash("sha256").update(normalized).digest("hex");
 }
