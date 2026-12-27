@@ -7,6 +7,7 @@ import {
   decodeBase32,
   decryptTotpSecret,
   encryptTotpSecret,
+  findMatchingTotpStep,
   generateTotpSecret,
   hashRecoveryCode,
   verifyTotpCode,
@@ -35,6 +36,19 @@ test("creates and verifies a six-digit time-based code", () => {
   assert.equal(verifyTotpCode(secret, code, now), true);
   assert.equal(verifyTotpCode(secret, code, now + 180_000, 1), false);
   assert.equal(verifyTotpCode(secret, "abcdef", now), false);
+});
+
+test("returns the matched TOTP step for atomic replay prevention", () => {
+  const secret = "JBSWY3DPEHPK3PXP";
+  const now = 1_700_000_000_000;
+  const currentStep = Math.floor(now / 1000 / 30);
+  const previousCode = createTotpCode(secret, (currentStep - 1) * 30_000);
+  assert.equal(findMatchingTotpStep(secret, previousCode, now, 1), currentStep - 1);
+  assert.equal(findMatchingTotpStep(secret, previousCode, now, 0), null);
+  assert.equal(findMatchingTotpStep(secret, "12345", now, 1), null);
+  assert.equal(findMatchingTotpStep(secret, 123456, now, 1), null);
+  assert.equal(findMatchingTotpStep(secret, "123456", now, -1), null);
+  assert.equal(findMatchingTotpStep(secret, "123456", Number.NaN, 1), null);
 });
 
 test("allows the configured adjacent time window", () => {
