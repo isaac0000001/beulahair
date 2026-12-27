@@ -59,6 +59,16 @@ This review is documentation only. It does not change authentication behavior, s
 - `getCurrentAdmin` now checks the returned administrator status and expiry through `isAdminSessionUsable`; the SQL query still excludes expired sessions using the database clock, and suspended accounts are rejected by the shared policy.
 - The administrator-management route now calls `canManageAdministrators`, preserving owner-only access.
 - Added five tests for active/unexpired sessions, suspended administrators, expired sessions, invalid expiry/status, and owner-only management.
-- The combined CSRF and administrator policy suite now has 14 tests.
+- The combined CSRF, administrator policy, and administrator session-service suite now has 21 tests.
 - On code commit `76aa78edb1a721fd6647715acb08139ea8c27f91`, the quality gate (tests, dependency audit, TypeScript, production build) and quality checks completed successfully. CodeQL was still running at the last status check.
 - These are policy-level tests. Database-backed session creation, logout revocation, and route-level authorization integration tests remain outstanding; no claim is made that those flows are fully tested.
+
+
+## Administrator session lifecycle service
+
+- Extracted session creation, lookup, and logout orchestration into `src/lib/admin-session-service.mjs`; the production TypeScript module supplies the existing Neon SQL repository, Node cryptographic token/hash functions, and Next.js cookie store.
+- The service preserves the existing eight-day absolute session lifetime, SHA-256-only database token storage, HttpOnly/SameSite=Lax cookie, Secure in production, active-admin requirement, database-side expiry filter, and logout deletion of the current administrator session.
+- Database access remains lazy: a missing cookie does not trigger a database query, and logout without a cookie still expires the browser cookie without attempting a database delete.
+- Added seven service-contract tests using a fake repository and cookie store: session insert/hash/cookie properties, insert failure behaviour, hashed lookup and public-field filtering, absent-cookie short-circuit, suspended/expired rejection, logout revocation and cookie expiry, and logout without a token.
+- The suite contains 21 tests. GitHub Actions reported all 21 tests passing, dependency audit with zero vulnerabilities, and TypeScript passing on commit `1d4dece7522a39a9bf9525789464d9a20dc8f754`; CodeQL also passed. The separate quality-gate workflow was still pending at the last status check.
+- Scope limitation: the session-service tests use a fake repository. They do not connect to a live Neon database or exercise deployed HTTP routes. Real database integration tests remain outstanding.
