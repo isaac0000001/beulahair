@@ -220,12 +220,12 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
       descriptionEs: seoSuggestions.descriptionEs || current.descriptionEs,
       seoTitle: seoSuggestions.seoTitle || current.seoTitle,
       seoDescription: seoSuggestions.metaDescriptionEs || current.seoDescription,
-      seoDescriptionEn: seoSuggestions.metaDescriptionEn || current.seoDescriptionEn,
+      seoDescriptionEn: seoSuggestions.seo_description_en || seoSuggestions.metaDescriptionEn || current.seoDescriptionEn,
       seoFocusKeyword: seoSuggestions.primaryKeyword || current.seoFocusKeyword,
       seoKeywords: [...(seoSuggestions.secondaryKeywords || []), ...(seoSuggestions.longTailKeywords || [])].join(", ") || current.seoKeywords,
       seoImageAlt: seoSuggestions.imageAltEs || current.seoImageAlt,
       seo_title_en: seoSuggestions.seo_title_en || current.seo_title_en,
-      seo_description_en: seoSuggestions.seo_description_en || current.seo_description_en,
+      seo_description_en: seoSuggestions.seo_description_en || seoSuggestions.metaDescriptionEn || current.seo_description_en,
       seo_image_alt_en: seoSuggestions.seo_image_alt_en || current.seo_image_alt_en,
       seo_title_es: seoSuggestions.seo_title_es || current.seo_title_es,
       seo_description_es: seoSuggestions.seo_description_es || current.seo_description_es,
@@ -452,7 +452,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
                   </div>}
                   <label className="block text-sm font-semibold">SEO title<input maxLength={180} value={form.seoTitle} onChange={e => setForm({...form,seoTitle:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Optional — generated from product name if blank" /></label>
                   <label className="block text-sm font-semibold">Spanish meta description<textarea maxLength={160} rows={2} value={form.seoDescription} onChange={e => setForm({...form,seoDescription:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Optional — generated from product description if blank" /></label>
-                  <label className="block text-sm font-semibold">English meta description (optional)<textarea maxLength={160} rows={2} value={form.seoDescriptionEn} onChange={e => setForm({...form,seoDescriptionEn:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
+                  <label className="block text-sm font-semibold">English meta description (optional)<textarea maxLength={160} rows={2} value={form.seoDescriptionEn} onChange={e => setForm({...form,seoDescriptionEn:e.target.value,seo_description_en:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
                   <label className="block text-sm font-semibold">Primary focus keyword<input maxLength={160} value={form.seoFocusKeyword} onChange={e => setForm({...form,seoFocusKeyword:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
                   <label className="block text-sm font-semibold">Related keywords (comma-separated)<textarea maxLength={1200} rows={2} value={form.seoKeywords} onChange={e => setForm({...form,seoKeywords:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
                   <label className="block text-sm font-semibold">Spanish product image alt text<input maxLength={180} value={form.seoImageAlt} onChange={e => setForm({...form,seoImageAlt:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>

@@ -55,6 +55,7 @@ export async function POST(request: NextRequest) {
       acc[`seo_image_alt_${lang}`] = typeof body[`seo_image_alt_${lang}`] === "string" ? body[`seo_image_alt_${lang}`].trim().slice(0, 180) || null : null;
       return acc;
     }, {});
+    localizedSeo["seo_description_en"] = localizedSeo["seo_description_en"] || (typeof body.seoDescriptionEn === "string" ? body.seoDescriptionEn.trim().slice(0, 160) || null : null);
     const category = typeof body.category === "string" ? body.category : "";
     const priceEUR = Number(body.priceEUR);
     const stock = Number(body.stock);
