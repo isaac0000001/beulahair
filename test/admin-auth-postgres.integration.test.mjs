@@ -378,8 +378,8 @@ test("PostgreSQL administrator session and MFA schema integration", { skip: !dat
       try {
         await contender.query(`SET search_path TO "${schema}"`);
         const outcomes = await Promise.all([
-          atomicLogin(client, challengeHash, "e".repeat(64)),
-          atomicLogin(contender, challengeHash, "f".repeat(64)),
+          atomicLogin(client, challengeHash, "9".repeat(64)),
+          atomicLogin(contender, challengeHash, "0".repeat(64)),
         ]);
         assert.deepEqual(outcomes.map(result => result.rowCount).sort(), [0, 1]);
       } finally {
