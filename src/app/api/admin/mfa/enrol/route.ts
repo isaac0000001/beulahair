@@ -30,7 +30,8 @@ async function loadAdmin(adminId: string) {
   const rows = await sql`
     SELECT id, email, password_hash, status, mfa_enabled_at,
       mfa_pending_secret_encrypted,
-      (to_regclass('idx_admin_mfa_one_challenge_per_admin') IS NOT NULL) AS challenge_ready
+      (to_regclass('idx_admin_mfa_one_challenge_per_admin') IS NOT NULL) AS challenge_ready,
+      EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'admin_users' AND column_name = 'mfa_last_totp_step') AS replay_ready
     FROM admin_users
     WHERE id = ${adminId}::uuid
     LIMIT 1
@@ -47,7 +48,7 @@ export async function GET() {
     if (!admin || admin.status !== "active") {
       return NextResponse.json({ error: "Administrator account is unavailable." }, { status: 403 });
     }
-    if (admin.challenge_ready !== true) {
+    if (admin.challenge_ready !== true || admin.replay_ready !== true) {
       return NextResponse.json({ available: false, enabled: false, pending: false, message: "MFA setup is awaiting a required database migration." }, { status: 503 });
     }
     return NextResponse.json({
