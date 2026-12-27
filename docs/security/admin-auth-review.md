@@ -33,8 +33,7 @@ A PostgreSQL 16 integration test suite runs in both active quality workflows usi
 
 The integration suite does not use the production database. Local runs without `TEST_DATABASE_URL` skip the PostgreSQL integration group.
 
-Latest fully verified code commit: `03c008ddb2e06a06230752a1dc27d781387aebc9`.
-The policy tests, PostgreSQL integration tests, dependency audit, TypeScript check, Next.js production build, and CodeQL all passed on that code commit. A subsequent documentation-only commit updates this review.
+Latest fully verified development commit: `cd963e23c85db5e641c027feeb5ae7b0cf1df736` (27 December 2026). GitHub Quality Checks, the quality gate, dependency audit, security policy tests, TypeScript, Next.js production build, and CodeQL all passed for this exact commit. Its Vercel preview deployment is READY. This verifies the source build and automated checks, not production runtime behaviour.
 
 ## MFA foundation and rollout status
 
@@ -42,17 +41,19 @@ The policy tests, PostgreSQL integration tests, dependency audit, TypeScript che
 - TOTP and recovery-code cryptographic primitives are implemented and unit-tested.
 - TOTP secrets use AES-256-GCM and require a dedicated 32-byte `ADMIN_MFA_ENCRYPTION_KEY` held only in server-side deployment configuration.
 - Recovery codes are high-entropy random values; only their SHA-256 hashes are stored.
-- **MFA is not yet integrated into administrator login or enrollment.** Existing administrators remain on the existing password-only flow.
-- Migration 019 has only been exercised against an isolated CI schema. It has not been applied to any production database.
-- Do not enable or enforce MFA until enrollment, login challenge, recovery, concurrency, and account-recovery flows have end-to-end tests and the deployment secret is configured and backed up.
+- MFA enrollment, password reauthentication, TOTP login challenge, one-time recovery codes, replay protection, attempt limits, and atomic session creation are now implemented on the development branch.
+- MFA is opt-in per administrator; existing password-only administrators are not silently forced into MFA. Enrolled accounts fail closed if required migrations or the dedicated encryption key are unavailable.
+- Migrations 019, 020 and 021 have been tested in isolated CI schemas but have not been applied to production. The presence and secure backup of `ADMIN_MFA_ENCRYPTION_KEY` in the intended deployment environment still require verification.
+- Do not enroll production administrators or enforce MFA globally until migrations, secret configuration/backup, a tested break-glass recovery procedure, and deployed end-to-end scenarios are complete.
 
 ## Remaining security work
 
-1. Complete end-to-end tests for the actual Next.js administrator routes and Neon adapter, in addition to the PostgreSQL SQL integration tests.
-2. Implement opt-in MFA enrollment, confirmation, login challenge, and recovery with atomic single-use semantics.
-3. Add administrator session last-activity tracking only after evaluating database write overhead and idle-timeout behaviour.
-4. Verify Vercel's trusted client-IP header behaviour before changing proxy-header precedence or relying on IP metadata for security decisions.
-5. Configure repository branch protection and required CI checks before production merges.
+1. Complete deployed end-to-end tests for the actual Next.js administrator routes and Neon adapter, including MFA enrollment, TOTP, recovery, expiry, lockout, replay, suspended accounts, and session revocation.
+2. Verify the dedicated MFA encryption key is configured and backed up securely in the intended Vercel environment; design and test owner break-glass and MFA reset procedures before global enforcement.
+3. Apply migrations 019–021 only after a verified database backup and schema review; confirm prerequisite migrations and the exact target database first.
+4. Add administrator session last-activity tracking only after evaluating database write overhead and idle-timeout behaviour.
+5. Verify Vercel's trusted client-IP header behaviour before changing proxy-header precedence or relying on IP metadata for security decisions.
+6. Configure repository branch protection and required CI checks before production merges.
 
 ## Production boundaries
 
