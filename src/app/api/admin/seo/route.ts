@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/admin-auth";
 import { isRateLimited } from "@/lib/rate-limit";
+import { readBoundedJson } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -92,7 +93,11 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const body = await request.json();
+    const parsedBody = await readBoundedJson(request, 50_000);
+    if (!parsedBody.ok) {
+      return NextResponse.json({ error: "SEO research request is invalid or too large." }, { status: parsedBody.status });
+    }
+    const body = parsedBody.body;
     const nameEn = cleanString(body.nameEn, 180);
     const nameEs = cleanString(body.nameEs, 180);
     const descriptionEn = cleanString(body.descriptionEn, 2500);
