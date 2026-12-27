@@ -21,7 +21,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
+    const rawBody = await request.text();
+    if (Buffer.byteLength(rawBody, "utf8") > 8_192) {
+      return NextResponse.json({ error: "Registration request is too large." }, { status: 413 });
+    }
+    const body = JSON.parse(rawBody);
     const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";

@@ -17,30 +17,40 @@ function localePath(language: Language, pathname: string) {
 function rejectCrossOriginMutation(request: NextRequest) {
   if (!unsafeMethods.has(request.method.toUpperCase())) return null;
 
-  // Fetch Metadata catches cross-site browser requests even if Origin is absent.
+  // These server-to-server endpoints use their own authentication:
+  // Stripe's timestamped HMAC signature and the cron bearer secret.
+  const path = request.nextUrl.pathname;
+  if (
+    path === "/api/payments/stripe/webhook" ||
+    path === "/api/cron/release-stock-reservations"
+  ) {
+    return null;
+  }
+
   if (request.headers.get("sec-fetch-site")?.toLowerCase() === "cross-site") {
     return NextResponse.json({ error: "Cross-site requests are not allowed." }, { status: 403 });
   }
 
-  // Stripe authenticates its webhook with the Stripe-Signature HMAC instead.
-  // All other browser-originated mutations must match this exact site origin.
-  if (request.nextUrl.pathname !== "/api/payments/stripe/webhook") {
-    const origin = request.headers.get("origin");
-    if (origin) {
-      try {
-        if (new URL(origin).origin !== request.nextUrl.origin) {
-          return NextResponse.json({ error: "Request origin is not allowed." }, { status: 403 });
-        }
-      } catch {
-        return NextResponse.json({ error: "Request origin is not allowed." }, { status: 403 });
-      }
+  // Browser mutations must carry an exact same-origin Origin header.
+  // Reject missing Origin as well as malformed or cross-origin values;
+  // otherwise a request without Origin could bypass the origin comparison.
+  const origin = request.headers.get("origin");
+  if (!origin) {
+    return NextResponse.json({ error: "Request origin is required." }, { status: 403 });
+  }
+
+  try {
+    if (new URL(origin).origin !== request.nextUrl.origin) {
+      return NextResponse.json({ error: "Request origin is not allowed." }, { status: 403 });
     }
+  } catch {
+    return NextResponse.json({ error: "Request origin is not allowed." }, { status: 403 });
   }
 
   return null;
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   // API routes do not participate in locale rewriting. Cookie-authenticated

@@ -7,7 +7,7 @@ import { Eye, EyeOff } from "lucide-react";
 type Product = {
   id: string; slug: string; name_en: string; name_es: string;
   description_en: string; description_es: string; name_fr: string; description_fr: string; name_de: string; description_de: string; name_it: string; description_it: string; name_pt: string; description_pt: string; name_nl: string; description_nl: string; category: string;
-  seo_title?: string; seo_description?: string; seo_description_en?: string; seo_focus_keyword?: string; seo_keywords?: string; seo_image_alt?: string;
+  seo_title?: string; seo_description?: string; seo_focus_keyword?: string; seo_keywords?: string; seo_image_alt?: string; seo_title_en?: string; seo_description_en?: string; seo_image_alt_en?: string; seo_title_es?: string; seo_description_es?: string; seo_image_alt_es?: string; seo_title_fr?: string; seo_description_fr?: string; seo_image_alt_fr?: string; seo_title_de?: string; seo_description_de?: string; seo_image_alt_de?: string; seo_title_it?: string; seo_description_it?: string; seo_image_alt_it?: string; seo_title_pt?: string; seo_description_pt?: string; seo_image_alt_pt?: string; seo_title_nl?: string; seo_description_nl?: string; seo_image_alt_nl?: string;
   price_eur: string | number;
   stock_quantity: number; reserved_stock?: number; available_stock?: number; image_url: string | null; is_active: boolean; is_featured: boolean;
 };
@@ -16,7 +16,7 @@ const blank = {
   nameEn: "", nameEs: "", descriptionEn: "", descriptionEs: "", name_fr: "", description_fr: "", name_de: "", description_de: "", name_it: "", description_it: "", name_pt: "", description_pt: "", name_nl: "", description_nl: "",
   category: "wigs", priceEUR: "", stock: "0", imageUrl: "",
   isActive: true, isFeatured: false,
-  seoTitle: "", seoDescription: "", seoDescriptionEn: "", seoFocusKeyword: "", seoKeywords: "", seoImageAlt: "",
+  seoTitle: "", seoDescription: "", seoDescriptionEn: "", seoFocusKeyword: "", seoKeywords: "", seoImageAlt: "", seo_title_en: "", seo_description_en: "", seo_image_alt_en: "", seo_title_es: "", seo_description_es: "", seo_image_alt_es: "", seo_title_fr: "", seo_description_fr: "", seo_image_alt_fr: "", seo_title_de: "", seo_description_de: "", seo_image_alt_de: "", seo_title_it: "", seo_description_it: "", seo_image_alt_it: "", seo_title_pt: "", seo_description_pt: "", seo_image_alt_pt: "", seo_title_nl: "", seo_description_nl: "", seo_image_alt_nl: "",
 };
 
 export default function AdminDashboard({ admin }: { admin: { full_name: string; email: string; role: string } }) {
@@ -120,7 +120,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
       imageUrl: product.image_url || "", isActive: product.is_active, isFeatured: product.is_featured,
       seoTitle: product.seo_title || "", seoDescription: product.seo_description || "", seoDescriptionEn: product.seo_description_en || "",
       seoFocusKeyword: product.seo_focus_keyword || "", seoKeywords: product.seo_keywords || "",
-      seoImageAlt: product.seo_image_alt || "",
+      seoImageAlt: product.seo_image_alt || "", seo_title_en: product.seo_title_en || "", seo_description_en: product.seo_description_en || "", seo_image_alt_en: product.seo_image_alt_en || "", seo_title_es: product.seo_title_es || "", seo_description_es: product.seo_description_es || "", seo_image_alt_es: product.seo_image_alt_es || "", seo_title_fr: product.seo_title_fr || "", seo_description_fr: product.seo_description_fr || "", seo_image_alt_fr: product.seo_image_alt_fr || "", seo_title_de: product.seo_title_de || "", seo_description_de: product.seo_description_de || "", seo_image_alt_de: product.seo_image_alt_de || "", seo_title_it: product.seo_title_it || "", seo_description_it: product.seo_description_it || "", seo_image_alt_it: product.seo_image_alt_it || "", seo_title_pt: product.seo_title_pt || "", seo_description_pt: product.seo_description_pt || "", seo_image_alt_pt: product.seo_image_alt_pt || "", seo_title_nl: product.seo_title_nl || "", seo_description_nl: product.seo_description_nl || "", seo_image_alt_nl: product.seo_image_alt_nl || "",
     });
     setSeoSuggestions(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -175,6 +175,32 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
         body: JSON.stringify({
           nameEn: form.nameEn, nameEs: form.nameEs, descriptionEn: form.descriptionEn,
           descriptionEs: form.descriptionEs, category: form.category,
+          name_fr: form.name_fr, description_fr: form.description_fr,
+          name_de: form.name_de, description_de: form.description_de,
+          name_it: form.name_it, description_it: form.description_it,
+          name_pt: form.name_pt, description_pt: form.description_pt,
+          name_nl: form.name_nl, description_nl: form.description_nl,
+          seo_title_en: form.seo_title_en,
+          seo_description_en: form.seo_description_en,
+          seo_image_alt_en: form.seo_image_alt_en,
+          seo_title_es: form.seo_title_es,
+          seo_description_es: form.seo_description_es,
+          seo_image_alt_es: form.seo_image_alt_es,
+          seo_title_fr: form.seo_title_fr,
+          seo_description_fr: form.seo_description_fr,
+          seo_image_alt_fr: form.seo_image_alt_fr,
+          seo_title_de: form.seo_title_de,
+          seo_description_de: form.seo_description_de,
+          seo_image_alt_de: form.seo_image_alt_de,
+          seo_title_it: form.seo_title_it,
+          seo_description_it: form.seo_description_it,
+          seo_image_alt_it: form.seo_image_alt_it,
+          seo_title_pt: form.seo_title_pt,
+          seo_description_pt: form.seo_description_pt,
+          seo_image_alt_pt: form.seo_image_alt_pt,
+          seo_title_nl: form.seo_title_nl,
+          seo_description_nl: form.seo_description_nl,
+          seo_image_alt_nl: form.seo_image_alt_nl,
         }),
       });
       const data = await response.json();
@@ -194,10 +220,31 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
       descriptionEs: seoSuggestions.descriptionEs || current.descriptionEs,
       seoTitle: seoSuggestions.seoTitle || current.seoTitle,
       seoDescription: seoSuggestions.metaDescriptionEs || current.seoDescription,
-      seoDescriptionEn: seoSuggestions.metaDescriptionEn || current.seoDescriptionEn,
+      seoDescriptionEn: seoSuggestions.seo_description_en || seoSuggestions.metaDescriptionEn || current.seoDescriptionEn,
       seoFocusKeyword: seoSuggestions.primaryKeyword || current.seoFocusKeyword,
       seoKeywords: [...(seoSuggestions.secondaryKeywords || []), ...(seoSuggestions.longTailKeywords || [])].join(", ") || current.seoKeywords,
       seoImageAlt: seoSuggestions.imageAltEs || current.seoImageAlt,
+      seo_title_en: seoSuggestions.seo_title_en || current.seo_title_en,
+      seo_description_en: seoSuggestions.seo_description_en || seoSuggestions.metaDescriptionEn || current.seo_description_en,
+      seo_image_alt_en: seoSuggestions.seo_image_alt_en || current.seo_image_alt_en,
+      seo_title_es: seoSuggestions.seo_title_es || current.seo_title_es,
+      seo_description_es: seoSuggestions.seo_description_es || current.seo_description_es,
+      seo_image_alt_es: seoSuggestions.seo_image_alt_es || current.seo_image_alt_es,
+      seo_title_fr: seoSuggestions.seo_title_fr || current.seo_title_fr,
+      seo_description_fr: seoSuggestions.seo_description_fr || current.seo_description_fr,
+      seo_image_alt_fr: seoSuggestions.seo_image_alt_fr || current.seo_image_alt_fr,
+      seo_title_de: seoSuggestions.seo_title_de || current.seo_title_de,
+      seo_description_de: seoSuggestions.seo_description_de || current.seo_description_de,
+      seo_image_alt_de: seoSuggestions.seo_image_alt_de || current.seo_image_alt_de,
+      seo_title_it: seoSuggestions.seo_title_it || current.seo_title_it,
+      seo_description_it: seoSuggestions.seo_description_it || current.seo_description_it,
+      seo_image_alt_it: seoSuggestions.seo_image_alt_it || current.seo_image_alt_it,
+      seo_title_pt: seoSuggestions.seo_title_pt || current.seo_title_pt,
+      seo_description_pt: seoSuggestions.seo_description_pt || current.seo_description_pt,
+      seo_image_alt_pt: seoSuggestions.seo_image_alt_pt || current.seo_image_alt_pt,
+      seo_title_nl: seoSuggestions.seo_title_nl || current.seo_title_nl,
+      seo_description_nl: seoSuggestions.seo_description_nl || current.seo_description_nl,
+      seo_image_alt_nl: seoSuggestions.seo_image_alt_nl || current.seo_image_alt_nl,
     }));
     setNotice("Suggestions copied into the editable product fields. Review them before saving.");
   }
@@ -334,6 +381,19 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
                 <label className="block text-sm font-semibold">Description in English<textarea aria-label="Description in English" placeholder="Describe the product in English" value={form.descriptionEn} onChange={e => setForm({...form,descriptionEn:e.target.value})} onBlur={() => void translateOnBlur("description")} className="w-full rounded-lg border p-3" rows={3} />
                 </label><div className="flex flex-wrap items-center justify-between gap-2"><label className="block text-sm font-semibold">Description in Spanish</label><button type="button" disabled={translating} onClick={translateProductFields} className="rounded-lg border border-[#C6A15B] px-3 py-2 text-xs font-semibold text-[#542536] disabled:opacity-50">{translating ? "Translating…" : "Fill Spanish translation"}</button></div><textarea aria-label="Description in Spanish" placeholder="Describe el producto en español" value={form.descriptionEs} onChange={e => setForm({...form,descriptionEs:e.target.value})} className="w-full rounded-lg border p-3" rows={3} />
                 <details className="rounded-xl border border-[#D8E9B6] bg-[#FBFDF7] p-4">
+                  <summary className="cursor-pointer text-sm font-semibold text-[#30451F]">Localized SEO metadata · 7 languages</summary>
+                  <p className="mt-2 text-xs text-gray-600">Add a separate search title, meta description and image alternative text for each language. Keep descriptions within 160 characters.</p>
+                  <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                    <fieldset className="space-y-2 rounded-lg border bg-white p-3"><legend className="px-1 text-sm font-semibold">English</legend><label className="block text-xs font-semibold">SEO title<input maxLength={180} value={form.seo_title_en} onChange={e => setForm({...form,seo_title_en:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label><label className="block text-xs font-semibold">Meta description<textarea maxLength={160} rows={2} value={form.seo_description_en} onChange={e => setForm({...form,seo_description_en:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label><label className="block text-xs font-semibold">Image alt text<input maxLength={180} value={form.seo_image_alt_en} onChange={e => setForm({...form,seo_image_alt_en:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label></fieldset>
+                    <fieldset className="space-y-2 rounded-lg border bg-white p-3"><legend className="px-1 text-sm font-semibold">Spanish</legend><label className="block text-xs font-semibold">SEO title<input maxLength={180} value={form.seo_title_es} onChange={e => setForm({...form,seo_title_es:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label><label className="block text-xs font-semibold">Meta description<textarea maxLength={160} rows={2} value={form.seo_description_es} onChange={e => setForm({...form,seo_description_es:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label><label className="block text-xs font-semibold">Image alt text<input maxLength={180} value={form.seo_image_alt_es} onChange={e => setForm({...form,seo_image_alt_es:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label></fieldset>
+                    <fieldset className="space-y-2 rounded-lg border bg-white p-3"><legend className="px-1 text-sm font-semibold">French</legend><label className="block text-xs font-semibold">SEO title<input maxLength={180} value={form.seo_title_fr} onChange={e => setForm({...form,seo_title_fr:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label><label className="block text-xs font-semibold">Meta description<textarea maxLength={160} rows={2} value={form.seo_description_fr} onChange={e => setForm({...form,seo_description_fr:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label><label className="block text-xs font-semibold">Image alt text<input maxLength={180} value={form.seo_image_alt_fr} onChange={e => setForm({...form,seo_image_alt_fr:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label></fieldset>
+                    <fieldset className="space-y-2 rounded-lg border bg-white p-3"><legend className="px-1 text-sm font-semibold">German</legend><label className="block text-xs font-semibold">SEO title<input maxLength={180} value={form.seo_title_de} onChange={e => setForm({...form,seo_title_de:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label><label className="block text-xs font-semibold">Meta description<textarea maxLength={160} rows={2} value={form.seo_description_de} onChange={e => setForm({...form,seo_description_de:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label><label className="block text-xs font-semibold">Image alt text<input maxLength={180} value={form.seo_image_alt_de} onChange={e => setForm({...form,seo_image_alt_de:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label></fieldset>
+                    <fieldset className="space-y-2 rounded-lg border bg-white p-3"><legend className="px-1 text-sm font-semibold">Italian</legend><label className="block text-xs font-semibold">SEO title<input maxLength={180} value={form.seo_title_it} onChange={e => setForm({...form,seo_title_it:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label><label className="block text-xs font-semibold">Meta description<textarea maxLength={160} rows={2} value={form.seo_description_it} onChange={e => setForm({...form,seo_description_it:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label><label className="block text-xs font-semibold">Image alt text<input maxLength={180} value={form.seo_image_alt_it} onChange={e => setForm({...form,seo_image_alt_it:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label></fieldset>
+                    <fieldset className="space-y-2 rounded-lg border bg-white p-3"><legend className="px-1 text-sm font-semibold">Portuguese</legend><label className="block text-xs font-semibold">SEO title<input maxLength={180} value={form.seo_title_pt} onChange={e => setForm({...form,seo_title_pt:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label><label className="block text-xs font-semibold">Meta description<textarea maxLength={160} rows={2} value={form.seo_description_pt} onChange={e => setForm({...form,seo_description_pt:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label><label className="block text-xs font-semibold">Image alt text<input maxLength={180} value={form.seo_image_alt_pt} onChange={e => setForm({...form,seo_image_alt_pt:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label></fieldset>
+                    <fieldset className="space-y-2 rounded-lg border bg-white p-3"><legend className="px-1 text-sm font-semibold">Dutch</legend><label className="block text-xs font-semibold">SEO title<input maxLength={180} value={form.seo_title_nl} onChange={e => setForm({...form,seo_title_nl:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label><label className="block text-xs font-semibold">Meta description<textarea maxLength={160} rows={2} value={form.seo_description_nl} onChange={e => setForm({...form,seo_description_nl:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label><label className="block text-xs font-semibold">Image alt text<input maxLength={180} value={form.seo_image_alt_nl} onChange={e => setForm({...form,seo_image_alt_nl:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label></fieldset>
+                  </div>
+                </details>
+                <details className="rounded-xl border border-[#D8E9B6] bg-[#FBFDF7] p-4">
                   <summary className="cursor-pointer text-sm font-semibold text-[#30451F]">Additional product languages (French, German, Italian, Portuguese and Dutch)</summary>
                   <p className="mt-2 text-xs leading-5 text-gray-600">Enter reviewed translations for each language. These fields are optional; when a translation is blank, the storefront displays the English product text rather than inventing a translation.</p>
                   <div className="mt-4 space-y-4">
@@ -392,7 +452,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
                   </div>}
                   <label className="block text-sm font-semibold">SEO title<input maxLength={180} value={form.seoTitle} onChange={e => setForm({...form,seoTitle:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Optional — generated from product name if blank" /></label>
                   <label className="block text-sm font-semibold">Spanish meta description<textarea maxLength={160} rows={2} value={form.seoDescription} onChange={e => setForm({...form,seoDescription:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Optional — generated from product description if blank" /></label>
-                  <label className="block text-sm font-semibold">English meta description (optional)<textarea maxLength={160} rows={2} value={form.seoDescriptionEn} onChange={e => setForm({...form,seoDescriptionEn:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
+                  <label className="block text-sm font-semibold">English meta description (optional)<textarea maxLength={160} rows={2} value={form.seoDescriptionEn} onChange={e => setForm({...form,seoDescriptionEn:e.target.value,seo_description_en:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
                   <label className="block text-sm font-semibold">Primary focus keyword<input maxLength={160} value={form.seoFocusKeyword} onChange={e => setForm({...form,seoFocusKeyword:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
                   <label className="block text-sm font-semibold">Related keywords (comma-separated)<textarea maxLength={1200} rows={2} value={form.seoKeywords} onChange={e => setForm({...form,seoKeywords:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
                   <label className="block text-sm font-semibold">Spanish product image alt text<input maxLength={180} value={form.seoImageAlt} onChange={e => setForm({...form,seoImageAlt:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>

@@ -51,7 +51,7 @@ export default function Shop(){
  const locale = ({en:"en-IE",es:"es-ES",fr:"fr-FR",de:"de-DE",it:"it-IT",pt:"pt-PT",nl:"nl-NL"} as const)[language];
  return <main className="min-h-screen bg-[#faf7f2] text-[#302522]">
   <SiteHeader />
-  <section className="px-5 py-16 text-center md:py-24"><p className="text-[9px] tracking-[.3em] text-[#b99a6a]">BEULAHAIRS · SPAIN</p><h1 className="mt-5 font-serif text-4xl text-[#512333] md:text-6xl">{t.title}</h1><p className="mt-5 text-sm text-[#756963]">{t.intro}</p><p className="mt-3 text-xs tracking-widest text-[#9b806d]">PRICES IN EUR · €</p></section>
+  <section className="px-5 py-16 text-center md:py-24"><p className="text-[9px] tracking-[.3em] text-[#b99a6a]">BEULAHAIRS · EUROPE</p><h1 className="mt-5 font-serif text-4xl text-[#512333] md:text-6xl">{t.title}</h1><p className="mt-5 text-sm text-[#756963]">{t.intro}</p><p className="mt-3 text-xs tracking-widest text-[#9b806d]">PRICES IN EUR · €</p></section>
   <section className="mx-auto max-w-7xl px-5 pb-8 md:px-12">
    <div className="grid gap-3 rounded-xl border border-[#e8ded3] bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
     <label className="text-xs text-[#756963]">{t.search}<input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t.searchPlaceholder} className="mt-2 w-full border border-[#d9cec4] bg-[#fffdfa] px-3 py-3 text-sm outline-none focus:border-[#527b35]"/></label>
@@ -81,7 +81,7 @@ export default function Shop(){
     </>
    )}
   </section>
-  <footer className="bg-[#351722] p-8 text-center text-xs tracking-widest text-white">BEULAHAIRS · SPAIN © {new Date().getFullYear()}</footer>
+  <footer className="bg-[#351722] p-8 text-center text-xs tracking-widest text-white">BEULAHAIRS · EUROPE © {new Date().getFullYear()}</footer>
   <Link href="/cart" className="fixed bottom-5 right-5 z-[60] flex items-center gap-3 rounded-full bg-[#512333] px-6 py-4 text-xs font-semibold tracking-widest text-white shadow-2xl">{t.cart}<span aria-hidden="true">→</span></Link>
  </main>;
 }

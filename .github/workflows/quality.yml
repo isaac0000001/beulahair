@@ -1,11 +1,20 @@
 name: Beulahairs Quality Checks
-# Run TypeScript and production build checks on main and the stacked implementation branches.
+# Run security, TypeScript, and production-build checks on the active implementation branches.
 
 on:
   push:
-    branches: [main, security/worldpay-webhook-dec-2026, feature/stock-reservations-dec-2026, security/durable-rate-limits-dec-2026, feature/stripe-paypal-checkout-dec-2026]
+    branches:
+      - main
+      - beulahairs-localization-quality-dec-2026
+      - beulahairs-security-hardening-pr14-dec-2026
+      - beulahairs-security-hardening-dec-2026
+      - beulahairs-next16-upgrade-dec-2026
   pull_request:
-    branches: [main, security/worldpay-webhook-dec-2026, feature/stock-reservations-dec-2026, security/durable-rate-limits-dec-2026, feature/stripe-paypal-checkout-dec-2026]
+    branches:
+      - main
+      - beulahairs-localization-quality-dec-2026
+      - beulahairs-security-hardening-pr14-dec-2026
+      - beulahairs-security-hardening-dec-2026
 
 permissions:
   contents: read
@@ -13,7 +22,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -23,6 +32,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Audit all dependencies
+        run: npm audit --audit-level=high
       - name: Check TypeScript
         run: npx tsc --noEmit
       - name: Build Next.js application

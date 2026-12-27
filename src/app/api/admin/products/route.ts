@@ -18,7 +18,7 @@ export async function GET() {
       SELECT id, slug, name_en, name_es, description_en, description_es, name_fr, name_de, name_it, name_pt, name_nl, description_fr, description_de, description_it, description_pt, description_nl, category,
              price_eur, price_ngn, stock_quantity, reserved_stock,
              (stock_quantity - reserved_stock) AS available_stock, image_url, is_active, is_featured,
-             seo_title, seo_description, seo_description_en, seo_focus_keyword, seo_keywords, seo_image_alt,
+             seo_title, seo_description, seo_focus_keyword, seo_keywords, seo_image_alt, seo_title_en, seo_description_en, seo_image_alt_en, seo_title_es, seo_description_es, seo_image_alt_es, seo_title_fr, seo_description_fr, seo_image_alt_fr, seo_title_de, seo_description_de, seo_image_alt_de, seo_title_it, seo_description_it, seo_image_alt_it, seo_title_pt, seo_description_pt, seo_image_alt_pt, seo_title_nl, seo_description_nl, seo_image_alt_nl,
              created_at, updated_at
       FROM products ORDER BY created_at DESC
     `;
@@ -49,6 +49,13 @@ export async function POST(request: NextRequest) {
       name_nl: typeof body.name_nl === "string" ? body.name_nl.trim().slice(0, 180) : "",
       description_nl: typeof body.description_nl === "string" ? body.description_nl.trim().slice(0, 5000) : "",
     };
+    const localizedSeo = ["en","es","fr","de","it","pt","nl"].reduce((acc: Record<string, string | null>, lang: string) => {
+      acc[`seo_title_${lang}`] = typeof body[`seo_title_${lang}`] === "string" ? body[`seo_title_${lang}`].trim().slice(0, 180) || null : null;
+      acc[`seo_description_${lang}`] = typeof body[`seo_description_${lang}`] === "string" ? body[`seo_description_${lang}`].trim().slice(0, 160) || null : null;
+      acc[`seo_image_alt_${lang}`] = typeof body[`seo_image_alt_${lang}`] === "string" ? body[`seo_image_alt_${lang}`].trim().slice(0, 180) || null : null;
+      return acc;
+    }, {});
+    localizedSeo["seo_description_en"] = localizedSeo["seo_description_en"] || (typeof body.seoDescriptionEn === "string" ? body.seoDescriptionEn.trim().slice(0, 160) || null : null);
     const category = typeof body.category === "string" ? body.category : "";
     const priceEUR = Number(body.priceEUR);
     const stock = Number(body.stock);
@@ -82,17 +89,23 @@ export async function POST(request: NextRequest) {
           INSERT INTO products
             (slug, name_en, name_es, description_en, description_es, name_fr, description_fr, name_de, description_de, name_it, description_it, name_pt, description_pt, name_nl, description_nl, category,
              price_eur, price_ngn, stock_quantity, image_url, is_active, is_featured,
-             seo_title, seo_description, seo_description_en, seo_focus_keyword, seo_keywords, seo_image_alt)
+             seo_title, seo_description, seo_focus_keyword, seo_keywords, seo_image_alt, seo_title_en, seo_description_en, seo_image_alt_en, seo_title_es, seo_description_es, seo_image_alt_es, seo_title_fr, seo_description_fr, seo_image_alt_fr, seo_title_de, seo_description_de, seo_image_alt_de, seo_title_it, seo_description_it, seo_image_alt_it, seo_title_pt, seo_description_pt, seo_image_alt_pt, seo_title_nl, seo_description_nl, seo_image_alt_nl)
           VALUES
             (${finalSlug}, ${nameEn}, ${nameEs}, ${descriptionEn}, ${descriptionEs}, ${translations.name_fr}, ${translations.description_fr}, ${translations.name_de}, ${translations.description_de}, ${translations.name_it}, ${translations.description_it}, ${translations.name_pt}, ${translations.description_pt}, ${translations.name_nl}, ${translations.description_nl}, ${category},
              ${priceEUR}, 0, ${stock}, ${imageUrl || null},
              ${body.isActive !== false}, ${body.isFeatured === true},
              ${String(body.seoTitle || "").trim().slice(0, 180) || null},
              ${String(body.seoDescription || "").trim().slice(0, 160) || null},
-             ${String(body.seoDescriptionEn || "").trim().slice(0, 160) || null},
              ${String(body.seoFocusKeyword || "").trim().slice(0, 160) || null},
              ${String(body.seoKeywords || "").trim().slice(0, 1200)},
-             ${String(body.seoImageAlt || "").trim().slice(0, 180) || null})
+             ${String(body.seoImageAlt || "").trim().slice(0, 180) || null},
+             ${localizedSeo["seo_title_en"]}, ${localizedSeo["seo_description_en"]}, ${localizedSeo["seo_image_alt_en"]},
+             ${localizedSeo["seo_title_es"]}, ${localizedSeo["seo_description_es"]}, ${localizedSeo["seo_image_alt_es"]},
+             ${localizedSeo["seo_title_fr"]}, ${localizedSeo["seo_description_fr"]}, ${localizedSeo["seo_image_alt_fr"]},
+             ${localizedSeo["seo_title_de"]}, ${localizedSeo["seo_description_de"]}, ${localizedSeo["seo_image_alt_de"]},
+             ${localizedSeo["seo_title_it"]}, ${localizedSeo["seo_description_it"]}, ${localizedSeo["seo_image_alt_it"]},
+             ${localizedSeo["seo_title_pt"]}, ${localizedSeo["seo_description_pt"]}, ${localizedSeo["seo_image_alt_pt"]},
+             ${localizedSeo["seo_title_nl"]}, ${localizedSeo["seo_description_nl"]}, ${localizedSeo["seo_image_alt_nl"]})
           RETURNING *
         `;
         savedProduct = rows[0];

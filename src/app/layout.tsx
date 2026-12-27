@@ -31,13 +31,13 @@ function alternatesFor(path: string) {
 }
 
 const localizedMetadata: Record<Locale, { title: string; description: string }> = {
-  en: { title: "Beulahairs | Premium Wigs, Hair Extensions & Salon in Europe", description: "Shop carefully selected wigs, human hair extensions, hair care and accessories at Beulahairs. Discover premium hair and beauty services from our Spain-based business." },
-  es: { title: "Beulahairs | Pelucas, extensiones y belleza premium en Europa", description: "Compra pelucas, extensiones de cabello humano, cuidado capilar y accesorios cuidadosamente seleccionados. Descubre la belleza y los servicios de Beulahairs, con sede en España." },
-  fr: { title: "Beulahairs | Perruques, extensions et beauté premium en Europe", description: "Découvrez des perruques, extensions de cheveux naturels, soins capillaires et accessoires soigneusement sélectionnés par Beulahairs, une entreprise basée en Espagne." },
-  de: { title: "Beulahairs | Premium-Perücken, Extensions und Beauty in Europa", description: "Entdecken Sie sorgfältig ausgewählte Perücken, Echthaar-Extensions, Haarpflege und Accessoires bei Beulahairs, einem Unternehmen mit Sitz in Spanien." },
-  it: { title: "Beulahairs | Parrucche, extension e bellezza premium in Europa", description: "Scopri parrucche, extension di capelli umani, prodotti per la cura dei capelli e accessori selezionati da Beulahairs, un'azienda con sede in Spagna." },
-  pt: { title: "Beulahairs | Perucas, extensões e beleza premium na Europa", description: "Descubra perucas, extensões de cabelo humano, cuidados capilares e acessórios cuidadosamente selecionados pela Beulahairs, uma empresa sediada em Espanha." },
-  nl: { title: "Beulahairs | Premium pruiken, extensions en beauty in Europa", description: "Ontdek zorgvuldig geselecteerde pruiken, human hair extensions, haarverzorging en accessoires bij Beulahairs, een bedrijf gevestigd in Spanje." },
+  en: { title: "Beulahairs | Premium Wigs, Hair Extensions & Salon in Europe", description: "Shop carefully selected wigs, human hair extensions, hair care and accessories at Beulahairs. Discover premium hair and beauty services from our European-focused hair and beauty brand." },
+  es: { title: "Beulahairs | Pelucas, extensiones y belleza premium en Europa", description: "Compra pelucas, extensiones de cabello humano, cuidado capilar y accesorios cuidadosamente seleccionados. Descubre la belleza y los servicios de Beulahairs, orientada al mercado europeo." },
+  fr: { title: "Beulahairs | Perruques, extensions et beauté premium en Europe", description: "Découvrez des perruques, extensions de cheveux naturels, soins capillaires et accessoires soigneusement sélectionnés par Beulahairs, une marque de beauté et de soins capillaires tournée vers l’Europe." },
+  de: { title: "Beulahairs | Premium-Perücken, Extensions und Beauty in Europa", description: "Entdecken Sie sorgfältig ausgewählte Perücken, Echthaar-Extensions, Haarpflege und Accessoires bei Beulahairs, einer auf den europäischen Markt ausgerichteten Haar- und Beauty-Marke." },
+  it: { title: "Beulahairs | Parrucche, extension e bellezza premium in Europa", description: "Scopri parrucche, extension di capelli umani, prodotti per la cura dei capelli e accessori selezionati da Beulahairs, un marchio di bellezza e cura dei capelli orientato al mercato europeo." },
+  pt: { title: "Beulahairs | Perucas, extensões e beleza premium na Europa", description: "Descubra perucas, extensões de cabelo humano, cuidados capilares e acessórios cuidadosamente selecionados pela Beulahairs, uma marca de beleza e cuidados capilares orientada para o mercado europeu." },
+  nl: { title: "Beulahairs | Premium pruiken, extensions en beauty in Europa", description: "Ontdek zorgvuldig geselecteerde pruiken, human hair extensions, haarverzorging en accessoires bij Beulahairs, een op de Europese markt gericht haar- en beautymerk." },
 };
 
 const baseMetadata: Metadata = {
@@ -54,7 +54,7 @@ const baseMetadata: Metadata = {
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", "@id": siteUrl + "/#organization", name: "Beulahairs", url: siteUrl, description: "A beauty retailer and salon service brand based in Spain, serving customers across Europe.", areaServed: { "@type": "Place", name: "Europe" }, knowsLanguage: ["es", "en", "fr", "de", "it", "pt", "nl"] },
+    { "@type": "Organization", "@id": siteUrl + "/#organization", name: "Beulahairs", url: siteUrl, description: "A European-focused hair and beauty retailer and salon service brand.", areaServed: { "@type": "Place", name: "Europe" }, knowsLanguage: ["es", "en", "fr", "de", "it", "pt", "nl"] },
     { "@type": "WebSite", "@id": siteUrl + "/#website", url: siteUrl, name: "Beulahairs", publisher: { "@id": siteUrl + "/#organization" }, inLanguage: ["es-ES", "en-GB", "fr-FR", "de-DE", "it-IT", "pt-PT", "nl-NL"] },
   ],
 };

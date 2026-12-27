@@ -1,90 +1,87 @@
-# Beulahairs production audit and completion plan
+# Beulahairs production readiness — current audit
 
-Audit date: 25 December 2026
+Audit date: 27 December 2026
 Repository: `isaac0000001/beulahair`
-Audit baseline: `main` at `9624218c31814572f67ed39f0c9cf31f740128d6`
+Working branch: `beulahairs-next16-upgrade-dec-2026`
+Production branch: `google-merchant-feed-dec-2026`
 
-## Status
+This document supersedes the earlier audit below, which described an obsolete Spain-only / Worldpay implementation. It is a source and release-readiness assessment, not a penetration test, legal opinion, or certification.
 
-This is a source-code audit, not a live penetration test or a complete production certification. A successful TypeScript/build workflow only proves that the configured checks pass. It does not prove that customer journeys, payment settlement, database migrations, email delivery, or the administrator experience work in production.
+## Current product decisions
 
-A dedicated branch, `audit/production-hardening-dec-2026`, is being used so the live deployment is not changed while fixes are reviewed.
+- Target customers: European markets broadly; do not describe the business as Spain-only.
+- Storefront languages: English, Spanish, French, German, Italian, Portuguese and Dutch.
+- Customer-facing currency: EUR.
+- Payment integration: Stripe is the sole payment provider in the current implementation. Any payment methods shown within Stripe Checkout depend on actual Stripe account eligibility and activation.
+- The legal entity's incorporation country and Stripe eligibility must be confirmed against genuine company records. Do not assume a Spanish company or misstate the business location.
+- Delivery: current checkout still accepts Spain delivery addresses only. Do not advertise delivery throughout Europe until destination countries, carrier coverage, costs, tax handling and fulfilment have been verified.
+- Preserve existing checkout, payments, customer accounts, inventory and administrator authorization unless the owner explicitly approves a behavioural change.
 
-## Confirmed observations
+## Verified repository and deployment facts
 
-### Storefront and navigation
-- The homepage implemented its own header instead of using the shared `SiteHeader` component.
-- The homepage header exposed an administrator login link in the public storefront.
-- The homepage cart link did not display the shared cart quantity badge.
-- The shared header already supports the bilingual navigation and cart-count events.
+- The active development branch is `beulahairs-next16-upgrade-dec-2026`; recent work has been committed there.
+- The production deployment remains on `google-merchant-feed-dec-2026`. No production deployment or production database migration has been performed by this work.
+- The development branch uses Next.js 16.5.2, React 19.3.1 and Node.js 22.
+- GitHub Quality Checks, Quality Gate and CodeQL passed for commit `a5bddc01797398922e99c6ed48acfa643b0a4d4e`. Later commits have new workflow runs; their results must be checked against the latest branch head before release.
+- Vercel has rejected new deployments because the project's build/deployment rate limit was reached. There is no verified preview deployment for the latest development commits.
+- Stripe secrets are not configured in the Vercel environment. Stripe checkout is therefore not confirmed as operational or live.
+- Database migrations 017 and 018 have not been applied to the target database. Do not deploy application code that depends on their columns until the correct database has been backed up, migrated and verified.
 
-### Authentication and security
-- Customer and administrator passwords are hashed with scrypt and session tokens are stored as SHA-256 hashes. This is a useful foundation.
-- Session cookies are HttpOnly and SameSite=Lax. Production secure-cookie behavior depends on `NODE_ENV`.
-- The reviewed customer login, registration, administrator login, contact, and appointment POST handlers have no application-level rate limiter.
-- The administrator bootstrap endpoint relies on `ADMIN_BOOTSTRAP_SECRET`; it must be configured as a high-entropy secret and removed/disabled after the first owner is created.
-- Route-level authorization is present on the reviewed administrator appointment and order APIs. Continue checking every admin route individually; middleware alone must never be the only authorization boundary.
+## Work included on the development branch
 
-### Orders, stock, and payments
-- Order creation calculates product totals from database prices rather than trusting prices sent by the browser.
-- Stock is decremented when the order is created, before payment is confirmed. A customer abandoning or failing checkout can therefore leave stock unavailable. A proper expiring reservation/release process is required before launch.
-- Worldpay hosted payment page initiation and a payment-status polling endpoint exist.
-- The repository tree contains no Worldpay webhook endpoint. Payment completion therefore needs a verified, authenticated provider-notification/reconciliation design; a browser return URL must never be treated as proof of payment.
-- The current payment code requires live merchant credentials and a verified merchant entity. Do not enable live payments until Worldpay confirms the exact API product, authentication, webhook/signature requirements, and merchant configuration.
-- An Alipay+ Worldpay route and migration are present. Confirm whether this payment method is actually part of the agreed checkout scope before exposing it. The agreed provider remains Worldpay.
+- European market positioning and seven-language public SEO metadata.
+- Seven-language product translation and localized SEO fields across admin product APIs, the admin editor, AI SEO generation and product detail metadata.
+- Localized product image alt text on product pages.
+- Stripe webhook processing leases to reduce concurrent duplicate processing and allow recovery after an abandoned processing attempt.
+- Registration payload-size enforcement and IP rate limiting for verification-email resend requests.
+- Updated migration instructions for localized product SEO and webhook processing leases.
+- Corrected migration backfill expressions so generated English SEO titles stay within the database column length.
 
-### Salon appointments
-- The reviewed appointment endpoint accepts future local appointment times in the Europe/Madrid timezone.
-- The endpoint inserts appointments but does not check salon opening hours, service duration, staff availability, or overlapping bookings. It must not be advertised as a fully managed booking calendar until these rules are implemented and tested.
-- Service durations, opening hours, staff capacity, blackout dates, and the salon's actual address are business inputs still required.
+These are source-code changes. They are not evidence that the corresponding database migrations, payment account, email delivery, preview deployment or customer journeys are live and working.
 
-### Engineering and delivery
-- `package.json` does not define a committed package-lock file in the reviewed project configuration. Reproducible dependency installation should be established with one package manager and a committed lockfile.
-- The current GitHub quality workflow runs TypeScript checking and a Next.js production build. No automated end-to-end coverage for registration, checkout, appointments, or admin workflows was found in the reviewed tree.
-- The current code specifies Next.js 15.5.31. This is the patched 15.5 maintenance release listed in the Next.js December 2026 security advisory; keep the framework and adapter dependencies patched.
-- The database schema includes EUR and NGN fields/check constraints in some tables. The public Spain storefront and checkout must consistently use EUR only. Review any remaining NGN fields and remove or isolate them through a safe migration rather than destructive edits.
+## Database release prerequisites
 
-## Priority repair backlog
+Before deploying code that reads or writes the new fields:
 
-### P0 — before taking real orders or payments
-1. Implement verified Worldpay webhook handling or the provider-approved authenticated notification/reconciliation mechanism, with signature/authentication validation, replay protection, idempotency, and amount/currency/order matching.
-2. Replace immediate stock decrement with atomic, expiring stock reservations; release stock on failed, cancelled, or expired payment and reconcile delayed notifications.
-3. Add durable rate limiting to login, registration, admin login, bootstrap, contact, appointment, and payment initiation endpoints.
-4. Verify all admin API routes enforce server-side authorization and role permissions.
-5. Complete Worldpay sandbox tests for success, refusal, duplicate notification, delayed result, cancellation, expiry, refund, and amount mismatch.
-6. Confirm backups, restore procedure, and production migration state before applying schema changes.
+1. Identify the exact Neon database used by the intended Vercel environment.
+2. Take and verify a restorable backup or restore point.
+3. Confirm the earlier prerequisite migrations (including 010, 013, 014, 015 and 016 as applicable) have been applied.
+4. Apply migration 017 for Stripe webhook processing leases.
+5. Apply migration 018 for localized product SEO.
+6. Verify the required columns, constraints and indexes using the SQL checks in `docs/operations/product-translations-migration.md` and `docs/security/hardening-baseline.md`.
+7. Run product create, read, update and storefront metadata checks against a staging database before any production migration.
 
-### P1 — before public launch
-1. Implement appointment availability rules: opening hours, service durations, staff/capacity, blackout dates, timezone handling, and concurrency-safe overlap prevention.
-2. Complete customer email verification and password recovery using configured email delivery; verify that unverified-account behavior is deliberate and consistent.
-3. Ensure all storefront pages use the same bilingual header, language persistence, currency display, and Spain-only shipping/checkout rules.
-4. Add automated tests for customer journeys, admin authorization, order/stock transitions, and payment state transitions.
-5. Commit a package lockfile and use `npm ci` in CI.
-6. Add deployment checks so an untested preview/build cannot be promoted to production.
+Never apply migrations to production merely because the source branch contains the SQL file.
 
-### P2 — operational and legal readiness
-1. Confirm Spanish business identity, registered address, VAT/tax treatment, consumer returns/cancellation policy, privacy/cookie notices, shipping costs/timelines, and customer support details with qualified advisers.
-2. Configure production email, domain DNS, monitoring, alerting, log retention, and backup restoration drills.
-3. Verify mobile accessibility, page performance, SEO metadata, image rights/optimization, and English/Spanish content quality.
+## Remaining release blockers
 
-## Agreed product constraints
-- Market: Spain only.
-- Languages: English and Spanish.
-- Customer-facing currency: EUR only.
-- Payment provider: Worldpay only, pending merchant approval and production credentials.
-- Visual identity: premium, feminine, light green and lemon-like green; avoid yellow and deep green.
-- Do not introduce Nigeria-facing storefront, NGN customer pricing, Airwallex, Checkout.com, DPO Pay, Apple Pay, or Google Pay unless explicitly requested.
+### Deployment and verification
+- Resolve the Vercel deployment/build-rate limit or obtain the owner's approval for a plan change. Do not change the plan without approval.
+- Obtain a successful preview deployment of the exact release commit.
+- Confirm the latest GitHub Quality Checks, Quality Gate, dependency audit, TypeScript build and CodeQL results.
+- Run automated and manual end-to-end tests for registration, login, admin product CRUD, cart, checkout, Stripe test payments, webhook retries, stock reservations, order status, appointments and all seven locale routes.
+- Verify the sitemap, canonical URLs, hreflang alternates, robots rules and product structured data on the preview.
 
-## Completion evidence required
+### Security and operations
+- Administrator MFA and recovery remain outstanding; do not claim MFA protection.
+- Review all admin API routes for server-side authorization and input validation.
+- Test CSRF protections across state-changing routes and confirm Stripe webhook delivery is unaffected.
+- Verify database-backed rate limiting prerequisites and cleanup.
+- Confirm GitHub secret scanning, push protection, Dependabot settings and private vulnerability reporting in repository settings.
+- Add operational monitoring and alerting, and test backup restoration and incident response.
+- Obtain an independent security assessment before making audit or certification claims.
 
-A phase is complete only when all applicable evidence exists:
-- a reviewed code change on the audit branch;
-- successful TypeScript and production build checks;
-- automated tests for the changed behavior;
-- a successful preview deployment;
-- a manual test of the customer/admin journey on that preview;
-- production deployment confirmation and a live-site verification after approval.
+### Payments and legal readiness
+- Confirm Stripe has approved the actual registered entity and country for the intended ecommerce use.
+- Configure test and live secrets only in the correct hosting environments, never in source control or chat.
+- Register the Stripe webhook on the verified active host and test signature verification, idempotency, retries, amount/currency matching and order transitions.
+- Review tax, VAT, consumer rights, returns, privacy, SCA/3DS and accounting obligations for the company's incorporation jurisdiction and each intended customer market with qualified advisers.
+- Do not claim European-wide shipping or payment availability without verified operational evidence.
 
-## Current implementation note
+## Release policy
 
-The homepage was changed on this audit branch to use the shared `SiteHeader`, removing the public administrator link from the homepage and restoring the shared cart-count behavior. This change has not been merged or deployed to production.
+- Keep the work on the existing development branch until review and testing are complete.
+- Do not merge the large, divergent feature/security branches wholesale into `main`.
+- Do not deploy to production or apply production migrations without explicit owner approval and a tested rollback/restore plan.
+- Keep the existing production deployment unchanged while preview, database and payment prerequisites remain unresolved.
+- A passing CI workflow is not a penetration test, a payment settlement test, or proof of production readiness.

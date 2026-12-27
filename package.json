@@ -11,9 +11,9 @@
     "start": "next start"
   },
   "dependencies": {
-    "next": "15.5.31",
-    "react": "19.1.10",
-    "react-dom": "19.1.10",
+    "next": "16.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "lucide-react": "^0.468.0",
     "@neondatabase/serverless": "^1.2.2"
   },

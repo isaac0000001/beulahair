@@ -6,10 +6,14 @@ on:
       - main
       - beulahairs-localization-quality-dec-2026
       - beulahairs-security-hardening-pr14-dec-2026
+      - beulahairs-security-hardening-dec-2026
+      - beulahairs-next16-upgrade-dec-2026
   pull_request:
     branches:
       - main
       - beulahairs-localization-quality-dec-2026
+      - beulahairs-security-hardening-pr14-dec-2026
+      - beulahairs-security-hardening-dec-2026
   schedule:
     - cron: "23 4 * * 1"
   workflow_dispatch:
@@ -23,6 +27,7 @@ jobs:
   analyze:
     name: Analyze JavaScript and TypeScript
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
