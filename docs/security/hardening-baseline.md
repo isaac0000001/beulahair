@@ -17,6 +17,8 @@ Use accurate, narrow statements only. For example, after verifying the live depl
 - Administrator password-reset requests are rate-limited by IP and email, and use a generic response for known and unknown administrator addresses.
 - Administrator reset confirmation is rate-limited by IP and token digest; token claiming, password replacement and session revocation are performed atomically.
 - First-administrator bootstrap now has an IP limit and constant-time comparison for the bootstrap secret.
+- Newsletter signups are rate-limited by IP and email, and newsletter table creation is moved into migration 017.
+- Administrator translation requests are rate-limited per administrator to reduce misuse of the external translation service.
 - Middleware now rejects cross-site browser mutations and enforces exact same-origin checks for state-changing API requests when an Origin header is present. The Stripe webhook is exempt from browser Origin matching because it uses Stripe's timestamped HMAC signature verification; it still rejects browser Fetch Metadata marked cross-site.
 - The database-backed rate limiter requires the `api_rate_limits` table created by migration 015. Apply and verify this migration before deploying this branch. If the table is missing, admin/customer login throttling cannot work.
 - The Vercel project Firewall was enabled for this project during this work. The active configuration reports generic attack, remote code execution, SQL injection and XSS detection groups, plus bot protection, in **log-only** mode. Log-only detection is not blocking and does not prove that attacks are prevented.
@@ -24,14 +26,15 @@ Use accurate, narrow statements only. For example, after verifying the live depl
 - MFA for administrator accounts is not implemented by this change and remains a required pre-production security task.
 - This repository is public. Secret scanning, push protection, Dependabot alert settings and private vulnerability reporting must be checked in GitHub repository settings; adding workflow/configuration files does not automatically enable every repository security feature.
 
-## Migrations 015 and 016
+## Migrations 015, 016 and 017
 
-Apply both migrations to the correct Neon database after taking a restorable backup, in this order:
+Apply all three migrations to the correct Neon database after taking a restorable backup, in this order:
 
 1. `database/migrations/015_security_rate_limits.sql`
 2. `database/migrations/016_admin_password_resets.sql`
+3. `database/migrations/017_newsletter_subscribers.sql`
 
-Migration 015 creates the database-backed rate-limit table. Migration 016 creates the administrator password-reset token table and ensures the single-owner constraint exists. Verify:
+Migration 015 creates the database-backed rate-limit table. Migration 016 creates the administrator password-reset token table and ensures the single-owner constraint exists. Migration 017 creates newsletter subscriber storage. Verify:
 
 ```sql
 SELECT to_regclass('public.api_rate_limits') AS rate_limit_table;
@@ -60,7 +63,8 @@ This removes only expired throttling metadata, not customer or commerce data.
 6. Verify GitHub secret scanning, push protection where available, Dependabot alerts and security updates, and CodeQL.
 7. Add centralized error/security monitoring and alerting without logging passwords, tokens, full payment data, or unnecessary personal data.
 8. Test backup restoration and incident-response steps.
-9. Commission an independent penetration test and fix findings before making certification or audit claims.
+9. Implement and verify newsletter consent evidence, confirmation and unsubscribe controls before sending marketing campaigns; do not claim GDPR/ePrivacy compliance based on these security changes.
+10. Commission an independent penetration test and fix findings before making certification or audit claims.
 
 ## Deployment and rollout safety
 
