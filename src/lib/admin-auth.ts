@@ -6,6 +6,10 @@ import {
   destroyAdminSessionService,
   getCurrentAdminService,
 } from "@/lib/admin-session-service.mjs";
+import {
+  listAdminSessionsService,
+  revokeOtherAdminSessionsService,
+} from "@/lib/admin-session-inventory-service.mjs";
 
 function digest(token: string) {
   return createHash("sha256").update(token).digest("hex");
@@ -52,6 +56,33 @@ function repository() {
       const sql = getDb();
       await sql`DELETE FROM auth_sessions WHERE token_hash = ${tokenHash} AND admin_user_id IS NOT NULL`;
     },
+    async listAdminSessions(input: { adminId: string; currentTokenHash: string }) {
+      const sql = getDb();
+      const rows = await sql`
+        SELECT id, created_at, expires_at, (token_hash = ${input.currentTokenHash}) AS is_current
+        FROM auth_sessions
+        WHERE admin_user_id = ${input.adminId}::uuid
+          AND expires_at > NOW()
+        ORDER BY is_current DESC, created_at DESC
+        LIMIT 50
+      `;
+      return rows.map((row) => ({
+        id: String(row.id),
+        created_at: row.created_at as string | Date,
+        expires_at: row.expires_at as string | Date,
+        is_current: row.is_current === true,
+      }));
+    },
+    async revokeOtherAdminSessions(input: { adminId: string; currentTokenHash: string }) {
+      const sql = getDb();
+      const rows = await sql`
+        DELETE FROM auth_sessions
+        WHERE admin_user_id = ${input.adminId}::uuid
+          AND token_hash <> ${input.currentTokenHash}
+        RETURNING id
+      `;
+      return rows.length;
+    },
   };
 }
 
@@ -84,5 +115,25 @@ export async function destroyAdminSession() {
     cookieStore: store,
     hashToken: digest,
     secure: process.env.NODE_ENV === "production",
+  });
+}
+
+export async function listCurrentAdminSessions(adminId: string) {
+  const store = await cookies();
+  const token = store.get("beulahairs_admin_session")?.value;
+  return listAdminSessionsService({
+    adminId,
+    currentTokenHash: token ? digest(token) : null,
+    repository: repository(),
+  });
+}
+
+export async function revokeOtherCurrentAdminSessions(adminId: string) {
+  const store = await cookies();
+  const token = store.get("beulahairs_admin_session")?.value;
+  return revokeOtherAdminSessionsService({
+    adminId,
+    currentTokenHash: token ? digest(token) : null,
+    repository: repository(),
   });
 }
