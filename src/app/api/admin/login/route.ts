@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
         ok: true,
         mfaRequired: true,
         message: "Enter the current code from your authenticator app to finish signing in.",
-      });
+      }, { headers: { "Cache-Control": "no-store" } });
       response.cookies.set(MFA_CHALLENGE_COOKIE, challengeToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
