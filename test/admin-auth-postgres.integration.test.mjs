@@ -168,7 +168,8 @@ test("PostgreSQL administrator session and MFA schema integration", { skip: !dat
     });
 
     await t.test("enforces one owner account and one-owner-per-session constraints", async () => {
-      await insertAdmin("first-owner@example.test", "owner");
+      const ownerCount = await client.query("SELECT COUNT(*)::int AS count FROM admin_users WHERE role = 'owner'");
+      assert.equal(ownerCount.rows[0].count, 1);
       await assert.rejects(
         insertAdmin("second-owner@example.test", "owner"),
         /idx_admin_single_owner|duplicate key/i,
