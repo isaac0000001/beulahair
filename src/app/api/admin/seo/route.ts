@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/admin-auth";
+import { getAuthorizedAdmin } from "@/lib/admin-route-authorization.mjs";
 import { isRateLimited } from "@/lib/rate-limit";
 import { readBoundedJson } from "@/lib/request-body";
 
@@ -77,7 +78,7 @@ function cleanList(value: unknown, maxItems: number, maxLength: number): string[
 }
 
 export async function POST(request: NextRequest) {
-  const admin = await getCurrentAdmin();
+  const admin = await getAuthorizedAdmin({ getCurrentAdmin });
   if (!admin) return NextResponse.json({ error: "Administrator sign-in required." }, { status: 401 });
 
   if (await isRateLimited(`ai-seo:${admin.id}`, 10, 3600)) {
