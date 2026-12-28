@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { getDb } from "@/lib/db";
 import ProductDetailContent from "./product-detail-content";
 
-const siteUrl = "https://beulahair.com";
+const siteUrl = "https://beulahair.vercel.app";
 const localeFields = {
   en: { name: "name_en", description: "description_en" },
   es: { name: "name_es", description: "description_es" },
