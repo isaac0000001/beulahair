@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const localizedName = sourceName || product.name_en;
   const localizedDescription = sourceDescription || product.description_en || product.description_es;
   const title = locale === "es"
-    ? (product.seo_title?.trim() || localizedName).replace(/\\s*[|–—-]\\s*Beulahairs\\s*$/i, "")
+    ? (product.seo_title?.trim() || localizedName).replace(/\s*[|–—-]\s*Beulahairs\s*$/i, "")
     : localizedName;
   const description = (locale === "es" ? (product.seo_description?.trim() || localizedDescription || "Descubre este producto de Beulahairs.") : (localizedDescription || "Discover this Beulahairs product.")).slice(0, 160);
   const productPath = "/products/" + encodeURIComponent(product.slug);
