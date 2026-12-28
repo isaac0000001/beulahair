@@ -37,13 +37,13 @@ function alternatesFor(path: string) {
 }
 
 const localizedMetadata: Record<Locale, { title: string; description: string }> = {
-  en: { title: "Premium Wigs & Human Hair Extensions in Spain", description: "Shop carefully selected wigs, human hair extensions, hair care and accessories at Beulahairs, based in Spain. Explore our hair and beauty collection." },
-  es: { title: "Pelucas y extensiones de cabello premium en España", description: "Compra pelucas, extensiones de cabello humano, cuidado capilar y accesorios seleccionados por Beulahairs en España." },
-  fr: { title: "Perruques et extensions de cheveux premium en Espagne", description: "Découvrez les perruques, extensions de cheveux naturels, soins capillaires et accessoires sélectionnés par Beulahairs, en Espagne." },
-  de: { title: "Premium-Perücken und Extensions in Spanien", description: "Entdecken Sie sorgfältig ausgewählte Perücken, Echthaar-Extensions, Haarpflege und Accessoires von Beulahairs in Spanien." },
-  it: { title: "Parrucche ed extension premium in Spagna", description: "Scopri parrucche, extension di capelli umani, prodotti per la cura dei capelli e accessori selezionati da Beulahairs in Spagna." },
-  pt: { title: "Perucas e extensões premium em Espanha", description: "Descubra perucas, extensões de cabelo humano, cuidados capilares e acessórios selecionados pela Beulahairs em Espanha." },
-  nl: { title: "Premium pruiken en extensions in Spanje", description: "Ontdek zorgvuldig geselecteerde pruiken, human hair extensions, haarverzorging en accessoires van Beulahairs in Spanje." },
+  en: { title: "Premium Wigs & Human Hair Extensions in Spain & Europe", description: "Shop carefully selected wigs, human hair extensions, hair care and accessories at Beulahairs, based in Spain & Europe. Explore our hair and beauty collection." },
+  es: { title: "Pelucas y extensiones de cabello premium en España y Europa", description: "Compra pelucas, extensiones de cabello humano, cuidado capilar y accesorios seleccionados por Beulahairs en España y Europa." },
+  fr: { title: "Perruques et extensions de cheveux premium en Espagne et en Europe", description: "Découvrez les perruques, extensions de cheveux naturels, soins capillaires et accessoires sélectionnés par Beulahairs, en Espagne et en Europe." },
+  de: { title: "Premium-Perücken und Extensions in Spanien und Europa", description: "Entdecken Sie sorgfältig ausgewählte Perücken, Echthaar-Extensions, Haarpflege und Accessoires von Beulahairs in Spanien und Europa." },
+  it: { title: "Parrucche ed extension premium in Spagna e in Europa", description: "Scopri parrucche, extension di capelli umani, prodotti per la cura dei capelli e accessori selezionati da Beulahairs in Spagna e in Europa." },
+  pt: { title: "Perucas e extensões premium em Espanha e na Europa", description: "Descubra perucas, extensões de cabelo humano, cuidados capilares e acessórios selecionados pela Beulahairs em Espanha e na Europa." },
+  nl: { title: "Premium pruiken en extensions in Spanje en Europa", description: "Ontdek zorgvuldig geselecteerde pruiken, human hair extensions, haarverzorging en accessoires van Beulahairs in Spanje en Europa." },
 };
 
 const baseMetadata: Metadata = {
@@ -51,7 +51,7 @@ const baseMetadata: Metadata = {
   title: { default: localizedMetadata.es.title, template: "%s | Beulahairs" },
   description: localizedMetadata.es.description,
   applicationName: "Beulahairs",
-  keywords: ["human hair wigs Spain", "buy wigs online Spain", "hair extensions Spain", "pelucas de cabello humano España", "comprar pelucas España", "perruques cheveux naturels Espagne", "Echthaarperücken Spanien", "parrucche capelli umani Spagna", "perucas cabelo humano Espanha", "pruiken echt haar Spanje", "Beulahairs"],
+  keywords: ["human hair wigs Spain", "buy wigs online Spain", "hair extensions Spain", "human hair wigs Europe", "buy wigs online Europe", "hair extensions Europe", "pelucas de cabello humano España", "comprar pelucas España", "extensiones de cabello Europa", "perruques cheveux naturels Europe", "Echthaarperücken Europa", "parrucche capelli umani Europa", "perucas cabelo humano Europa", "pruiken echt haar Europa", "Beulahairs"],
   openGraph: { type: "website", url: siteUrl, locale: "es_ES", alternateLocale: ["en_GB", "fr_FR", "de_DE", "it_IT", "pt_PT", "nl_NL"], siteName: "Beulahairs", title: localizedMetadata.es.title, description: localizedMetadata.es.description },
   twitter: { card: "summary_large_image", title: localizedMetadata.es.title, description: localizedMetadata.es.description },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
@@ -60,20 +60,20 @@ const baseMetadata: Metadata = {
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", "@id": siteUrl + "/#organization", name: "Beulahairs", url: siteUrl, description: "A hair and beauty retailer offering hair products and salon services.", areaServed: { "@type": "Country", name: "Spain" }, knowsLanguage: ["es", "en", "fr", "de", "it", "pt", "nl"] },
+    { "@type": "Organization", "@id": siteUrl + "/#organization", name: "Beulahairs", url: siteUrl, description: "A hair and beauty retailer offering hair products and salon services.", areaServed: [{ "@type": "Country", name: "Spain" }, { "@type": "Place", name: "Europe" }], knowsLanguage: ["es", "en", "fr", "de", "it", "pt", "nl"] },
     { "@type": "WebSite", "@id": siteUrl + "/#website", url: siteUrl, name: "Beulahairs", publisher: { "@id": siteUrl + "/#organization" }, inLanguage: ["es-ES", "en-GB", "fr-FR", "de-DE", "it-IT", "pt-PT", "nl-NL"] },
   ],
 };
 
 const routeSeo: Record<string, Record<Locale, { title: string; description: string }>> = {
   "/": {
-    en: { title: "Premium Wigs & Human Hair Extensions in Spain", description: "Discover carefully selected wigs, human hair extensions, hair care and beauty accessories at Beulahairs, based in Spain." },
-    es: { title: "Pelucas y extensiones de cabello humano en España", description: "Descubre pelucas, extensiones de cabello humano, cuidado capilar y accesorios seleccionados por Beulahairs en España." },
-    fr: { title: "Perruques et extensions de cheveux en Espagne", description: "Découvrez les perruques, extensions de cheveux naturels et soins capillaires sélectionnés par Beulahairs en Espagne." },
-    de: { title: "Perücken und Echthaar-Extensions in Spanien", description: "Entdecken Sie Perücken, Echthaar-Extensions und Haarpflege von Beulahairs in Spanien." },
-    it: { title: "Parrucche ed extension di capelli in Spagna", description: "Scopri parrucche, extension di capelli umani e prodotti per capelli selezionati da Beulahairs in Spagna." },
-    pt: { title: "Perucas e extensões de cabelo em Espanha", description: "Descubra perucas, extensões de cabelo humano e cuidados capilares selecionados pela Beulahairs em Espanha." },
-    nl: { title: "Pruiken en hairextensions in Spanje", description: "Ontdek pruiken, human hair extensions en haarverzorging van Beulahairs in Spanje." },
+    en: { title: "Premium Wigs & Human Hair Extensions in Spain & Europe", description: "Discover carefully selected wigs, human hair extensions, hair care and beauty accessories at Beulahairs, based in Spain & Europe." },
+    es: { title: "Pelucas y extensiones de cabello humano en España y Europa", description: "Descubre pelucas, extensiones de cabello humano, cuidado capilar y accesorios seleccionados por Beulahairs en España y Europa." },
+    fr: { title: "Perruques et extensions de cheveux en Espagne et en Europe", description: "Découvrez les perruques, extensions de cheveux naturels et soins capillaires sélectionnés par Beulahairs en Espagne et en Europe." },
+    de: { title: "Perücken und Echthaar-Extensions in Spanien und Europa", description: "Entdecken Sie Perücken, Echthaar-Extensions und Haarpflege von Beulahairs in Spanien und Europa." },
+    it: { title: "Parrucche ed extension di capelli in Spagna e in Europa", description: "Scopri parrucche, extension di capelli umani e prodotti per capelli selezionati da Beulahairs in Spagna e in Europa." },
+    pt: { title: "Perucas e extensões de cabelo em Espanha e na Europa", description: "Descubra perucas, extensões de cabelo humano e cuidados capilares selecionados pela Beulahairs em Espanha e na Europa." },
+    nl: { title: "Pruiken en hairextensions in Spanje en Europa", description: "Ontdek pruiken, human hair extensions en haarverzorging van Beulahairs in Spanje en Europa." },
   },
   "/shop": {
     en: { title: "Shop Wigs, Human Hair & Extensions", description: "Browse Beulahairs wigs, human hair, extensions, hair care and accessories. Explore product details, availability and euro pricing in our online shop." },
