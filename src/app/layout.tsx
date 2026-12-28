@@ -5,7 +5,7 @@ import CurtainTransition from "@/components/curtain-transition";
 import SocialMediaLinks from "@/components/social-media-links";
 import "./globals.css";
 
-const siteUrl = "https://beulahair.com";
+const siteUrl = "https://beulahair.vercel.app";
 const supportedLocales = ["en", "es", "fr", "de", "it", "pt", "nl"] as const;
 type Locale = (typeof supportedLocales)[number];
 const localeCodes: Record<Locale, string> = { en: "en-GB", es: "es-ES", fr: "fr-FR", de: "de-DE", it: "it-IT", pt: "pt-PT", nl: "nl-NL" };
