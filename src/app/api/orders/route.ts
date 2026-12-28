@@ -3,6 +3,7 @@ import { getCurrentCustomer } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { sendOrderNotification } from "@/lib/order-email";
 import { getClientAddress, isRateLimited } from "@/lib/rate-limit";
+import { arePaymentsEnabled } from "@/lib/payment-gate.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
