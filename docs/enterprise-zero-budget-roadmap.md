@@ -85,3 +85,5 @@
 - 2026-12-28: Read-only inspection of the live Neon production branch confirmed migrations 010, 013 and 014 schema features are present. Migrations 015–021 are not present in the inspected production schema; do not deploy code that depends on them yet.
 - 2026-12-28: The available manual snapshot was created at 07:12 UTC, before the latest production branch update around 10:10 UTC. It is not a current recovery point. The existing staging branch also predates current production. No migration or production write was performed.
 - 2026-12-28: Added `docs/operations/production-migration-audit-2026-12-28.md` to PR #19 with the observed schema matrix, snapshot age, and safe staging/release sequence.
+
+- 2026-12-28: Added a version-controlled Vercel ignore command in `vercel.json` so documentation-only commits can skip unnecessary builds and help conserve the free deployment allowance. The first commit containing this configuration still needs a deployment check; no production deployment was initiated manually.
