@@ -45,6 +45,10 @@ export async function POST(request: NextRequest) {
       SELECT id, order_number, customer_email, total, currency, payment_status, status
       FROM orders
       WHERE order_number = ${orderNumber} AND lower(customer_email) = ${email}
+        AND EXISTS (
+          SELECT 1 FROM stock_reservations sr
+          WHERE sr.order_id = orders.id AND sr.status = 'reserved' AND sr.expires_at > NOW()
+        )
       LIMIT 1
     `;
     const order = orders[0];
