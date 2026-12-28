@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { getClientAddress, isRateLimited } from "@/lib/rate-limit";
+import { arePaymentsEnabled } from "@/lib/payment-gate.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
