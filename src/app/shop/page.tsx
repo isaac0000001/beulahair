@@ -25,9 +25,10 @@ export default async function ShopPage() {
       FROM products
       WHERE is_active = TRUE
       ORDER BY is_featured DESC, created_at DESC
-      LIMIT 24
+      LIMIT 25
     `;
-    initialProducts = rows.map((p) => {
+    const initialHasMore = rows.length > 24;
+    initialProducts = rows.slice(0, 24).map((p) => {
       const name = language === "es" ? p.name_es : language === "fr" ? (p.name_fr || p.name_en) : language === "de" ? (p.name_de || p.name_en) : language === "it" ? (p.name_it || p.name_en) : language === "pt" ? (p.name_pt || p.name_en) : language === "nl" ? (p.name_nl || p.name_en) : p.name_en;
       const description = language === "es" ? p.description_es : language === "fr" ? (p.description_fr || p.description_en) : language === "de" ? (p.description_de || p.description_en) : language === "it" ? (p.description_it || p.description_en) : language === "pt" ? (p.description_pt || p.description_en) : language === "nl" ? (p.description_nl || p.description_en) : p.description_en;
       return {
@@ -43,5 +44,5 @@ export default async function ShopPage() {
   } catch {
     // The client shop still loads from the products API if server-side data is unavailable.
   }
-  return <ShopClient initialProducts={initialProducts} />;
+  return <ShopClient initialProducts={initialProducts} initialHasMore={initialProducts.length > 0 && initialProducts.length === 24} />;
 }
