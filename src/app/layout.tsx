@@ -4,6 +4,7 @@ import SiteLanguageProvider from "@/components/site-language-provider";
 import CurtainTransition from "@/components/curtain-transition";
 import SocialMediaLinks from "@/components/social-media-links";
 import "./globals.css";
+import "./beulahairs-brand.css";
 
 const siteUrl = "https://beulahair.vercel.app";
 const supportedLocales = ["en", "es", "fr", "de", "it", "pt", "nl"] as const;
