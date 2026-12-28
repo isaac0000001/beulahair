@@ -87,3 +87,8 @@
 - 2026-12-28: Added `docs/operations/production-migration-audit-2026-12-28.md` to PR #19 with the observed schema matrix, snapshot age, and safe staging/release sequence.
 
 - 2026-12-28: Added a version-controlled Vercel ignore command in `vercel.json` so documentation-only commits can skip unnecessary builds and help conserve the free deployment allowance. The first commit containing this configuration still needs a deployment check; no production deployment was initiated manually.
+
+- 2026-12-28: GitHub Actions run `52274233565` completed successfully on PR #19: dependency installation, tests (when defined), TypeScript check, and Next.js build all passed.
+- 2026-12-28: Inspected the Vercel preview build for the commit that introduced `vercel.json`. The ignore command executed, but that same commit changed the Vercel configuration and therefore correctly proceeded to build; this does not yet prove that a subsequent docs-only commit is skipped. No claim of verified build suppression is made.
+- 2026-12-28: Vercel preview logs show the deployment selected Node.js 26.x because `package.json` declares `>=20.9.0`, overriding the dashboard's Node 22.x setting. GitHub Actions currently tests on Node 22. Align the package engine before the next application release and verify the resulting deployment runtime.
+- 2026-12-28: Production deployment remains on `main` at `0c037ea`; no release PR has been merged and no production migration or payment activation has occurred.
