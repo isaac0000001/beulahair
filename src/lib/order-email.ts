@@ -1,3 +1,5 @@
+import { sendTransactionalEmail } from "@/lib/email-provider";
+
 type OrderEmailItem = {
   product_name: string;
   quantity: number;
@@ -30,15 +32,13 @@ function escapeHtml(value: unknown) {
 }
 
 export async function sendOrderNotification(order: OrderNotification) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.ORDER_NOTIFICATION_FROM;
-  if (!apiKey || !from || order.recipients.length === 0) {
-    console.warn("Beulahairs order email was not sent: email provider or recipient is not configured.");
+  if (order.recipients.length === 0) {
+    console.warn("Beulahairs order email was not sent: no recipient configured.");
     return false;
   }
 
   const money = (value: string | number) =>
-    new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(value));
+    new Intl.NumberFormat("es-ES", { style: "currency", currency: order.currency || "EUR" }).format(Number(value));
   const itemRows = order.items.map(item =>
     `<tr><td style="padding:10px;border-bottom:1px solid #eee">${escapeHtml(item.product_name)}</td>
       <td style="padding:10px;border-bottom:1px solid #eee;text-align:center">${escapeHtml(item.quantity)}</td>
@@ -85,27 +85,10 @@ export async function sendOrderNotification(order: OrderNotification) {
     "Admin dashboard: https://beulahair.com/admin",
   ].join("\n");
 
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        to: order.recipients,
-        subject: `New Beulahairs order ${order.orderNumber}`,
-        html,
-        text: plainText,
-      }),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!response.ok) {
-      const detail = await response.text();
-      console.error("Beulahairs order email provider returned an error:", response.status, detail.slice(0, 500));
-      return false;
-    }
-    return true;
-  } catch (error) {
-    console.error("Beulahairs order email could not be sent:", error);
-    return false;
-  }
+  return sendTransactionalEmail({
+    to: order.recipients,
+    subject: `New Beulahairs order ${order.orderNumber}`,
+    html,
+    text: plainText,
+  });
 }
