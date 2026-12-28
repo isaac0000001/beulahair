@@ -1,0 +1,119 @@
+/* Beulahairs premium lemon-green identity — Phase 1 visual foundation.
+   Lemon green is the signature accent; ivory and warm neutrals keep the
+   storefront editorial, calm and premium rather than neon-heavy. */
+:root {
+  --bh-lemon: #d7ef72;
+  --bh-lemon-soft: #edf5c9;
+  --bh-olive: #435331;
+  --bh-olive-deep: #29351f;
+  --bh-ivory: #fbfaf5;
+  --bh-champagne: #d8c5a7;
+  --bh-rose: #c99b91;
+  --bh-border: rgba(67, 83, 49, .16);
+  --bh-shadow: 0 18px 48px rgba(48, 61, 34, .10);
+}
+html { background: var(--bh-ivory); }
+body { background: var(--bh-ivory); color: var(--bh-olive-deep); }
+::selection { background: var(--bh-lemon); color: var(--bh-olive-deep); }
+:focus-visible { outline: 2px solid var(--bh-olive); outline-offset: 4px; }
+
+/* Brand bar and navigation */
+.announcement-bar {
+  background: var(--bh-olive-deep);
+  color: var(--bh-lemon);
+  letter-spacing: .24em;
+}
+.site-header {
+  background: rgba(251, 250, 245, .94);
+  border: 1px solid var(--bh-border);
+  border-radius: 4px;
+  box-shadow: 0 8px 28px rgba(48, 61, 34, .08);
+  backdrop-filter: blur(18px);
+}
+.site-header:hover { transform: translateY(-1px); box-shadow: var(--bh-shadow); }
+.brand-mark { color: var(--bh-olive-deep); text-shadow: none; }
+.brand-mark span { color: var(--bh-olive); }
+.main-nav a { color: var(--bh-olive); text-shadow: none; }
+.main-nav a:hover, .main-nav a:focus-visible {
+  color: var(--bh-olive-deep);
+  background: var(--bh-lemon-soft);
+  border-color: rgba(67, 83, 49, .14);
+  box-shadow: none;
+}
+.language-switch {
+  color: var(--bh-olive-deep);
+  background: var(--bh-lemon-soft);
+  border: 1px solid var(--bh-border);
+  border-radius: 2px;
+  box-shadow: none;
+}
+.language-switch:hover { box-shadow: var(--bh-shadow); }
+.bag-link { color: var(--bh-olive-deep); }
+
+/* Editorial storefront */
+.hero-section { background-color: var(--bh-ivory); }
+.hero-shade {
+  background: linear-gradient(90deg, rgba(251,250,245,.82) 0%, rgba(251,250,245,.46) 42%, rgba(41,53,31,.06) 100%);
+}
+.hero-content { color: var(--bh-olive-deep); }
+.eyebrow, .eyebrow.light { color: var(--bh-olive); }
+.hero-content h1 { color: var(--bh-olive-deep); }
+.hero-copy { color: var(--bh-olive); }
+.hero-art-caption { color: var(--bh-olive-deep); text-shadow: 0 1px 8px rgba(255,255,255,.8); }
+.hero-art-halo, .hero-art-orbit { border-color: rgba(67,83,49,.32); }
+.hero-art-orb { border-color: rgba(255,255,255,.9); }
+.hero-art-orb:before { color: rgba(67,83,49,.66); }
+.button-light, .button-dark {
+  background: var(--bh-lemon);
+  color: var(--bh-olive-deep);
+  border: 1px solid rgba(67,83,49,.2);
+}
+.button-outline-light {
+  color: var(--bh-olive-deep);
+  border: 1px solid rgba(67,83,49,.42);
+  background: rgba(251,250,245,.48);
+}
+.button-light:hover, .button-dark:hover { background: #c9e65a; }
+.trust-strip { color: var(--bh-olive); border-color: var(--bh-border); }
+.section-heading h2, .story-copy h2, .salon-section h2, .contact-section h2,
+.collection-caption h3 { color: var(--bh-olive-deep); }
+.section-heading > p:last-child, .story-copy > p:not(.eyebrow),
+.salon-section > p:not(.eyebrow), .contact-section > p:not(.eyebrow) { color: #686d5b; }
+.collection-image { background: var(--bh-lemon-soft); }
+.collection-arrow { color: var(--bh-olive-deep); }
+.collection-card:hover .collection-arrow { background: var(--bh-lemon); color: var(--bh-olive-deep); }
+.collection-caption { border-color: var(--bh-border); }
+.collection-caption span { color: #817864; }
+.story-section { background: #f0f0e7; }
+.story-photo:after { background: linear-gradient(135deg, rgba(215,239,114,.12), transparent 55%, rgba(67,83,49,.08)); }
+.salon-section { background: var(--bh-lemon-soft); color: var(--bh-olive-deep); }
+.salon-section h2 { color: var(--bh-olive-deep); }
+.salon-section > p:not(.eyebrow) { color: #5f684d; }
+.text-link { color: var(--bh-olive-deep); border-color: var(--bh-champagne); }
+.site-footer { background: var(--bh-olive-deep); color: var(--bh-ivory); }
+.site-footer > p { color: var(--bh-lemon); }
+.site-footer small { color: rgba(251,250,245,.72); }
+.footer-links a { color: rgba(251,250,245,.9); }
+.footer-links a:hover { color: var(--bh-lemon); }
+.ready-ribbon { background: var(--bh-lemon); color: var(--bh-olive-deep); }
+.newsletter-section { background: #f2f0e8; }
+
+/* Consistent form controls and customer-facing surfaces */
+input, select, textarea {
+  border-color: var(--bh-border);
+  border-radius: 2px;
+  background-color: #fffefa;
+  color: var(--bh-olive-deep);
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--bh-olive);
+  outline: 2px solid rgba(215,239,114,.55);
+  outline-offset: 1px;
+}
+button:disabled { cursor: not-allowed; }
+@media (max-width: 900px) {
+  .main-nav a { background: rgba(237,245,201,.45); border-color: var(--bh-border); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createCustomerSession, hashPassword } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { createEmailVerificationToken, sendVerificationEmail } from "@/lib/email-verification";
+import { isEuropeanCountryCode } from "@/lib/european-countries";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,6 +22,9 @@ export async function POST(request: NextRequest) {
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
       return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
+    }
+    if (!isEuropeanCountryCode(country)) {
+      return NextResponse.json({ error: "Choose a valid European country." }, { status: 400 });
     }
     if (password.length < 12 || password.length > 128) {
       return NextResponse.json({ error: "Password must be between 12 and 128 characters." }, { status: 400 });
