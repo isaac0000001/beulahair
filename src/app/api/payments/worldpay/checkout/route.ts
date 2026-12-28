@@ -53,6 +53,20 @@ export async function POST(request: NextRequest) {
     `;
     const order = orders[0];
     if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
+    const renewedReservations = await sql`
+      UPDATE stock_reservations
+      SET expires_at = NOW() + INTERVAL '75 minutes'
+      WHERE order_id = ${order.id}::uuid
+        AND status = 'reserved'
+        AND expires_at > NOW()
+      RETURNING id
+    `;
+    const itemCounts = await sql`
+      SELECT COUNT(*)::integer AS count FROM order_items WHERE order_id = ${order.id}::uuid
+    `;
+    if (!renewedReservations.length || renewedReservations.length !== Number(itemCounts[0]?.count || 0)) {
+      return NextResponse.json({ error: "The stock hold for this order has expired. Please create a new order from your cart." }, { status: 409 });
+    }
     if (order.currency !== "EUR" || Number(order.total) <= 0 ||
         order.payment_status === "paid" || order.payment_status === "refunded" ||
         order.status === "cancelled") {
