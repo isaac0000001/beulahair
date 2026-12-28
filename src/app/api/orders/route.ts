@@ -105,6 +105,12 @@ export async function POST(request: NextRequest) {
         GROUP BY ${customer?.id ?? null}::uuid
         RETURNING id, order_number, total, currency, status, payment_status, created_at
       ),
+      reservations_created AS (
+        INSERT INTO stock_reservations (order_id, product_id, quantity, expires_at)
+        SELECT o.id, v.id, v.quantity, NOW() + INTERVAL '75 minutes'
+        FROM order_created o CROSS JOIN valid_products v
+        RETURNING id
+      ),
       items_created AS (
         INSERT INTO order_items (order_id, product_id, product_name, quantity, unit_price, line_total)
         SELECT o.id, v.id, v.name_en, v.quantity,
