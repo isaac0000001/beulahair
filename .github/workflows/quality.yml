@@ -1,5 +1,4 @@
 name: Beulahairs Quality Checks
-# Run the TypeScript and production build checks for each main-branch update.
 
 on:
   push:
@@ -9,6 +8,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:
@@ -23,6 +26,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Run tests when defined
+        run: npm run test --if-present
       - name: Check TypeScript
         run: npx tsc --noEmit
       - name: Build Next.js application
