@@ -19,6 +19,10 @@ function localePath(path: string, locale: Locale) {
 }
 
 const publicLocalizedPaths = new Set(["/", "/shop", "/services", "/appointments", "/about", "/contact", "/faq"]);
+const noIndexPaths = ["/admin", "/account", "/cart", "/checkout", "/orders", "/login", "/register", "/forgot-password", "/reset-password"];
+function shouldNoIndex(path: string) {
+  return noIndexPaths.some((privatePath) => path === privatePath || path.startsWith(privatePath + "/"));
+}
 
 function supportsLocalizedPath(path: string) {
   return publicLocalizedPaths.has(path) || path.startsWith("/products/");
@@ -56,7 +60,7 @@ const baseMetadata: Metadata = {
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", "@id": siteUrl + "/#organization", name: "Beulahairs", url: siteUrl, description: "A hair and beauty retailer with salon services for customers across Europe.", areaServed: { "@type": "Place", name: "Europe" }, knowsLanguage: ["es", "en", "fr", "de", "it", "pt", "nl"] },
+    { "@type": "Organization", "@id": siteUrl + "/#organization", name: "Beulahairs", url: siteUrl, description: "A hair and beauty retailer offering hair products and salon services.", areaServed: { "@type": "Country", name: "Spain" }, knowsLanguage: ["es", "en", "fr", "de", "it", "pt", "nl"] },
     { "@type": "WebSite", "@id": siteUrl + "/#website", url: siteUrl, name: "Beulahairs", publisher: { "@id": siteUrl + "/#organization" }, inLanguage: ["es-ES", "en-GB", "fr-FR", "de-DE", "it-IT", "pt-PT", "nl-NL"] },
   ],
 };
@@ -136,6 +140,7 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: localizedRoute ? { canonical, languages: alternatesFor(pathname) } : { canonical },
     openGraph: { ...baseMetadata.openGraph, url: siteUrl + canonical, title: pageTitle, description: routeCopy.description, locale: openGraphLocale },
     twitter: { ...baseMetadata.twitter, title: pageTitle, description: routeCopy.description },
+    robots: shouldNoIndex(pathname) ? { index: false, follow: false, googleBot: { index: false, follow: false } } : baseMetadata.robots,
   };
 }
 
