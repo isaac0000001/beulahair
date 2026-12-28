@@ -30,6 +30,15 @@ export default function SiteHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
     const updateCart = () => {
       try {
         const raw = window.localStorage.getItem("beulahairs_cart");
@@ -60,8 +69,24 @@ export default function SiteHeader() {
 
   return <header className="site-header" aria-label="Beulahairs site header">
     <Link href={prefix("/")} className="brand-mark" aria-label="Beulahairs">BEULAHAIRS<span>BEAUTY, REFINED</span></Link>
-    <nav className="main-nav" aria-label={t.aria}>
-      {links.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+    <button
+      type="button"
+      className="mobile-menu-toggle"
+      aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+      aria-expanded={mobileMenuOpen}
+      aria-controls="beulahairs-main-navigation"
+      onClick={() => setMobileMenuOpen((open) => !open)}
+    >
+      {mobileMenuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+    </button>
+    <nav
+      id="beulahairs-main-navigation"
+      className={`main-nav${mobileMenuOpen ? " is-open" : ""}`}
+      aria-label={t.aria}
+    >
+      {links.map(([href, label]) => (
+        <Link key={href} href={href} onClick={() => setMobileMenuOpen(false)}>{label}</Link>
+      ))}
     </nav>
     <div className="header-actions">
       <label className="sr-only" htmlFor="beulahairs-language">Choose language</label>

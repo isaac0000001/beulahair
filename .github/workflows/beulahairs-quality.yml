@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - beulahairs-localization-quality-dec-2026
+      - enterprise-curtain-navigation-dec-2026
+      - enterprise-curtain-navigation-dec-2026
   pull_request:
     branches:
       - beulahairs-localization-quality-dec-2026
