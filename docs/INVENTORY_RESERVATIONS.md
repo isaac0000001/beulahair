@@ -5,7 +5,7 @@ Beulahairs keeps physical on-hand inventory in `products.stock_quantity` and tra
 ## Lifecycle
 
 1. Creating an order locks the requested product rows and checks `stock_quantity - reserved_stock`.
-2. The order increments `reserved_stock` and records an order-level reservation that expires after 30 minutes.
+2. The order increments `reserved_stock` and records an order-level reservation that expires after 45 minutes.
 3. Worldpay authorization does not consume stock.
 4. A verified `sentForSettlement` or `settled` event commits the reservation: physical stock and reserved stock are both reduced.
 5. A verified failed/expired/cancelled payment releases the reservation and cancels the unpaid order.
@@ -33,7 +33,7 @@ For Netlify, configure an external scheduler/cron service to call this protected
 
 ## Checkout expiry
 
-The checkout API refuses to create a Worldpay session unless the order still has an active reservation. Customers whose 30-minute hold expired must place a fresh order so stock is checked again.
+The checkout API refuses to create a Worldpay session unless the order still has an active reservation. Customers whose 45-minute hold expired must place a fresh order so stock is checked again.
 
 ## Operational checks
 
