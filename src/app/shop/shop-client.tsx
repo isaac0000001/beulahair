@@ -7,13 +7,13 @@ import SiteHeader from "@/components/site-header";
 
 type Product={id:string;slug:string;name:string;nameEn:string;nameEs:string;nameFR:string;nameDE:string;nameIT:string;namePT:string;nameNL:string;description:string;descriptionEn:string;descriptionEs:string;descriptionFR:string;descriptionDE:string;descriptionIT:string;descriptionPT:string;descriptionNL:string;category:string;priceEUR:number;stock:number;imageUrl:string|null;featured:boolean};
 
-export default function Shop({ initialProducts }: { initialProducts: Product[] }){
+export default function Shop({ initialProducts, initialHasMore }: { initialProducts: Product[]; initialHasMore: boolean }){
  const [language,setLanguage]=useSiteLanguage("es");
  const [products,setProducts]=useState<Product[]>(initialProducts);
  const [loading,setLoading]=useState(initialProducts.length===0);
  const skipInitialFetch = useRef(initialProducts.length > 0);
  const [loadingMore,setLoadingMore]=useState(false);
- const [hasMore,setHasMore]=useState(false);
+ const [hasMore,setHasMore]=useState(initialHasMore);
  const [error,setError]=useState("");
  const [added,setAdded]=useState("");
  const [quantities,setQuantities]=useState<Record<string,number>>({});
