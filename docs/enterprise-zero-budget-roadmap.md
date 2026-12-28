@@ -81,3 +81,7 @@
 - 2026-12-28: Confirmed a GitHub Actions quality-check run for the latest `main` commit completed successfully. This does not yet prove the scheduled cleanup workflow is running.
 - 2026-12-28: Confirmed the Vercel project has a configured `CRON_SECRET` entry without retrieving its value. The matching GitHub Actions secret and scheduled execution still need verification.
 - 2026-12-28: No production database migrations, payment activation, or deployment promotion were performed as part of this audit.
+
+- 2026-12-28: Read-only inspection of the live Neon production branch confirmed migrations 010, 013 and 014 schema features are present. Migrations 015–021 are not present in the inspected production schema; do not deploy code that depends on them yet.
+- 2026-12-28: The available manual snapshot was created at 07:12 UTC, before the latest production branch update around 10:10 UTC. It is not a current recovery point. The existing staging branch also predates current production. No migration or production write was performed.
+- 2026-12-28: Added `docs/operations/production-migration-audit-2026-12-28.md` to PR #19 with the observed schema matrix, snapshot age, and safe staging/release sequence.
