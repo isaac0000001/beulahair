@@ -11,8 +11,6 @@ type ShopProduct = {
   priceEUR: number; stock: number; imageUrl: string | null; featured: boolean;
 };
 
-export const revalidate = 60;
-
 export default async function ShopPage() {
   let initialProducts: ShopProduct[] = [];
   try {
