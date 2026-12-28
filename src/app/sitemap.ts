@@ -49,7 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const sql = getDb();
     const products = await sql`
-      SELECT slug, updated_at, name_fr, description_fr, name_de, description_de,
+      SELECT slug, updated_at, name_en, description_en, name_es, description_es, name_fr, description_fr, name_de, description_de,
              name_it, description_it, name_pt, description_pt, name_nl, description_nl
       FROM products
       WHERE is_active = TRUE
@@ -58,18 +58,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const productEntries: MetadataRoute.Sitemap = products.flatMap((product) => {
       const path = "/products/" + encodeURIComponent(String(product.slug));
-      const productLanguages: Record<string, string> = {
-        es: siteUrl + path,
-        en: siteUrl + localizedPath(path, "en"),
-        "x-default": siteUrl + path,
-      };
-      for (const locale of locales) {
+      const productLanguages: Record<string, string> = {};
+      for (const locale of ["es", "en", ...locales] as const) {
         const translatedName = product["name_" + locale];
         const translatedDescription = product["description_" + locale];
         if (typeof translatedName === "string" && translatedName.trim() && typeof translatedDescription === "string" && translatedDescription.trim()) {
-          productLanguages[locale] = siteUrl + localizedPath(path, locale);
+          productLanguages[locale] = locale === "es" ? siteUrl + path : siteUrl + localizedPath(path, locale);
         }
       }
+      if (productLanguages.es || productLanguages.en) productLanguages["x-default"] = productLanguages.es || productLanguages.en;
       const common = {
         lastModified: product.updated_at ? new Date(String(product.updated_at)) : undefined,
         changeFrequency: "weekly" as const,
@@ -77,8 +74,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         alternates: { languages: productLanguages },
       };
       return [
-        { url: siteUrl + path, ...common },
-        ...locales.filter((locale) => productLanguages[locale]).map((locale) => ({ url: siteUrl + localizedPath(path, locale), ...common })),
+        ...(["es", "en", ...locales] as const).filter((locale) => productLanguages[locale]).map((locale) => ({ url: productLanguages[locale], ...common })),
       ];
     });
 
