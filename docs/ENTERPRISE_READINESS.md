@@ -42,7 +42,7 @@ This is a code and deployment review, not a penetration test, payment-provider a
 ## Launch blockers and owner actions
 
 ### Deployment and verification
-- The latest PR commit must pass the GitHub quality gate: dependency audit, TypeScript check and production build. The latest commit has passed all three checks. A new Vercel build for the latest commit is still required before production release.
+- The latest PR commit must pass the GitHub quality gate: dependency audit, TypeScript check and production build. Commit d4298b2 passed all three GitHub Actions checks and its Vercel preview deployment completed. A fresh production deployment and live smoke test are still required before production release.
 - A manual request to the current preview product API returned HTTP 500 while the database connectivity and basic table-health endpoints returned healthy. The public schema check previously verified only table presence and one customer column; it did not verify all product translation fields. The schema readiness endpoint has now been expanded to check the five additional product-name/description translations, `reserved_stock`, stock-reservation table and durable rate-limit table. Re-run it after the updated code is deployed, and investigate any missing columns before release.
 - Vercel's deployment API currently reports its free daily deployment quota has been exceeded (more than 100 deployments in the day). The most recent available preview is READY but was built from an earlier commit than the latest PR head. Retry a fresh deployment after the quota resets or resolve the account limit; do not treat an older preview build as proof for the latest commit.
 - The Vercel project currently reports `live: false`; the latest deployment records are previews, not a confirmed production deployment. Production release remains blocked until database migrations, backup/restore evidence and the operational checks below are verified.
@@ -61,7 +61,7 @@ This is a code and deployment review, not a penetration test, payment-provider a
 - Verify that payment confirmation emails are sent only after authenticated Stripe webhook/reconciliation confirms payment.
 
 ### Salon scheduling
-- The current appointment endpoint stores future appointment requests but does not enforce opening hours, staff capacity, service durations, blackout dates or overlapping appointment prevention.
+- The current appointment endpoint stores future appointment requests but does not enforce opening hours, staff capacity, service durations, blackout dates or overlapping appointment prevention. Do not enable appointment confirmations or advertise real-time availability until the owner supplies approved salon hours, service durations, staff/resource capacity, blackout dates, timezone and salon location.
 - These require owner-approved salon hours, service durations, staff/resource availability, blackout dates, timezone and salon location before they can be implemented safely.
 
 ### Enterprise features not yet found in the current schema
@@ -83,3 +83,11 @@ These should be added through reviewed migrations and tested APIs, not represent
 ## Release rule
 
 Do not merge or promote to production solely because a preview is visually complete. Require a successful current-commit quality gate, a fresh preview build, manual customer/admin journey tests, database migration and backup/restore evidence, monitoring, and owner approval of legal and operational details. Online payments must remain disabled until separately authorized and verified.
+
+
+## Database bootstrap and maintenance updates
+
+- `database/schema.sql` now includes the payment, stock-reservation, durable rate-limit, SEO and seven-language product columns required by the current application. It remains safe to re-run for a fresh or partially initialized database.
+- Existing production databases must still apply each unapplied numbered migration in order; do not run the bootstrap file over production as a substitute for migration tracking.
+- The reservation cleanup route accepts authenticated GET requests for Vercel Cron and POST requests for external schedulers. The hosting owner must configure the scheduler and `CRON_SECRET`; source code cannot create the external secret or scheduler account.
+- The customer-facing checkout remains intentionally closed until the owner completes Stripe account approval, configures test/live secrets and webhook endpoints, and signs off the payment test matrix.

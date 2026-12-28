@@ -5,7 +5,7 @@ Beulahairs keeps physical on-hand inventory in `products.stock_quantity` and tra
 ## Lifecycle
 
 1. Creating an order locks the requested product rows and checks `stock_quantity - reserved_stock`.
-2. The order increments `reserved_stock` and records an order-level reservation that expires after 30 minutes.
+2. The order increments `reserved_stock` and records an order-level reservation that expires after 45 minutes.
 3. Worldpay authorization does not consume stock.
 4. A verified `sentForSettlement` or `settled` event commits the reservation: physical stock and reserved stock are both reduced.
 5. A verified failed/expired/cancelled payment releases the reservation and cancels the unpaid order.
@@ -19,7 +19,7 @@ Apply `database/migrations/009_order_stock_reservations.sql` to the production N
 
 ## Scheduled expiry
 
-Configure a scheduler to send an HTTP POST every 5 minutes to:
+Configure a scheduler to send an authenticated HTTP GET or POST every 5–15 minutes to:
 
 `/api/cron/release-stock-reservations`
 
@@ -27,7 +27,7 @@ Include:
 
 `Authorization: Bearer <CRON_SECRET>`
 
-Set `CRON_SECRET` to a long random value in the production hosting environment. Do not put it in source control or send it in chat. The endpoint returns the number of reservations released. It is safe to run repeatedly.
+Set `CRON_SECRET` to a long random value in the production hosting environment. Do not put it in source control or send it in chat. The endpoint supports GET (for Vercel Cron) and POST (for external schedulers). It returns the number of reservations released and expired rate-limit buckets deleted. It is safe to run repeatedly.
 
 For Netlify, configure an external scheduler/cron service to call this protected endpoint; the endpoint is hosting-provider independent. Keep the database URL and cron secret in Netlify environment variables if/when the app is migrated there.
 
