@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getDb } from "@/lib/db";
 
-const siteUrl = "https://beulahair.vercel.app";
+const siteUrl = "https://beulahair.com";
 const locales = ["en", "fr", "de", "it", "pt", "nl"] as const;
 
 export const dynamic = "force-dynamic";
