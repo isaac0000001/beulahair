@@ -50,6 +50,7 @@ export async function GET(request: NextRequest) {
       if (["sentForSettlement", "settled"].includes(event)) {
         await sql`UPDATE payment_transactions SET status = 'paid', paid_at = COALESCE(paid_at, NOW()) WHERE id = ${record.payment_id}::uuid`;
         await sql`UPDATE orders SET payment_status = 'paid' WHERE id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND payment_status <> 'refunded'`;
+        await sql`UPDATE stock_reservations SET status = 'committed' WHERE order_id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND status = 'reserved'`;
         return NextResponse.json({ status: "paid", message: "Alipay+ payment confirmed by Worldpay." });
       }
       if (["refused", "refusedByIssuer", "error", "expired", "cancelled", "cancelledByCustomer"].includes(event)) {
@@ -77,6 +78,7 @@ export async function GET(request: NextRequest) {
     if (event === "sentForSettlement" || event === "settled") {
       await sql`UPDATE payment_transactions SET status = 'paid', paid_at = COALESCE(paid_at, NOW()) WHERE id = ${record.payment_id}::uuid`;
       await sql`UPDATE orders SET payment_status = 'paid' WHERE id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND payment_status <> 'refunded'`;
+      await sql`UPDATE stock_reservations SET status = 'committed' WHERE order_id = (SELECT order_id FROM payment_transactions WHERE id = ${record.payment_id}::uuid) AND status = 'reserved'`;
       return NextResponse.json({ status: "paid", message: "Payment confirmed by Worldpay." });
     }
     if (event === "authorizationSucceeded" || event === "settlementRequestSubmitted") {
