@@ -39,14 +39,14 @@ export async function GET(request: NextRequest) {
     const pattern = `%${search}%`;
     const rows = await sql`
       SELECT id, slug, name_en, name_es, description_en, description_es, name_fr, name_de, name_it, name_pt, name_nl, description_fr, description_de, description_it, description_pt, description_nl,
-             category, price_eur, stock_quantity, image_url, is_featured
+             category, price_eur, stock_quantity, reserved_stock, image_url, is_featured
       FROM products
       WHERE is_active = TRUE
         AND (${category}::text IS NULL OR category = ${category})
         AND (${search} = '' OR name_en ILIKE ${pattern} OR name_es ILIKE ${pattern}
              OR description_en ILIKE ${pattern} OR description_es ILIKE ${pattern} OR name_fr ILIKE ${pattern} OR name_de ILIKE ${pattern} OR name_it ILIKE ${pattern} OR name_pt ILIKE ${pattern} OR name_nl ILIKE ${pattern} OR description_fr ILIKE ${pattern} OR description_de ILIKE ${pattern} OR description_it ILIKE ${pattern} OR description_pt ILIKE ${pattern} OR description_nl ILIKE ${pattern})
         AND price_eur >= ${minPrice} AND price_eur <= ${maxPrice}
-        AND (${inStock} = FALSE OR stock_quantity > 0)
+        AND (${inStock} = FALSE OR stock_quantity - reserved_stock > 0)
       ORDER BY
         CASE WHEN ${sort} = 'price-asc' THEN price_eur END ASC,
         CASE WHEN ${sort} = 'price-desc' THEN price_eur END DESC,
@@ -78,7 +78,7 @@ export async function GET(request: NextRequest) {
       nameNL: p.name_nl || "", descriptionNL: p.description_nl || "",
       category: p.category,
       priceEUR: Number(p.price_eur),
-      stock: Number(p.stock_quantity),
+      stock: Math.max(0, Number(p.stock_quantity) - Number(p.reserved_stock)),
       imageUrl: p.image_url,
       featured: p.is_featured,
     }));

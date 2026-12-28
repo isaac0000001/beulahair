@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import SiteLanguageProvider from "@/components/site-language-provider";
+import CurtainTransition from "@/components/curtain-transition";
+import SocialMediaLinks from "@/components/social-media-links";
 import "./globals.css";
 
 const siteUrl = "https://beulahair.vercel.app";
@@ -83,5 +85,5 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const rawLocale = requestHeaders.get("x-beulahairs-locale") || "es";
   const locale: Locale = isLocale(rawLocale) ? rawLocale : "es";
   const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
-  return <html lang={localeCodes[locale]}><body><SiteLanguageProvider initialLanguage={locale}>{children}</SiteLanguageProvider><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} /></body></html>;
+  return <html lang={localeCodes[locale]}><body><SiteLanguageProvider initialLanguage={locale}>{children}<SocialMediaLinks /></SiteLanguageProvider><CurtainTransition /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} /></body></html>;
 }

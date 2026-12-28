@@ -10,6 +10,13 @@ export const dynamic = "force-dynamic";
 type NormalizedOrderItem = { product_id: string; quantity: number };
 
 export async function POST(request: NextRequest) {
+  if (process.env.PAYMENTS_ENABLED !== "true") {
+    return NextResponse.json(
+      { error: "Online ordering is temporarily paused. Your cart has not been submitted and stock has not been reserved." },
+      { status: 503 }
+    );
+  }
+
   if (!process.env.STRIPE_SECRET_KEY) {
     return NextResponse.json(
       { error: "Secure online checkout is not configured yet. Your cart has not been submitted and stock has not been reserved." },

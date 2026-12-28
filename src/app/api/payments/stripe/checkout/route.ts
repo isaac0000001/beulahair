@@ -27,6 +27,10 @@ async function stripeRequest(path: string, secret: string, init?: RequestInit) {
 }
 
 export async function POST(request: NextRequest) {
+  if (process.env.PAYMENTS_ENABLED !== "true") {
+    return NextResponse.json({ error: "Online payments are temporarily disabled. No payment has been taken." }, { status: 503 });
+  }
+
   const secret = process.env.STRIPE_SECRET_KEY;
   if (!secret || !/^sk_(test|live)_/.test(secret)) {
     return NextResponse.json({ error: "Stripe checkout is not configured. Your order has not been charged." }, { status: 503 });

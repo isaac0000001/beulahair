@@ -1,11 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { hashPassword } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { getClientAddress, isRateLimited } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
+  try {
+    const address = getClientAddress(request);
+    if (await isRateLimited(`admin-bootstrap:ip:${address}`, 5, 60 * 60)) {
+      return NextResponse.json({ error: "Too many bootstrap attempts. Please try again later." }, { status: 429, headers: { "Retry-After": "3600" } });
+    }
+  } catch {
+    return NextResponse.json({ error: "Administrator setup is temporarily unavailable." }, { status: 503 });
+  }
+
   const configuredSecret = process.env.ADMIN_BOOTSTRAP_SECRET;
   if (!configuredSecret || configuredSecret.length < 32) {
     return NextResponse.json({ error: "Admin bootstrap is not configured." }, { status: 503 });
