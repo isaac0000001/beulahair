@@ -19,7 +19,7 @@ function staticAlternates(path: string) {
     it: siteUrl + localizedPath(path, "it"),
     pt: siteUrl + localizedPath(path, "pt"),
     nl: siteUrl + localizedPath(path, "nl"),
-    "x-default": siteUrl + localizedPath(path, "en"),
+    "x-default": siteUrl + path,
   };
 }
 
@@ -61,7 +61,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const productLanguages: Record<string, string> = {
         es: siteUrl + path,
         en: siteUrl + localizedPath(path, "en"),
-        "x-default": siteUrl + localizedPath(path, "en"),
+        "x-default": siteUrl + path,
       };
       for (const locale of locales) {
         const translatedName = product["name_" + locale];
