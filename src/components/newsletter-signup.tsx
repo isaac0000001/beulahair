@@ -1,26 +1,17 @@
 "use client";
 
-import { useState } from "react";
 import type { SiteLanguage } from "@/components/use-site-language";
 
-export default function NewsletterSignup({language}:{language:SiteLanguage}) {
-  const [email,setEmail]=useState("");
-  const [status,setStatus]=useState("");
-  const [busy,setBusy]=useState(false);
-  async function submit(event:React.FormEvent<HTMLFormElement>){
-    event.preventDefault();setBusy(true);setStatus("");
-    try{
-      const response=await fetch("/api/newsletter",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,language})});
-      const data=await response.json();
-      if(!response.ok)throw new Error(data.error||"Please try again.");
-      setStatus(language==="es"?"¡Gracias! Ya formas parte de nuestra lista.":"Thank you — you're on the list.");setEmail("");
-    }catch(error){setStatus(error instanceof Error?error.message:"Please try again.");}
-    finally{setBusy(false);}
-  }
-  return <form className="newsletter-form" onSubmit={submit}>
-    <input type="email" required maxLength={254} autoComplete="email" placeholder={language==="es"?"Tu correo electrónico":"Your email address"} value={email} onChange={e=>setEmail(e.target.value)} aria-label={language==="es"?"Tu correo electrónico":"Your email address"}/>
-    <button type="submit" disabled={busy}>{busy?"…":language==="es"?"SUSCRIBIRME":"SUBSCRIBE"} ↗</button>
-    <small>{language==="es"?"Puedes darte de baja cuando quieras.":"Unsubscribe at any time."}</small>
-    {status&&<p role="status">{status}</p>}
-  </form>;
+const unavailableMessage: Record<SiteLanguage, string> = {
+  en: "Newsletter sign-up is temporarily unavailable while email confirmation and unsubscribe controls are being completed.",
+  es: "La suscripción al boletín no está disponible temporalmente mientras completamos la confirmación por correo y la opción para darse de baja.",
+  fr: "L’inscription à la newsletter est temporairement indisponible pendant la mise en place de la confirmation par e-mail et du désabonnement.",
+  de: "Die Newsletter-Anmeldung ist vorübergehend nicht verfügbar, bis E-Mail-Bestätigung und Abmeldung eingerichtet sind.",
+  it: "L’iscrizione alla newsletter non è temporaneamente disponibile mentre completiamo la conferma via e-mail e la cancellazione.",
+  pt: "A inscrição na newsletter está temporariamente indisponível enquanto concluímos a confirmação por e-mail e o cancelamento da subscrição.",
+  nl: "Aanmelden voor de nieuwsbrief is tijdelijk niet beschikbaar terwijl we e-mailbevestiging en afmelden afronden.",
+};
+
+export default function NewsletterSignup({ language }: { language: SiteLanguage }) {
+  return <p className="newsletter-unavailable" role="status">{unavailableMessage[language] || unavailableMessage.en}</p>;
 }
