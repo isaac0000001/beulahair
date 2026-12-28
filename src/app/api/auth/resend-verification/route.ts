@@ -20,7 +20,7 @@ export async function POST() {
     `;
     if (recent.length) return NextResponse.json({ error: "Please wait one minute before requesting another email." }, { status: 429 });
     const token = await createEmailVerificationToken(String(customer.id));
-    const sent = await sendVerificationEmail(String(customer.email), String(customer.full_name), token);
+    const sent = await sendVerificationEmail(String(customer.email), String(customer.full_name), token, customer.preferred_language === "es" ? "es" : "en");
     if (!sent) return NextResponse.json({ error: "Email delivery is not configured yet. Please contact Beulahairs support." }, { status: 503 });
     return NextResponse.json({ ok: true, sent: true });
   } catch {

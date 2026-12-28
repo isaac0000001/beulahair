@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { getDb } from "@/lib/db";
+import { sendGmailMessage } from "@/lib/gmail-mailer";
 
 function digest(value: string) {
   return createHash("sha256").update(value).digest("hex");
@@ -45,30 +46,23 @@ export async function verifyCustomerEmail(token: string) {
   return rows.length > 0;
 }
 
-export async function sendVerificationEmail(email: string, fullName: string, token: string) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM_EMAIL;
-  if (!apiKey || !from) return false;
-
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://beulahair.com").replace(/\/$/, "");
+export async function sendVerificationEmail(email: string, fullName: string, token: string, language: "en" | "es" = "en") {
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://beulahair.vercel.app").replace(/\/$/, "");
   const verifyUrl = baseUrl + "/api/auth/verify-email?token=" + encodeURIComponent(token);
   const safeName = escapeHtml(fullName);
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from,
-      to: [email],
-      subject: "Verify your Beulahairs email address",
-      html: "<div style='font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#34232a'>" +
-        "<h1 style='color:#542536'>Welcome to Beulahairs</h1>" +
-        "<p>Hello " + safeName + ",</p>" +
-        "<p>Please confirm your email address to complete your Beulahairs account setup.</p>" +
-        "<p><a href='" + verifyUrl + "' style='display:inline-block;background:#542536;color:#fff;padding:14px 22px;text-decoration:none'>Verify email address</a></p>" +
-        "<p>This link expires in 24 hours. If you did not create this account, you can ignore this message.</p>" +
-        "<p>Beulahairs</p></div>",
-      text: "Welcome to Beulahairs, " + fullName + ". Verify your email address: " + verifyUrl + ". This link expires in 24 hours.",
-    }),
-  });
-  return response.ok;
+  const isSpanish = language === "es";
+  const subject = isSpanish ? "Verifica tu dirección de correo de Beulahairs" : "Verify your Beulahairs email address";
+  const html = "<div style='font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#34442b;background:#f8fbf2;padding:30px'>" +
+    "<div style='background:#dff0c7;padding:22px;text-align:center'><h1 style='font-family:Georgia,serif;color:#344f29;letter-spacing:3px'>BEULAHAIRS</h1></div>" +
+    "<h2 style='color:#344f29'>" + (isSpanish ? "Bienvenida a Beulahairs" : "Welcome to Beulahairs") + "</h2>" +
+    "<p>" + (isSpanish ? "Hola " : "Hello ") + safeName + ",</p>" +
+    "<p>" + (isSpanish ? "Confirma tu dirección de correo para completar la configuración de tu cuenta de Beulahairs." : "Please confirm your email address to complete your Beulahairs account setup.") + "</p>" +
+    "<p><a href='" + verifyUrl + "' style='display:inline-block;background:#a8d96a;color:#304a25;padding:14px 22px;text-decoration:none'>" + (isSpanish ? "Verificar dirección de correo" : "Verify email address") + "</a></p>" +
+    "<p>" + (isSpanish ? "Este enlace caduca en 24 horas. Si no has creado esta cuenta, puedes ignorar este mensaje." : "This link expires in 24 hours. If you did not create this account, you can ignore this message.") + "</p>" +
+    "<p>Beulahairs</p></div>";
+  const text = (isSpanish ? "Bienvenida a Beulahairs, " : "Welcome to Beulahairs, ") + fullName + ". " +
+    (isSpanish ? "Verifica tu dirección de correo: " : "Verify your email address: ") + verifyUrl + ". " +
+    (isSpanish ? "Este enlace caduca en 24 horas." : "This link expires in 24 hours.");
+
+  return sendGmailMessage({ to: email, subject, html, text });
 }

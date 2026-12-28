@@ -14,7 +14,7 @@ function authorized(request: NextRequest) {
   return supplied.length === expected.length && timingSafeEqual(supplied, expected);
 }
 
-export async function POST(request: NextRequest) {
+async function runCleanup(request: NextRequest) {
   if (!authorized(request)) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
@@ -34,4 +34,15 @@ export async function POST(request: NextRequest) {
       { status: 503 }
     );
   }
+}
+
+
+/** Vercel Cron invokes scheduled routes with GET requests. */
+export async function GET(request: NextRequest) {
+  return runCleanup(request);
+}
+
+/** Keep POST available for external schedulers and manual operations. */
+export async function POST(request: NextRequest) {
+  return runCleanup(request);
 }

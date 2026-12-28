@@ -2,16 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
+import { useSiteLanguage } from "@/components/use-site-language";
 
 type Language = "en" | "es" | "fr" | "de" | "it" | "pt" | "nl";
 
 const languageOptions: { code: Language; label: string }[] = [
-  { code: "en", label: "English" },
-  { code: "es", label: "Español" },
-  { code: "fr", label: "Français" },
-  { code: "de", label: "Deutsch" },
-  { code: "it", label: "Italiano" },
-  { code: "pt", label: "Português" },
+  { code: "en", label: "English" }, { code: "es", label: "Español" },
+  { code: "fr", label: "Français" }, { code: "de", label: "Deutsch" },
+  { code: "it", label: "Italiano" }, { code: "pt", label: "Português" },
   { code: "nl", label: "Nederlands" },
 ];
 
@@ -26,54 +25,68 @@ const navigation: Record<Language, { home: string; shop: string; about: string; 
 };
 
 export default function SiteHeader() {
-  const [language, setLanguage] = useState<Language>("es");
+  const [language, changeLanguage] = useSiteLanguage("es");
   const [cartCount, setCartCount] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const valid = (value: unknown): value is Language =>
-      typeof value === "string" && languageOptions.some((item) => item.code === value);
-    const saved = window.localStorage.getItem("beulahairs_language");
-    if (valid(saved)) setLanguage(saved);
+    if (!mobileMenuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
     const updateCart = () => {
       try {
         const raw = window.localStorage.getItem("beulahairs_cart");
         const items = raw ? JSON.parse(raw) : [];
         setCartCount(Array.isArray(items) ? items.reduce((sum, item) => sum + Math.max(0, Number(item?.quantity) || 0), 0) : 0);
-      } catch { setCartCount(0); }
-    };
-    const sync = (event: Event) => {
-      const next = (event as CustomEvent).detail;
-      if (valid(next)) setLanguage(next);
+      } catch {
+        setCartCount(0);
+      }
     };
     updateCart();
-    window.addEventListener("beulahairs-language-change", sync);
     window.addEventListener("beulahairs-cart-change", updateCart);
     window.addEventListener("storage", updateCart);
     window.addEventListener("pageshow", updateCart);
     return () => {
-      window.removeEventListener("beulahairs-language-change", sync);
       window.removeEventListener("beulahairs-cart-change", updateCart);
       window.removeEventListener("storage", updateCart);
       window.removeEventListener("pageshow", updateCart);
     };
   }, []);
 
-  function changeLanguage(next: Language) {
-    window.localStorage.setItem("beulahairs_language", next);
-    setLanguage(next);
-    window.dispatchEvent(new CustomEvent("beulahairs-language-change", { detail: next }));
-  }
-
   const t = navigation[language];
+  const prefix = (path: string) => language === "es" ? path : `/${language}${path === "/" ? "" : path}`;
   const links = [
-    ["/", t.home], ["/shop", t.shop], ["/about", t.about], ["/services", t.services],
-    ["/appointments", t.appointments], ["/orders", t.orders], ["/contact", t.contact], ["/faq", t.help],
+    [prefix("/"), t.home], [prefix("/shop"), t.shop], [prefix("/about"), t.about],
+    [prefix("/services"), t.services], [prefix("/appointments"), t.appointments],
+    ["/orders", t.orders], [prefix("/contact"), t.contact], [prefix("/faq"), t.help],
   ];
 
   return <header className="site-header" aria-label="Beulahairs site header">
-    <Link href="/" className="brand-mark" aria-label="Beulahairs">BEULAHAIRS<span>BEAUTY, REFINED</span></Link>
-    <nav className="main-nav" aria-label={t.aria}>
-      {links.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+    <Link href={prefix("/")} className="brand-mark" aria-label="Beulahairs">BEULAHAIRS<span>BEAUTY, REFINED</span></Link>
+    <button
+      type="button"
+      className="mobile-menu-toggle"
+      aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+      aria-expanded={mobileMenuOpen}
+      aria-controls="beulahairs-main-navigation"
+      onClick={() => setMobileMenuOpen((open) => !open)}
+    >
+      {mobileMenuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+    </button>
+    <nav
+      id="beulahairs-main-navigation"
+      className={`main-nav${mobileMenuOpen ? " is-open" : ""}`}
+      aria-label={t.aria}
+    >
+      {links.map(([href, label]) => (
+        <Link key={href} href={href} onClick={() => setMobileMenuOpen(false)}>{label}</Link>
+      ))}
     </nav>
     <div className="header-actions">
       <label className="sr-only" htmlFor="beulahairs-language">Choose language</label>
@@ -81,10 +94,8 @@ export default function SiteHeader() {
         {languageOptions.map((item) => <option key={item.code} value={item.code}>{item.label}</option>)}
       </select>
       <Link href="/account" className="header-link">{t.account}</Link>
-      <Link href="/admin/login" className="header-link">{t.staff}</Link>
       <Link href="/cart" className="bag-link inline-flex items-center gap-2 rounded-full border border-[#405b24]/40 bg-white/50 px-3 py-2 font-semibold" aria-label={t.cart}>
-        <span className="text-base" aria-hidden="true">🛍</span>
-        <span>{t.cart}</span>
+        <span className="text-base" aria-hidden="true">🛍</span><span>{t.cart}</span>
         <span className="min-w-6 rounded-full bg-[#405b24] px-2 py-1 text-center text-[10px] text-white">{cartCount}</span>
       </Link>
     </div>

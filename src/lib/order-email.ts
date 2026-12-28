@@ -1,3 +1,5 @@
+import { sendGmailMessage } from "@/lib/gmail-mailer";
+
 type OrderEmailItem = {
   product_name: string;
   quantity: number;
@@ -30,82 +32,59 @@ function escapeHtml(value: unknown) {
 }
 
 export async function sendOrderNotification(order: OrderNotification) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.ORDER_NOTIFICATION_FROM;
-  if (!apiKey || !from || order.recipients.length === 0) {
-    console.warn("Beulahairs order email was not sent: email provider or recipient is not configured.");
-    return false;
-  }
-
   const money = (value: string | number) =>
     new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(value));
   const itemRows = order.items.map(item =>
-    `<tr><td style="padding:10px;border-bottom:1px solid #eee">${escapeHtml(item.product_name)}</td>
-      <td style="padding:10px;border-bottom:1px solid #eee;text-align:center">${escapeHtml(item.quantity)}</td>
-      <td style="padding:10px;border-bottom:1px solid #eee;text-align:right">${money(item.line_total)}</td></tr>`
+    "<tr><td style='padding:10px;border-bottom:1px solid #e6eddc'>" + escapeHtml(item.product_name) + "</td>" +
+    "<td style='padding:10px;border-bottom:1px solid #e6eddc;text-align:center'>" + escapeHtml(item.quantity) + "</td>" +
+    "<td style='padding:10px;border-bottom:1px solid #e6eddc;text-align:right'>" + money(item.line_total) + "</td></tr>"
   ).join("");
   const date = new Date(order.createdAt).toLocaleString("en-GB", { timeZone: "Europe/Madrid" });
-
-  const html = `<!doctype html><html><body style="margin:0;background:#faf7f2;font-family:Arial,sans-serif;color:#24191b">
-    <div style="max-width:680px;margin:30px auto;background:#fff;border:1px solid #eadfce">
-      <div style="background:#542536;color:#fff;padding:24px 28px">
-        <div style="font-family:Georgia,serif;font-size:23px;letter-spacing:4px">BEULAHAIRS</div>
-        <p style="margin:12px 0 0;color:#f3dfc0">A new customer order has been received.</p>
-      </div>
-      <div style="padding:26px 28px">
-        <h1 style="font-family:Georgia,serif;color:#542536;font-size:25px">New order ${escapeHtml(order.orderNumber)}</h1>
-        <p style="color:#666">Placed: ${escapeHtml(date)} (Madrid time)</p>
-        <h2 style="font-size:16px;color:#542536">Customer details</h2>
-        <p><strong>Name:</strong> ${escapeHtml(order.customerName)}<br>
-        <strong>Email:</strong> ${escapeHtml(order.customerEmail)}<br>
-        <strong>Phone:</strong> ${escapeHtml(order.customerPhone)}</p>
-        <h2 style="font-size:16px;color:#542536">Delivery address</h2>
-        <p>${escapeHtml(order.deliveryAddress)}<br>${escapeHtml(order.country)}</p>
-        <h2 style="font-size:16px;color:#542536">Items ordered</h2>
-        <table style="width:100%;border-collapse:collapse">
-          <thead><tr style="text-align:left;background:#faf7f2"><th style="padding:10px">Product</th><th style="padding:10px;text-align:center">Qty</th><th style="padding:10px;text-align:right">Total</th></tr></thead>
-          <tbody>${itemRows}</tbody>
-        </table>
-        <p style="text-align:right;font-size:20px;font-weight:bold;color:#542536">Order total: ${money(order.total)}</p>
-        <p style="padding:14px;background:#fff8e8;border:1px solid #f0dfb8"><strong>Payment status:</strong> ${escapeHtml(order.paymentStatus)}. This order email does not confirm that payment has been received.</p>
-        <p style="margin-top:26px"><a href="https://beulahair.com/admin" style="display:inline-block;background:#542536;color:#fff;text-decoration:none;padding:13px 20px;border-radius:5px">Open admin dashboard</a></p>
-      </div>
-    </div>
-  </body></html>`;
-
-  const plainText = [
-    `New Beulahairs order: ${order.orderNumber}`,
-    `Customer: ${order.customerName}`,
-    `Email: ${order.customerEmail}`,
-    `Phone: ${order.customerPhone}`,
-    `Delivery: ${order.deliveryAddress}, ${order.country}`,
-    ...order.items.map(item => `${item.product_name} x ${item.quantity}: ${money(item.line_total)}`),
-    `Total: ${money(order.total)}`,
-    `Payment status: ${order.paymentStatus} (not proof of payment)`,
-    "Admin dashboard: https://beulahair.com/admin",
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://beulahair.vercel.app").replace(/\/$/, "");
+  const adminHtml = "<div style='max-width:680px;margin:30px auto;background:#fff;border:1px solid #e4ecd9;font-family:Arial,sans-serif;color:#34442b'>" +
+    "<div style='background:#e5f2d5;padding:24px 28px'><div style='font-family:Georgia,serif;font-size:23px;letter-spacing:4px;color:#344f29'>BEULAHAIRS</div><p>A new customer order has been received.</p></div>" +
+    "<div style='padding:26px 28px'><h1 style='font-family:Georgia,serif;color:#344f29'>New order " + escapeHtml(order.orderNumber) + "</h1>" +
+    "<p>Placed: " + escapeHtml(date) + " (Madrid time)</p><h2>Customer details</h2>" +
+    "<p><strong>Name:</strong> " + escapeHtml(order.customerName) + "<br><strong>Email:</strong> " + escapeHtml(order.customerEmail) + "<br><strong>Phone:</strong> " + escapeHtml(order.customerPhone) + "</p>" +
+    "<h2>Delivery address</h2><p>" + escapeHtml(order.deliveryAddress) + "<br>" + escapeHtml(order.country) + "</p>" +
+    "<h2>Items ordered</h2><table style='width:100%;border-collapse:collapse'><tbody>" + itemRows + "</tbody></table>" +
+    "<p style='text-align:right;font-size:20px;font-weight:bold'>Order total: " + money(order.total) + "</p>" +
+    "<p style='padding:14px;background:#f4f9eb;border:1px solid #dceacb'><strong>Payment status:</strong> " + escapeHtml(order.paymentStatus) + ". This notification is not proof of payment.</p>" +
+    "<p><a href='" + siteUrl + "/admin' style='display:inline-block;background:#a8d96a;color:#304a25;padding:13px 20px;text-decoration:none'>Open admin dashboard</a></p></div></div>";
+  const adminText = [
+    "New Beulahairs order: " + order.orderNumber,
+    "Customer: " + order.customerName,
+    "Email: " + order.customerEmail,
+    "Phone: " + order.customerPhone,
+    "Delivery: " + order.deliveryAddress + ", " + order.country,
+    ...order.items.map(item => item.product_name + " x " + item.quantity + ": " + money(item.line_total)),
+    "Total: " + money(order.total),
+    "Payment status: " + order.paymentStatus + " (not proof of payment)",
+    "Admin dashboard: " + siteUrl + "/admin",
   ].join("\n");
 
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        to: order.recipients,
-        subject: `New Beulahairs order ${order.orderNumber}`,
-        html,
-        text: plainText,
-      }),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!response.ok) {
-      const detail = await response.text();
-      console.error("Beulahairs order email provider returned an error:", response.status, detail.slice(0, 500));
-      return false;
-    }
-    return true;
-  } catch (error) {
-    console.error("Beulahairs order email could not be sent:", error);
-    return false;
-  }
+  const customerHtml = "<div style='max-width:620px;margin:30px auto;background:#fff;border:1px solid #e4ecd9;font-family:Arial,sans-serif;color:#34442b'>" +
+    "<div style='background:#e5f2d5;padding:24px;text-align:center'><div style='font-family:Georgia,serif;font-size:24px;letter-spacing:4px;color:#344f29'>BEULAHAIRS</div></div>" +
+    "<div style='padding:28px'><h1 style='font-family:Georgia,serif;color:#344f29'>Thank you, " + escapeHtml(order.customerName) + ".</h1>" +
+    "<p>We have received your order request <strong>" + escapeHtml(order.orderNumber) + "</strong>.</p>" +
+    "<p>Order total: <strong>" + money(order.total) + "</strong></p>" +
+    "<p>Current payment status: <strong>" + escapeHtml(order.paymentStatus) + "</strong>. This message confirms order creation only; it does not confirm that payment has been received.</p>" +
+    "<p>We will send another update when your payment status has been verified.</p><p>Thank you for choosing Beulahairs.</p></div></div>";
+  const customerText = "Thank you, " + order.customerName + ". We have received order " + order.orderNumber +
+    ". Total: " + money(order.total) + ". Current payment status: " + order.paymentStatus +
+    ". This confirms order creation only, not payment. We will send another update when payment has been verified.";
+
+  const [adminSent, customerSent] = await Promise.all([
+    order.recipients.length
+      ? sendGmailMessage({ to: order.recipients, subject: "New Beulahairs order " + order.orderNumber, html: adminHtml, text: adminText })
+      : Promise.resolve(false),
+    sendGmailMessage({
+      to: order.customerEmail,
+      subject: "We received your Beulahairs order " + order.orderNumber,
+      html: customerHtml,
+      text: customerText,
+    }),
+  ]);
+
+  return { adminSent, customerSent };
 }

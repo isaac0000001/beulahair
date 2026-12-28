@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import type { SiteLanguage } from "@/components/use-site-language";
 
-export default function NewsletterSignup({language}:{language:"en"|"es"}) {
+export default function NewsletterSignup({language}:{language:SiteLanguage}) {
   const [email,setEmail]=useState("");
   const [status,setStatus]=useState("");
   const [busy,setBusy]=useState(false);

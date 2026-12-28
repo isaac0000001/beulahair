@@ -18,6 +18,18 @@ export async function PATCH(request: NextRequest, context: Context) {
     const body = await request.json();
     const nameEn = typeof body.nameEn === "string" ? body.nameEn.trim() : "";
     const nameEs = typeof body.nameEs === "string" ? body.nameEs.trim() : "";
+    const translations = {
+      name_fr: typeof body.name_fr === "string" ? body.name_fr.trim().slice(0, 180) : "",
+      description_fr: typeof body.description_fr === "string" ? body.description_fr.trim().slice(0, 5000) : "",
+      name_de: typeof body.name_de === "string" ? body.name_de.trim().slice(0, 180) : "",
+      description_de: typeof body.description_de === "string" ? body.description_de.trim().slice(0, 5000) : "",
+      name_it: typeof body.name_it === "string" ? body.name_it.trim().slice(0, 180) : "",
+      description_it: typeof body.description_it === "string" ? body.description_it.trim().slice(0, 5000) : "",
+      name_pt: typeof body.name_pt === "string" ? body.name_pt.trim().slice(0, 180) : "",
+      description_pt: typeof body.description_pt === "string" ? body.description_pt.trim().slice(0, 5000) : "",
+      name_nl: typeof body.name_nl === "string" ? body.name_nl.trim().slice(0, 180) : "",
+      description_nl: typeof body.description_nl === "string" ? body.description_nl.trim().slice(0, 5000) : "",
+    };
     const category = typeof body.category === "string" ? body.category : "";
     const priceEUR = Number(body.priceEUR);
     const stock = Number(body.stock);
@@ -46,6 +58,11 @@ export async function PATCH(request: NextRequest, context: Context) {
       UPDATE products SET
         name_en = ${nameEn}, name_es = ${nameEs},
         description_en = ${descriptionEn}, description_es = ${descriptionEs},
+        name_fr = ${translations.name_fr}, description_fr = ${translations.description_fr},
+        name_de = ${translations.name_de}, description_de = ${translations.description_de},
+        name_it = ${translations.name_it}, description_it = ${translations.description_it},
+        name_pt = ${translations.name_pt}, description_pt = ${translations.description_pt},
+        name_nl = ${translations.name_nl}, description_nl = ${translations.description_nl},
         category = ${category}, price_eur = ${priceEUR}, price_ngn = 0,
         stock_quantity = ${stock}, image_url = ${imageUrl || null},
         is_active = ${body.isActive !== false}, is_featured = ${body.isFeatured === true},

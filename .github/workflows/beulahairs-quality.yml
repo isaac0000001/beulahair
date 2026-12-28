@@ -1,0 +1,44 @@
+name: Beulahairs quality gate
+
+on:
+  push:
+    branches:
+      - beulahairs-localization-quality-dec-2026
+      - enterprise-curtain-navigation-dec-2026
+      - beulahairs-security-hardening-dec-2026
+      - beulahairs-security-hardening-pr14-dec-2026
+      - beulahairs-next16-upgrade-dec-2026
+  pull_request:
+    branches:
+      - beulahairs-localization-quality-dec-2026
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beulahairs-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Dependency audit, TypeScript and Next.js production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/beulahairs_ci
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Audit installed dependencies
+        run: npm audit --audit-level=high
+      - name: Type-check
+        run: npx tsc --noEmit
+      - name: Build production application
+        run: npm run build
