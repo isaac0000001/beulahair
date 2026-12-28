@@ -49,20 +49,23 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const fields = localeFields[locale];
   const sourceName = product[fields.name];
   const sourceDescription = product[fields.description];
-  const hasTranslation = locale === "es" || locale === "en" || Boolean(sourceName?.trim() && sourceDescription?.trim());
+  const hasTranslation = Boolean(sourceName?.trim() && sourceDescription?.trim());
   const localizedName = sourceName || product.name_en;
   const localizedDescription = sourceDescription || product.description_en || product.description_es;
   const title = locale === "es" ? (product.seo_title?.trim() || localizedName + " | Beulahairs") : localizedName + " | Beulahairs";
   const description = (locale === "es" ? (product.seo_description?.trim() || localizedDescription || "Descubre este producto de Beulahairs.") : (localizedDescription || "Discover this Beulahairs product.")).slice(0, 160);
   const productPath = "/products/" + encodeURIComponent(product.slug);
   const canonical = locale === "es" ? productPath : "/" + locale + productPath;
-  const languages: Record<string, string> = { es: productPath, en: "/en" + productPath, "x-default": productPath };
+  const languages: Record<string, string> = {};
 
-  for (const language of ["fr", "de", "it", "pt", "nl"] as const) {
+  for (const language of ["es", "en", "fr", "de", "it", "pt", "nl"] as const) {
     const translatedName = product[localeFields[language].name];
     const translatedDescription = product[localeFields[language].description];
-    if (translatedName?.trim() && translatedDescription?.trim()) languages[language] = "/" + language + productPath;
+    if (translatedName?.trim() && translatedDescription?.trim()) {
+      languages[language] = language === "es" ? productPath : "/" + language + productPath;
+    }
   }
+  if (languages.es || languages.en) languages["x-default"] = languages.es || languages.en;
 
   const image = product.image_url || undefined;
   const openGraphLocale = ({ en: "en_GB", es: "es_ES", fr: "fr_FR", de: "de_DE", it: "it_IT", pt: "pt_PT", nl: "nl_NL" } as const)[locale];
@@ -94,7 +97,7 @@ export default async function ProductPage({ params }: PageProps) {
   const inStock = Number(product.stock_quantity) > 0;
   const productUrl = siteUrl + (locale === "es" ? "" : "/" + locale) + "/products/" + encodeURIComponent(product.slug);
   const structuredData = {
-    "@context": "https://schema.org", "@type": "Product", "@id": productUrl + "#product",
+    "@context": "https://schema.org", "@graph": [{ "@type": "Product", "@id": productUrl + "#product",
     name: localizedName, alternateName: product.name_en, description: localizedDescription,
     sku: product.id, category: product.category,
     ...(product.image_url ? { image: [product.image_url] } : {}),
@@ -103,7 +106,11 @@ export default async function ProductPage({ params }: PageProps) {
       "@type": "Offer", url: productUrl, priceCurrency: "EUR", price: price.toFixed(2),
       availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition", seller: { "@type": "Organization", name: "Beulahairs" },
-    },
+    } }, { "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: siteUrl + (locale === "es" ? "/" : "/" + locale) },
+      { "@type": "ListItem", position: 2, name: "Shop", item: siteUrl + (locale === "es" ? "/shop" : "/" + locale + "/shop") },
+      { "@type": "ListItem", position: 3, name: localizedName, item: productUrl },
+    ] }] 
   };
   const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
 
