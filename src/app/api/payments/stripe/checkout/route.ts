@@ -29,7 +29,7 @@ async function stripeRequest(path: string, secret: string, init?: RequestInit) {
 
 export async function POST(request: NextRequest) {
   const secret = process.env.STRIPE_SECRET_KEY;
-  if (!secret || !/^sk_(test|live)_/.test(secret)) {
+  if (!arePaymentsEnabled()) {
     return NextResponse.json({ error: "Stripe checkout is not configured. Your order has not been charged." }, { status: 503 });
   }
 
