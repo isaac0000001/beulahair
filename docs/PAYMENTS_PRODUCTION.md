@@ -10,6 +10,7 @@ The company must complete Stripe's business verification using its genuine regis
 
 Set these values directly in the hosting provider's environment settings. Never commit them to GitHub or send them in chat.
 
+- \`PAYMENTS_ENABLED\`: leave `false` until the complete release checklist below has passed; the application requires this explicit switch to be `true` as well as a valid Stripe key before creating orders or checkout sessions.
 - \`STRIPE_SECRET_KEY\`: Stripe test key in Preview; Stripe live key in Production after business approval.
 - \`STRIPE_WEBHOOK_SECRET\`: signing secret for the Beulahairs webhook endpoint.
 
@@ -51,6 +52,7 @@ Orders reserve stock for 45 minutes. Stripe Checkout Sessions expire after 40 mi
 - Confirm Stripe has approved the actual registered legal entity and country for ecommerce payments.
 - Confirm the exact payment methods to be offered are enabled in the Stripe Dashboard.
 - Add the live secret key and live webhook signing secret in the production host.
+- Change `PAYMENTS_ENABLED` to `true` only after the owner approves the verified live configuration and all end-to-end checks have passed. Keep it `false` otherwise.
 - Apply database migration \`012_stripe_paypal_checkout.sql\` after the existing payment foundation migration.
 - Test card and PayPal in Stripe test mode, including successful payment, decline, cancellation, expiry, duplicate webhook delivery, delayed payment events, amount mismatch, and retries.
 - Confirm the active production host and webhook URL before registering the live webhook.
