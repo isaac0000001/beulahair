@@ -62,15 +62,15 @@ export default function CheckoutPage() {
       if (!response.ok) throw new Error(data.error || "Unable to place order.");
 
       const number = String(data.order.order_number);
-      const itemLines = cart.map((item) => `• ${item.name} × ${item.quantity} — ${new Intl.NumberFormat(es ? "es-ES" : "en-IE", { style: "currency", currency: "EUR" }).format(item.price * item.quantity)}`).join("\\n");
+      const itemLines = cart.map((item) => `• ${item.name} × ${item.quantity} — ${new Intl.NumberFormat(es ? "es-ES" : "en-IE", { style: "currency", currency: "EUR" }).format(item.price * item.quantity)}`).join("\n");
       const message = [
         es ? "Hola Beulahairs, he realizado un pedido y necesito instrucciones para completar el pago." : "Hello Beulahairs, I have placed an order and need instructions to complete payment.",
         `Order: ${number}`, `Name: ${form.name}`, `Email: ${form.email}`, `Phone: ${form.phone}`,
-        `Delivery: ${form.address}, ${form.city}, Spain`, `Items:\\n${itemLines}`,
+        `Delivery: ${form.address}, ${form.city}, Spain`, `Items:\n${itemLines}`,
         `Total: ${new Intl.NumberFormat(es ? "es-ES" : "en-IE", { style: "currency", currency: "EUR" }).format(Number(data.order.total))}`,
         form.notes ? `Notes: ${form.notes}` : "",
         es ? "Por favor, enviadme las instrucciones de pago." : "Please send me the payment instructions.",
-      ].filter(Boolean).join("\\n");
+      ].filter(Boolean).join("\n");
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
       localStorage.removeItem("beulahairs_cart");
       setCart([]);
