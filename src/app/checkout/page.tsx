@@ -98,7 +98,9 @@ export default function CheckoutPage() {
       if (!response.ok) throw new Error(data.error || "Unable to place order.");
       const order = data.order;
       const number = String(order.order_number);
-      const itemLines = cart.map((item)=>`• ${item.name} × ${item.quantity} — ${currency(item.price*item.quantity)}`).join("\n");
+      const savedItems = Array.isArray(data.items) ? data.items : [];
+      const itemLines = savedItems.map((item: { product_name: string; quantity: number; line_total: number | string }) =>
+        `• ${item.product_name} × ${item.quantity} — ${currency(Number(item.line_total))}`).join("\n");
       const hasQuote = order.shipping_status === "quoted";
       const message = [
         es ? "Hola Beulahairs, he realizado un pedido y necesito instrucciones para completar el pago." : "Hello Beulahairs, I have placed an order and need instructions to complete payment.",
