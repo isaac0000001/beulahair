@@ -46,11 +46,11 @@ export async function getDhlQuote(input: DhlQuoteInput): Promise<DhlQuote> {
   const baseUrl = process.env.DHL_API_BASE_URL ||
     (environment === "production" ? "https://express.api.dhl.com/mydhlapi" : "https://express.api.dhl.com/mydhlapi/test");
   const endpoint = new URL(`${baseUrl.replace(/\/$/, "")}/rates`);
-  endpoint.searchParams.set("accountNumber", accountNumber);
 
   const planned = new Date(Date.now() + 24 * 60 * 60 * 1000);
   planned.setUTCHours(10, 0, 0, 0);
   const payload = {
+    accounts: [{ typeCode: "shipper", number: accountNumber }],
     customerDetails: {
       shipperDetails: { postalCode: "08042", cityName: "Barcelona", countryCode: "ES" },
       receiverDetails: {
@@ -93,10 +93,11 @@ export async function getDhlQuote(input: DhlQuoteInput): Promise<DhlQuote> {
     return prices.map((price: any) => ({
       service: String(product.productName || product.productCode || "DHL Express"),
       amount: Number(price.price),
-      currency: String(price.currency || product.currency || ""),
+      currency: String(price.priceCurrency || price.currency || product.currency || ""),
+      currencyType: String(price.currencyType || ""),
       deliveryDate: product.deliveryCapabilities?.estimatedDeliveryDateAndTime,
     }));
-  }).filter((choice: any) => Number.isFinite(choice.amount) && choice.amount >= 0 && choice.currency === "EUR")
+  }).filter((choice: any) => Number.isFinite(choice.amount) && choice.amount >= 0 && choice.currency === "EUR" && (!choice.currencyType || choice.currencyType === "BILLC"))
     .sort((a: any, b: any) => a.amount - b.amount);
 
   if (!choices.length) {
