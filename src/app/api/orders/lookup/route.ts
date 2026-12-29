@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
     const sql = getDb();
     const rows = await sql`
       SELECT o.order_number, o.customer_name, o.currency, o.total, o.status,
-             o.payment_status, o.created_at,
+             o.payment_status, o.created_at, o.subtotal, o.shipping_amount,\n             o.shipping_provider, o.shipping_service, o.shipping_status,\n             o.delivery_postal_code, o.delivery_city,
              COALESCE(json_agg(json_build_object('productName', i.product_name, 'quantity', i.quantity))
                FILTER (WHERE i.id IS NOT NULL), '[]'::json) AS items
       FROM orders o LEFT JOIN order_items i ON i.order_id = o.id
