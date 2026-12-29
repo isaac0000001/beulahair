@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
-import { getDhlQuote } from "@/lib/dhl";
+import { getDhlQuote, DhlPackage } from "@/lib/dhl";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,21 +25,29 @@ export async function POST(request: NextRequest) {
       !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20)) {
       return NextResponse.json({ error: "Your cart contains an invalid product or quantity." }, { status: 400 });
     }
-    const sql = getDb();
-    const ids = [...new Set(normalized.map((item: any) => item.productId))];
-    const products = await sql`SELECT id FROM products WHERE id = ANY(${ids}::uuid[]) AND is_active = TRUE`;
-    if (products.length !== ids.length) return NextResponse.json({ error: "A product in your cart is unavailable." }, { status: 409 });
-    const itemWeight = Number(process.env.DHL_ITEM_WEIGHT_KG);
-    if (!Number.isFinite(itemWeight) || itemWeight <= 0 || itemWeight > 30) {
-      return NextResponse.json({ error: "DHL parcel weight is not configured yet. Our team will confirm delivery on WhatsApp." }, { status: 503 });
-    }
     const totalUnits = normalized.reduce((sum: number, item: any) => sum + item.quantity, 0);
-    const quote = await getDhlQuote({
-      destinationCountryCode: countryCode,
-      destinationPostalCode: postalCode,
-      destinationCity: city,
-      weightKg: Math.round(totalUnits * itemWeight * 100) / 100,
-    });
+    if (totalUnits > 30) return NextResponse.json({ error: "This cart needs a manual DHL parcel assessment. Please continue on WhatsApp." }, { status: 422 });
+    const ids = [...new Set(normalized.map((item: any) => item.productId))];
+    const sql = getDb();
+    const products = await sql`
+      SELECT id, package_weight_kg, package_length_cm, package_width_cm, package_height_cm
+      FROM products WHERE id = ANY(${ids}::uuid[]) AND is_active = TRUE
+    `;
+    if (products.length !== ids.length) return NextResponse.json({ error: "A product in your cart is unavailable." }, { status: 409 });
+    const packages: DhlPackage[] = [];
+    for (const item of normalized) {
+      const product = products.find((p: any) => String(p.id) === item.productId);
+      if (!product || !product.package_weight_kg || !product.package_length_cm || !product.package_width_cm || !product.package_height_cm) {
+        return NextResponse.json({ error: "DHL parcel details are not yet configured for every product. Our team will confirm delivery on WhatsApp." }, { status: 503 });
+      }
+      for (let i = 0; i < item.quantity; i++) packages.push({
+        weightKg: Number(product.package_weight_kg),
+        lengthCm: Number(product.package_length_cm),
+        widthCm: Number(product.package_width_cm),
+        heightCm: Number(product.package_height_cm),
+      });
+    }
+    const quote = await getDhlQuote({ destinationCountryCode: countryCode, destinationPostalCode: postalCode, destinationCity: city, packages });
     return NextResponse.json({ ok: true, quote }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "DHL quotation is unavailable.";
