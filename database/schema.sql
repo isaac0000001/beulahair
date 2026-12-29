@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS customers (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-ALTER TABLE customers ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ;
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ;\nALTER TABLE products ADD COLUMN IF NOT EXISTS package_weight_kg NUMERIC(10,3);\nALTER TABLE products ADD COLUMN IF NOT EXISTS package_length_cm INTEGER;\nALTER TABLE products ADD COLUMN IF NOT EXISTS package_width_cm INTEGER;\nALTER TABLE products ADD COLUMN IF NOT EXISTS package_height_cm INTEGER;
 
 CREATE TABLE IF NOT EXISTS admin_users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -54,6 +54,10 @@ CREATE TABLE IF NOT EXISTS products (
   price_ngn NUMERIC(14,2) NOT NULL DEFAULT 0 CHECK (price_ngn >= 0),
   stock_quantity INTEGER NOT NULL DEFAULT 0 CHECK (stock_quantity >= 0),
   image_url TEXT,
+  package_weight_kg NUMERIC(10,3) CHECK (package_weight_kg IS NULL OR package_weight_kg > 0),
+  package_length_cm INTEGER,
+  package_width_cm INTEGER,
+  package_height_cm INTEGER,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   is_featured BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
