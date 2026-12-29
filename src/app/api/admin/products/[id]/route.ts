@@ -4,7 +4,6 @@ import { getDb } from "@/lib/db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
 type Context = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: NextRequest, context: Context) {
@@ -24,12 +23,22 @@ export async function PATCH(request: NextRequest, context: Context) {
     const imageUrl = typeof body.imageUrl === "string" ? body.imageUrl.trim() : "";
     const descriptionEn = typeof body.descriptionEn === "string" ? body.descriptionEn.trim() : "";
     const descriptionEs = typeof body.descriptionEs === "string" ? body.descriptionEs.trim() : "";
+    const packageWeightKg = body.packageWeightKg === "" || body.packageWeightKg == null ? null : Number(body.packageWeightKg);
+    const packageLengthCm = body.packageLengthCm === "" || body.packageLengthCm == null ? null : Number(body.packageLengthCm);
+    const packageWidthCm = body.packageWidthCm === "" || body.packageWidthCm == null ? null : Number(body.packageWidthCm);
+    const packageHeightCm = body.packageHeightCm === "" || body.packageHeightCm == null ? null : Number(body.packageHeightCm);
+    const parcelValues = [packageWeightKg, packageLengthCm, packageWidthCm, packageHeightCm];
+    const parcelProvided = parcelValues.some(value => value !== null);
+    const parcelValid = !parcelProvided || (
+      parcelValues.every(value => typeof value === "number" && Number.isFinite(value)) &&
+      Number(packageWeightKg) > 0 && Number(packageWeightKg) <= 30 &&
+      [packageLengthCm, packageWidthCm, packageHeightCm].every(value => Number.isInteger(value) && Number(value) >= 1 && Number(value) <= 120)
+    );
     if (nameEn.length < 2 || nameEn.length > 180 || nameEs.length < 2 || nameEs.length > 180 ||
         !["wigs", "human-hair", "extensions", "hair-care", "accessories"].includes(category) ||
-        !Number.isFinite(priceEUR) || priceEUR < 0 ||
-        !Number.isInteger(stock) || stock < 0 ||
+        !Number.isFinite(priceEUR) || priceEUR < 0 || !Number.isInteger(stock) || stock < 0 || !parcelValid ||
         (imageUrl && !((/^https:\/\/.+/i.test(imageUrl) && imageUrl.length <= 2000) || (/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(imageUrl) && imageUrl.length <= 900000)))) {
-      return NextResponse.json({ error: "Please provide valid product details." }, { status: 400 });
+      return NextResponse.json({ error: "Please provide valid product details and complete parcel measurements if supplied." }, { status: 400 });
     }
     const sql = getDb();
     const rows = await sql`
@@ -38,6 +47,8 @@ export async function PATCH(request: NextRequest, context: Context) {
         description_en = ${descriptionEn}, description_es = ${descriptionEs},
         category = ${category}, price_eur = ${priceEUR}, price_ngn = 0,
         stock_quantity = ${stock}, image_url = ${imageUrl || null},
+        package_weight_kg = ${packageWeightKg}, package_length_cm = ${packageLengthCm},
+        package_width_cm = ${packageWidthCm}, package_height_cm = ${packageHeightCm},
         is_active = ${body.isActive !== false}, is_featured = ${body.isFeatured === true}
       WHERE id = ${id}::uuid RETURNING *
     `;
