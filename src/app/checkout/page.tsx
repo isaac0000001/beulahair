@@ -79,7 +79,7 @@ export default function CheckoutPage() {
       if (!response.ok) throw new Error(data.error || "Delivery quotation is unavailable.");
       setQuote(data.quote);
     } catch (e) {
-      setQuoteMessage(e instanceof Error ? e.message : "DHL quotation is unavailable.");
+      setQuoteMessage(e instanceof Error ? e.message : "Delivery quotation is unavailable.");
     } finally { setQuoting(false); }
   }
 
@@ -142,7 +142,7 @@ export default function CheckoutPage() {
           <div><label className="mb-2 block text-xs">{t.address}</label><textarea required minLength={5} maxLength={500} autoComplete="street-address" rows={3} value={form.address} onChange={e=>setForm({...form,address:e.target.value})} className="w-full border border-[#ded3ca] bg-[#fdfbf8] p-4" /></div>
           <div><label className="mb-2 block text-xs">{t.notes}</label><textarea maxLength={2000} rows={3} value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})} className="w-full border border-[#ded3ca] bg-[#fdfbf8] p-4" /></div>
           <div className="bg-[#f7f1eb] p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3"><p className="font-serif text-xl text-[#512333]">{es?"Subtotal":"Products subtotal"}: {currency(subtotal)}</p><button type="button" onClick={requestQuote} disabled={quoting||busy||!form.city||!form.postalCode} className="border border-[#527b35] px-4 py-3 text-[10px] tracking-widest text-[#527b35] disabled:opacity-50">{quoting?(es?"CONSULTANDO DHL…":"CHECKING DHL…"):t.quote}</button></div>
+            <div className="flex flex-wrap items-center justify-between gap-3"><p className="font-serif text-xl text-[#512333]">{es?"Subtotal":"Products subtotal"}: {currency(subtotal)}</p><button type="button" onClick={requestQuote} disabled={quoting||busy||!form.city||!form.postalCode} className="border border-[#527b35] px-4 py-3 text-[10px] tracking-widest text-[#527b35] disabled:opacity-50">{quoting?(es?"CONSULTANDO TRANSPORTE…":"CHECKING CARRIERS…"):t.quote}</button></div>
             {quote ? <div className="mt-4 border-t border-[#e5d9ce] pt-4 text-sm"><p className="font-semibold text-[#527b35]">{quote.provider} · {quote.service}</p><p className="mt-1 text-lg font-semibold text-[#512333]">{currency(quote.amount)}</p>{quote.deliveryDate&&<p className="mt-1 text-xs text-[#756963]">{es?"Entrega estimada":"Estimated delivery"}: {new Date(quote.deliveryDate).toLocaleDateString(es?"es-ES":"en-IE")}</p>}</div> : <p className="mt-3 text-xs leading-6 text-[#756963]">{quoteMessage||t.quotePending}</p>}
             <p className="mt-4 border-t border-[#e5d9ce] pt-4 text-sm font-semibold text-[#512333]">{t.payment}</p>
             <p className="mt-2 text-xs font-semibold text-[#527b35]">WhatsApp: +34 688 25 98 00</p>
