@@ -16,7 +16,8 @@ export async function GET() {
     const sql = getDb();
     const products = await sql`
       SELECT id, slug, name_en, name_es, description_en, description_es, category,
-             price_eur, price_ngn, stock_quantity, image_url, package_weight_kg,\n             package_length_cm, package_width_cm, package_height_cm, is_active, is_featured,
+             price_eur, price_ngn, stock_quantity, image_url, package_weight_kg,
+             package_length_cm, package_width_cm, package_height_cm, is_active, is_featured,
              created_at, updated_at
       FROM products ORDER BY created_at DESC
     `;
@@ -38,7 +39,18 @@ export async function POST(request: NextRequest) {
     const category = typeof body.category === "string" ? body.category : "";
     const priceEUR = Number(body.priceEUR);
     const stock = Number(body.stock);
-    const imageUrl = typeof body.imageUrl === "string" ? body.imageUrl.trim() : "";\n    const packageWeightKg = body.packageWeightKg === "" || body.packageWeightKg == null ? null : Number(body.packageWeightKg);\n    const packageLengthCm = body.packageLengthCm === "" || body.packageLengthCm == null ? null : Number(body.packageLengthCm);\n    const packageWidthCm = body.packageWidthCm === "" || body.packageWidthCm == null ? null : Number(body.packageWidthCm);\n    const packageHeightCm = body.packageHeightCm === "" || body.packageHeightCm == null ? null : Number(body.packageHeightCm);\n    const parcelValues = [packageWeightKg, packageLengthCm, packageWidthCm, packageHeightCm];\n    const parcelProvided = parcelValues.some(value => value !== null);\n    const parcelValid = !parcelProvided || (parcelValues.every(value => Number.isFinite(value)) && packageWeightKg > 0 && packageWeightKg <= 30 && [packageLengthCm, packageWidthCm, packageHeightCm].every(value => Number.isInteger(value) && value >= 1 && value <= 120));
+    const imageUrl = typeof body.imageUrl === "string" ? body.imageUrl.trim() : "";
+    const packageWeightKg = body.packageWeightKg === "" || body.packageWeightKg == null ? null : Number(body.packageWeightKg);
+    const packageLengthCm = body.packageLengthCm === "" || body.packageLengthCm == null ? null : Number(body.packageLengthCm);
+    const packageWidthCm = body.packageWidthCm === "" || body.packageWidthCm == null ? null : Number(body.packageWidthCm);
+    const packageHeightCm = body.packageHeightCm === "" || body.packageHeightCm == null ? null : Number(body.packageHeightCm);
+    const parcelValues = [packageWeightKg, packageLengthCm, packageWidthCm, packageHeightCm];
+    const parcelProvided = parcelValues.some(value => value !== null);
+    const parcelValid = !parcelProvided || (
+      parcelValues.every(value => typeof value === "number" && Number.isFinite(value)) &&
+      Number(packageWeightKg) > 0 && Number(packageWeightKg) <= 30 &&
+      [packageLengthCm, packageWidthCm, packageHeightCm].every(value => Number.isInteger(value) && Number(value) >= 1 && Number(value) <= 120)
+    );
     const baseSlug = slugify(typeof body.slug === "string" && body.slug.trim() ? body.slug : nameEn);
     const jpegPrefix = "data:image/jpeg;base64,";
     const validImage = !imageUrl ||
@@ -47,30 +59,28 @@ export async function POST(request: NextRequest) {
         /^[A-Za-z0-9+/]+=*$/.test(imageUrl.slice(jpegPrefix.length)));
 
     if (nameEn.length < 2 || nameEn.length > 180 || nameEs.length < 2 || nameEs.length > 180 ||
-        !categories.includes(category) || !baseSlug ||
-        !Number.isFinite(priceEUR) || priceEUR < 0 ||
-        !Number.isInteger(stock) || stock < 0 || !validImage) {
-      return NextResponse.json({ error: "Please provide valid bilingual product details, category, prices and stock." }, { status: 400 });
+        !categories.includes(category) || !baseSlug || !Number.isFinite(priceEUR) || priceEUR < 0 ||
+        !Number.isInteger(stock) || stock < 0 || !validImage || !parcelValid) {
+      return NextResponse.json({ error: "Please provide valid bilingual product details, prices, stock and (if supplied) complete parcel measurements." }, { status: 400 });
     }
 
     const sql = getDb();
     let savedProduct: any = null;
     let finalSlug = baseSlug;
-
-    // Generate a unique product URL automatically (for example, black-curly-wig-2).
     for (let attempt = 1; attempt <= 20; attempt++) {
       finalSlug = attempt === 1 ? baseSlug : `${baseSlug.slice(0, 155)}-${attempt}`;
       const existing = await sql`SELECT id FROM products WHERE slug = ${finalSlug} LIMIT 1`;
       if (existing.length) continue;
-
       try {
         const rows = await sql`
           INSERT INTO products
             (slug, name_en, name_es, description_en, description_es, category,
-             price_eur, price_ngn, stock_quantity, image_url, is_active, is_featured)
+             price_eur, price_ngn, stock_quantity, image_url, package_weight_kg,
+             package_length_cm, package_width_cm, package_height_cm, is_active, is_featured)
           VALUES
             (${finalSlug}, ${nameEn}, ${nameEs}, ${descriptionEn}, ${descriptionEs}, ${category},
-             ${priceEUR}, 0, ${stock}, ${imageUrl || null},
+             ${priceEUR}, 0, ${stock}, ${imageUrl || null}, ${packageWeightKg},
+             ${packageLengthCm}, ${packageWidthCm}, ${packageHeightCm},
              ${body.isActive !== false}, ${body.isFeatured === true})
           RETURNING *
         `;
@@ -81,11 +91,7 @@ export async function POST(request: NextRequest) {
         if (e.code !== "23505") throw error;
       }
     }
-
-    if (!savedProduct) {
-      return NextResponse.json({ error: "Could not generate a unique product URL. Please try again." }, { status: 409 });
-    }
-
+    if (!savedProduct) return NextResponse.json({ error: "Could not generate a unique product URL. Please try again." }, { status: 409 });
     await sql`
       INSERT INTO audit_logs (actor_admin_id, action, entity_type, entity_id, details)
       VALUES (${admin.id}::uuid, 'product_created', 'product', ${savedProduct.id}::uuid,
