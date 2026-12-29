@@ -24,9 +24,32 @@ export async function PATCH(request: NextRequest, context: Context) {
     }
     const sql = getDb();
     const rows = await sql`
-      UPDATE orders SET status = ${status}, payment_status = ${paymentStatus}
-      WHERE id = ${id}::uuid
-      RETURNING id, order_number, status, payment_status
+      WITH target AS MATERIALIZED (
+        SELECT id, status, payment_status FROM orders WHERE id = ${id}::uuid FOR UPDATE
+      ),
+      changed AS (
+        UPDATE orders o
+        SET status = ${status}, payment_status = ${paymentStatus}
+        FROM target t
+        WHERE o.id = t.id
+        RETURNING o.id, o.order_number, o.status, o.payment_status
+      ),
+      restocked AS (
+        UPDATE products p
+        SET stock_quantity = p.stock_quantity + item_totals.quantity
+        FROM (
+          SELECT oi.product_id, SUM(oi.quantity)::integer AS quantity
+          FROM order_items oi
+          WHERE oi.order_id = (SELECT id FROM target)
+            AND oi.product_id IS NOT NULL
+          GROUP BY oi.product_id
+        ) AS item_totals
+        WHERE p.id = item_totals.product_id
+          AND (SELECT status FROM target) <> 'cancelled'
+          AND ${status} = 'cancelled'
+        RETURNING p.id
+      )
+      SELECT changed.* FROM changed
     `;
     if (!rows.length) return NextResponse.json({ error: "Order not found." }, { status: 404 });
     await sql`
