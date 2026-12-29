@@ -54,14 +54,14 @@ export default function CheckoutPage() {
   const t = es ? {
     title:"Finalizar pedido", name:"Nombre completo", email:"Correo electrónico", phone:"Teléfono",
     city:"Ciudad", address:"Dirección de entrega", postal:"Código postal", country:"País de entrega",
-    notes:"Información adicional", submit:"REALIZAR PEDIDO POR WHATSAPP", quote:"CALCULAR ENVÍO DHL",
+    notes:"Información adicional", submit:"REALIZAR PEDIDO POR WHATSAPP", quote:"CALCULAR ENVÍO",
     quotePending:"El coste de envío se confirmará por WhatsApp antes del pago.",
     payment:"No se realizará ningún cargo en línea. Nuestro equipo te enviará las instrucciones de pago por WhatsApp.",
     success:"¡Hemos recibido tu pedido!", back:"Volver a la tienda", empty:"Tu cesta está vacía.",
   } : {
     title:"Complete your order", name:"Full name", email:"Email address", phone:"Phone number",
     city:"City", address:"Delivery address", postal:"Postcode", country:"Delivery country",
-    notes:"Additional information", submit:"PLACE ORDER VIA WHATSAPP", quote:"GET DHL DELIVERY QUOTE",
+    notes:"Additional information", submit:"PLACE ORDER VIA WHATSAPP", quote:"GET DELIVERY QUOTE",
     quotePending:"The delivery cost will be confirmed on WhatsApp before payment.",
     payment:"No online payment will be taken. Our team will send your payment instructions through WhatsApp.",
     success:"Your order has been received!", back:"Return to shop", empty:"Your shopping bag is empty.",
@@ -76,7 +76,7 @@ export default function CheckoutPage() {
           items:cart.map((item)=>({productId:item.productId,quantity:item.quantity})) }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "DHL quotation is unavailable.");
+      if (!response.ok) throw new Error(data.error || "Delivery quotation is unavailable.");
       setQuote(data.quote);
     } catch (e) {
       setQuoteMessage(e instanceof Error ? e.message : "DHL quotation is unavailable.");
@@ -105,7 +105,7 @@ export default function CheckoutPage() {
         `Order: ${number}`, `Name: ${form.name}`, `Email: ${form.email}`, `Phone: ${form.phone}`,
         `Delivery: ${form.address}, ${form.city}, ${form.postalCode}, ${countryName}`,
         `Items:\n${itemLines}`, `Products subtotal: ${currency(Number(order.subtotal))}`,
-        hasQuote ? `DHL delivery (${order.shipping_service || "DHL Express"}): ${currency(Number(order.shipping_amount))}` : "Delivery charge: DHL quote pending; please confirm shipping cost before payment.",
+        hasQuote ? `${order.shipping_provider || "Carrier"} delivery (${order.shipping_service || "Standard"}): ${currency(Number(order.shipping_amount))}` : "Delivery charge: carrier quote pending; please confirm shipping cost before payment.",
         `Order total: ${currency(Number(order.total))}`,
         form.notes ? `Notes: ${form.notes}` : "",
         es ? "Por favor, enviadme las instrucciones de pago y confirmad el envío." : "Please send payment instructions and confirm delivery.",
