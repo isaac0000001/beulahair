@@ -76,6 +76,13 @@ CREATE TABLE IF NOT EXISTS orders (
   status VARCHAR(24) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'confirmed', 'processing', 'shipped', 'completed', 'cancelled')),
   payment_status VARCHAR(20) NOT NULL DEFAULT 'not_paid' CHECK (payment_status IN ('not_paid', 'payment_arranged', 'paid', 'refunded')),
   customer_notes TEXT,
+  shipping_amount NUMERIC(14,2) NOT NULL DEFAULT 0 CHECK (shipping_amount >= 0),
+  shipping_provider VARCHAR(40),
+  shipping_service VARCHAR(120),
+  shipping_status VARCHAR(24) NOT NULL DEFAULT 'pending' CHECK (shipping_status IN ('pending', 'quoted', 'manual_quote_required')),
+  shipping_quote_id VARCHAR(120),
+  delivery_postal_code VARCHAR(24),
+  delivery_city VARCHAR(120),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -141,7 +148,7 @@ CREATE INDEX IF NOT EXISTS idx_sessions_admin ON auth_sessions(admin_user_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON auth_sessions(expires_at);
 CREATE INDEX IF NOT EXISTS idx_products_active_category ON products(is_active, category);
 CREATE INDEX IF NOT EXISTS idx_orders_customer_created ON orders(customer_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_orders_status_created ON orders(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_orders_status_created ON orders(status, created_at DESC);\nCREATE INDEX IF NOT EXISTS idx_orders_shipping_status_created ON orders(shipping_status, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
 CREATE INDEX IF NOT EXISTS idx_appointments_date_status ON appointments(appointment_at, status);
 CREATE INDEX IF NOT EXISTS idx_discounts_active ON discounts(is_active, code);
