@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { getDb } from "@/lib/db";
-import { getShippingQuote } from "@/lib/shipping-carriers";\nimport type { DhlPackage } from "@/lib/dhl";
+import { getShippingQuote } from "@/lib/shipping-carriers";
+import type { DhlPackage } from "@/lib/dhl";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
