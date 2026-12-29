@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentCustomer } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { sendOrderNotification } from "@/lib/order-email";
-import { getDhlQuote, type DhlPackage } from "@/lib/dhl";
+import { getShippingQuote } from "@/lib/shipping-carriers";\nimport type { DhlPackage } from "@/lib/dhl";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
     let shippingQuoteId: string | null = null;
     let shippingStatus: "quoted" | "manual_quote_required" = "manual_quote_required";
 
-    // DHL pricing is always recalculated from database-owned parcel profiles; browser prices are ignored.
+    // Carrier pricing is always recalculated server-side from database-owned parcel profiles; browser prices are ignored. DHL is primary and UPS is tried only when DHL cannot quote.
     try {
       if (totalUnits > 30) throw new Error("Cart exceeds the live DHL rating package limit.");
       const ids = [...new Set(normalized.map((item) => item.product_id))];
@@ -85,14 +85,14 @@ export async function POST(request: NextRequest) {
           heightCm: Number(product.package_height_cm),
         });
       }
-      const quote = await getDhlQuote({ destinationCountryCode: countryCode, destinationPostalCode: postalCode, destinationCity: city, packages });
+      const quote = await getShippingQuote({ destinationCountryCode: countryCode, destinationPostalCode: postalCode, destinationCity: city, packages });
       shippingAmount = quote.amount;
       shippingProvider = quote.provider;
       shippingService = quote.service;
       shippingQuoteId = quote.quoteId;
       shippingStatus = "quoted";
     } catch (quoteError) {
-      console.warn("DHL quote unavailable; order will require a manual delivery quote:", quoteError);
+      console.warn("DHL and UPS quotes unavailable; order will require a manual delivery quote:", quoteError);
     }
 
     const result = await sql`
