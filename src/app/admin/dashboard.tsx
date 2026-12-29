@@ -8,12 +8,15 @@ type Product = {
   id: string; slug: string; name_en: string; name_es: string;
   description_en: string; description_es: string; category: string;
   price_eur: string | number;
-  stock_quantity: number; image_url: string | null; package_weight_kg: number | string | null;\n  package_length_cm: number | null; package_width_cm: number | null; package_height_cm: number | null;\n  is_active: boolean; is_featured: boolean;
+  stock_quantity: number; image_url: string | null; package_weight_kg: number | string | null;
+  package_length_cm: number | null; package_width_cm: number | null; package_height_cm: number | null;
+  is_active: boolean; is_featured: boolean;
 };
 type Row = Record<string, any>;
 const blank = {
   nameEn: "", nameEs: "", descriptionEn: "", descriptionEs: "",
-  category: "wigs", priceEUR: "", stock: "0", imageUrl: "",\n  packageWeightKg: "", packageLengthCm: "", packageWidthCm: "", packageHeightCm: "",
+  category: "wigs", priceEUR: "", stock: "0", imageUrl: "",
+  packageWeightKg: "", packageLengthCm: "", packageWidthCm: "", packageHeightCm: "",
   isActive: true, isFeatured: false,
 };
 
@@ -113,7 +116,11 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
       descriptionEn: product.description_en || "", descriptionEs: product.description_es || "",
       category: product.category, priceEUR: String(product.price_eur),
       stock: String(product.stock_quantity),
-      imageUrl: product.image_url || "", isActive: product.is_active, isFeatured: product.is_featured,\n      packageWeightKg: product.package_weight_kg == null ? "" : String(product.package_weight_kg),\n      packageLengthCm: product.package_length_cm == null ? "" : String(product.package_length_cm),\n      packageWidthCm: product.package_width_cm == null ? "" : String(product.package_width_cm),\n      packageHeightCm: product.package_height_cm == null ? "" : String(product.package_height_cm),
+      imageUrl: product.image_url || "", isActive: product.is_active, isFeatured: product.is_featured,
+      packageWeightKg: product.package_weight_kg == null ? "" : String(product.package_weight_kg),
+      packageLengthCm: product.package_length_cm == null ? "" : String(product.package_length_cm),
+      packageWidthCm: product.package_width_cm == null ? "" : String(product.package_width_cm),
+      packageHeightCm: product.package_height_cm == null ? "" : String(product.package_height_cm),
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
