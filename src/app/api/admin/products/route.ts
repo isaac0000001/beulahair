@@ -16,7 +16,7 @@ export async function GET() {
     const sql = getDb();
     const products = await sql`
       SELECT id, slug, name_en, name_es, description_en, description_es, category,
-             price_eur, price_ngn, stock_quantity, image_url, is_active, is_featured,
+             price_eur, price_ngn, stock_quantity, image_url, package_weight_kg,\n             package_length_cm, package_width_cm, package_height_cm, is_active, is_featured,
              created_at, updated_at
       FROM products ORDER BY created_at DESC
     `;
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
     const category = typeof body.category === "string" ? body.category : "";
     const priceEUR = Number(body.priceEUR);
     const stock = Number(body.stock);
-    const imageUrl = typeof body.imageUrl === "string" ? body.imageUrl.trim() : "";
+    const imageUrl = typeof body.imageUrl === "string" ? body.imageUrl.trim() : "";\n    const packageWeightKg = body.packageWeightKg === "" || body.packageWeightKg == null ? null : Number(body.packageWeightKg);\n    const packageLengthCm = body.packageLengthCm === "" || body.packageLengthCm == null ? null : Number(body.packageLengthCm);\n    const packageWidthCm = body.packageWidthCm === "" || body.packageWidthCm == null ? null : Number(body.packageWidthCm);\n    const packageHeightCm = body.packageHeightCm === "" || body.packageHeightCm == null ? null : Number(body.packageHeightCm);\n    const parcelValues = [packageWeightKg, packageLengthCm, packageWidthCm, packageHeightCm];\n    const parcelProvided = parcelValues.some(value => value !== null);\n    const parcelValid = !parcelProvided || (parcelValues.every(value => Number.isFinite(value)) && packageWeightKg > 0 && packageWeightKg <= 30 && [packageLengthCm, packageWidthCm, packageHeightCm].every(value => Number.isInteger(value) && value >= 1 && value <= 120));
     const baseSlug = slugify(typeof body.slug === "string" && body.slug.trim() ? body.slug : nameEn);
     const jpegPrefix = "data:image/jpeg;base64,";
     const validImage = !imageUrl ||
