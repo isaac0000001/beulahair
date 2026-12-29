@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { getDb } from "@/lib/db";
-import { getDhlQuote, type DhlPackage } from "@/lib/dhl";
+import { getShippingQuote } from "@/lib/shipping-carriers";\nimport type { DhlPackage } from "@/lib/dhl";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,11 +27,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Your cart contains an invalid product or quantity." }, { status: 400 });
     }
     const totalUnits = normalized.reduce((sum: number, item: any) => sum + item.quantity, 0);
-    if (totalUnits > 30) return NextResponse.json({ error: "This cart needs a manual DHL parcel assessment. Please continue on WhatsApp." }, { status: 422 });
+    if (totalUnits > 30) return NextResponse.json({ error: "This cart needs a manual carrier parcel assessment. Please continue on WhatsApp." }, { status: 422 });
     const ids = [...new Set(normalized.map((item: any) => item.productId))];
     const sql = getDb();
     const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-    const bucketKey = createHash("sha256").update("dhl-quote:" + forwarded).digest("hex");
+    const bucketKey = createHash("sha256").update("shipping-quote:" + forwarded).digest("hex");
     const rateLimit = await sql`
       INSERT INTO api_rate_limits (bucket_key, window_started_at, request_count, expires_at)
       VALUES (${bucketKey}, date_trunc('minute', NOW()), 1, NOW() + INTERVAL '2 minutes')
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
     for (const item of normalized) {
       const product = products.find((p: any) => String(p.id) === item.productId);
       if (!product || !product.package_weight_kg || !product.package_length_cm || !product.package_width_cm || !product.package_height_cm) {
-        return NextResponse.json({ error: "DHL parcel details are not yet configured for every product. Our team will confirm delivery on WhatsApp." }, { status: 503 });
+        return NextResponse.json({ error: "Parcel measurements are not yet configured for every product. Our team will confirm delivery on WhatsApp." }, { status: 503 });
       }
       for (let i = 0; i < item.quantity; i++) packages.push({
         weightKg: Number(product.package_weight_kg),
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
         heightCm: Number(product.package_height_cm),
       });
     }
-    const quote = await getDhlQuote({ destinationCountryCode: countryCode, destinationPostalCode: postalCode, destinationCity: city, packages });
+    const quote = await getShippingQuote({ destinationCountryCode: countryCode, destinationPostalCode: postalCode, destinationCity: city, packages });
     return NextResponse.json({ ok: true, quote }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "DHL quotation is unavailable.";
