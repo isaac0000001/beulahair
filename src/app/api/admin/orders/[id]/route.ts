@@ -25,7 +25,7 @@ export async function PATCH(request: NextRequest, context: Context) {
     const sql = getDb();
     const rows = await sql`
       WITH target AS MATERIALIZED (
-        SELECT id, status FROM orders WHERE id = ${id}::uuid FOR UPDATE
+        SELECT id, status, payment_status FROM orders WHERE id = ${id}::uuid FOR UPDATE
       ),
       changed AS (
         UPDATE orders o
