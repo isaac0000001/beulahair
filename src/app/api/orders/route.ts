@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentCustomer } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { sendOrderNotification } from "@/lib/order-email";
-import { getDhlQuote } from "@/lib/dhl";
+import { getDhlQuote, DhlPackage } from "@/lib/dhl";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -63,18 +63,29 @@ export async function POST(request: NextRequest) {
     let shippingQuoteId: string | null = null;
     let shippingStatus: "quoted" | "manual_quote_required" = "manual_quote_required";
 
-    // DHL pricing is always recalculated server-side; browser-submitted prices are ignored.
+    // DHL pricing is always recalculated from database-owned parcel profiles; browser prices are ignored.
     try {
-      const itemWeight = Number(process.env.DHL_ITEM_WEIGHT_KG);
-      if (!Number.isFinite(itemWeight) || itemWeight <= 0 || itemWeight > 30) {
-        throw new Error("Packed item weight is not configured.");
+      if (totalUnits > 30) throw new Error("Cart exceeds the live DHL rating package limit.");
+      const ids = [...new Set(normalized.map((item) => item.product_id))];
+      const parcelProducts = await sql`
+        SELECT id, package_weight_kg, package_length_cm, package_width_cm, package_height_cm
+        FROM products WHERE id = ANY(${ids}::uuid[]) AND is_active = TRUE
+      `;
+      if (parcelProducts.length !== ids.length) throw new Error("One or more products are unavailable for rating.");
+      const packages: DhlPackage[] = [];
+      for (const item of normalized) {
+        const product = parcelProducts.find((p: any) => String(p.id) === item.product_id);
+        if (!product || !product.package_weight_kg || !product.package_length_cm || !product.package_width_cm || !product.package_height_cm) {
+          throw new Error("A product has no measured parcel profile.");
+        }
+        for (let i = 0; i < item.quantity; i++) packages.push({
+          weightKg: Number(product.package_weight_kg),
+          lengthCm: Number(product.package_length_cm),
+          widthCm: Number(product.package_width_cm),
+          heightCm: Number(product.package_height_cm),
+        });
       }
-      const quote = await getDhlQuote({
-        destinationCountryCode: countryCode,
-        destinationPostalCode: postalCode,
-        destinationCity: city,
-        weightKg: Math.round(totalUnits * itemWeight * 100) / 100,
-      });
+      const quote = await getDhlQuote({ destinationCountryCode: countryCode, destinationPostalCode: postalCode, destinationCity: city, packages });
       shippingAmount = quote.amount;
       shippingProvider = quote.provider;
       shippingService = quote.service;
