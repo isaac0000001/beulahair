@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
     const ids = [...new Set(normalized.map((item: any) => item.productId))];
     const sql = getDb();
     const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-    const bucketKey = "dhl-quote:" + createHash("sha256").update(forwarded).digest("hex");
+    const bucketKey = createHash("sha256").update("dhl-quote:" + forwarded).digest("hex");
     const rateLimit = await sql`
       INSERT INTO api_rate_limits (bucket_key, window_started_at, request_count, expires_at)
       VALUES (${bucketKey}, date_trunc('minute', NOW()), 1, NOW() + INTERVAL '2 minutes')
