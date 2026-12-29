@@ -38,9 +38,9 @@ UPS fallback variables (set these directly in Vercel; never commit secrets):
 - `UPS_ENVIRONMENT` = `test` until UPS production access is approved; then `production`
 
 ## Product packaging measurements
-In Admin → Products, enter the actual packed weight (kg), length (cm), width (cm) and height (cm) for every product. Measure the item as it will be packed for dispatch, not the loose item. DHL live rating is only offered when every cart item has a complete measured profile. Orders with missing profiles remain accepted for WhatsApp handling, with shipping explicitly marked as requiring a manual quote.
+In Admin → Products, enter the actual packed weight (kg), length (cm), width (cm) and height (cm) for every product. Measure the item as it will be packed for dispatch, not the loose item. Live carrier rating is only offered when every cart item has a complete measured profile. Orders with missing profiles remain accepted for WhatsApp handling, with shipping explicitly marked as requiring a manual quote.
 
-The integration sends each unit's measured profile as a DHL package (maximum 30 packages in one rate request). This is conservative and avoids inventing carton sizes. If Beulahairs later uses consolidated cartons, add a measured cartonisation rule and validate it against actual packing operations.
+The integration sends each unit's measured profile as a separate package to the selected carrier (maximum 30 packages in one rate request). This is conservative and avoids inventing carton sizes. If Beulahairs later uses consolidated cartons, add a measured cartonisation rule and validate it against actual packing operations.
 
 ## Current checkout behaviour
 - The server requests a DHL quote first. If DHL cannot return a valid quote, it automatically tries UPS. The browser cannot supply or override either carrier's price.
@@ -49,7 +49,7 @@ The integration sends each unit's measured profile as a DHL package (maximum 30 
 - If DHL and UPS credentials, product measurements, service availability or EUR rates are unavailable, the order can still be submitted for WhatsApp handling. The order is marked `manual_quote_required`; the customer is told the delivery charge is not yet included and must be confirmed before payment.
 - No shipping fee or delivery promise is fabricated.
 - Payment remains manual through WhatsApp at +34 688 25 98 00; no online payment is started.
-- DHL rating does not itself book a shipment or create a shipping label. Shipment booking/labels and tracking are a separate later integration.
+- DHL or UPS rating does not itself book a shipment or create a shipping label. Shipment booking/labels and tracking are a separate later integration.
 
 ## Database migrations
 Apply both migrations to the production Neon database before deploying this branch:
