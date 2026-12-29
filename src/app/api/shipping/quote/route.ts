@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createHash } from "node:crypto";
 import { getDb } from "@/lib/db";
 import { getDhlQuote, DhlPackage } from "@/lib/dhl";
 
@@ -29,6 +30,20 @@ export async function POST(request: NextRequest) {
     if (totalUnits > 30) return NextResponse.json({ error: "This cart needs a manual DHL parcel assessment. Please continue on WhatsApp." }, { status: 422 });
     const ids = [...new Set(normalized.map((item: any) => item.productId))];
     const sql = getDb();
+    const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const bucketKey = "dhl-quote:" + createHash("sha256").update(forwarded).digest("hex");
+    const rateLimit = await sql`
+      INSERT INTO api_rate_limits (bucket_key, window_started_at, request_count, expires_at)
+      VALUES (${bucketKey}, date_trunc('minute', NOW()), 1, NOW() + INTERVAL '2 minutes')
+      ON CONFLICT (bucket_key) DO UPDATE SET
+        request_count = CASE WHEN api_rate_limits.window_started_at < date_trunc('minute', NOW()) THEN 1 ELSE api_rate_limits.request_count + 1 END,
+        window_started_at = CASE WHEN api_rate_limits.window_started_at < date_trunc('minute', NOW()) THEN date_trunc('minute', NOW()) ELSE api_rate_limits.window_started_at END,
+        expires_at = NOW() + INTERVAL '2 minutes'
+      RETURNING request_count
+    `;
+    if (Number(rateLimit[0]?.request_count || 0) > 8) {
+      return NextResponse.json({ error: "Too many delivery quote requests. Please wait a minute and try again." }, { status: 429 });
+    }
     const products = await sql`
       SELECT id, package_weight_kg, package_length_cm, package_width_cm, package_height_cm
       FROM products WHERE id = ANY(${ids}::uuid[]) AND is_active = TRUE
