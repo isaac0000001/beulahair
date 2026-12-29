@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentCustomer } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { sendOrderNotification } from "@/lib/order-email";
-import { getDhlQuote, DhlPackage } from "@/lib/dhl";
+import { getDhlQuote, type DhlPackage } from "@/lib/dhl";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
