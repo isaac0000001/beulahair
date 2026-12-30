@@ -4,22 +4,13 @@ import { getDb } from "@/lib/db";
 import { sendOrderNotification } from "@/lib/order-email";
 import { getShippingQuote } from "@/lib/shipping-carriers";
 import type { DhlPackage } from "@/lib/dhl";
+import { getCountryName, isCountryCode } from "@/lib/countries";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type NormalizedOrderItem = { product_id: string; quantity: number };
-const COUNTRIES: Record<string, string> = {
-  ES:"Spain", AT:"Austria", BE:"Belgium", BG:"Bulgaria", CY:"Cyprus", CZ:"Czechia",
-  DE:"Germany", DK:"Denmark", EE:"Estonia", FI:"Finland", FR:"France", GR:"Greece",
-  HR:"Croatia", HU:"Hungary", IE:"Ireland", IT:"Italy", LT:"Lithuania", LU:"Luxembourg",
-  LV:"Latvia", MT:"Malta", NL:"Netherlands", PL:"Poland", PT:"Portugal", RO:"Romania",
-  SE:"Sweden", SI:"Slovenia", SK:"Slovakia", GB:"United Kingdom", AD:"Andorra",
-  AL:"Albania", AM:"Armenia", AZ:"Azerbaijan", BA:"Bosnia and Herzegovina", BY:"Belarus",
-  CH:"Switzerland", GE:"Georgia", IS:"Iceland", LI:"Liechtenstein", MC:"Monaco",
-  MD:"Moldova", ME:"Montenegro", MK:"North Macedonia", NO:"Norway", RS:"Serbia",
-  RU:"Russia", SM:"San Marino", TR:"Türkiye", UA:"Ukraine", VA:"Vatican City", XK:"Kosovo",
-};
+
 
 export async function POST(request: NextRequest) {
   try {
@@ -28,7 +19,7 @@ export async function POST(request: NextRequest) {
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const phone = typeof body.phone === "string" ? body.phone.trim() : "";
     const countryCode = typeof body.countryCode === "string" ? body.countryCode.trim().toUpperCase() : "";
-    const country = COUNTRIES[countryCode] || "";
+    const country = isCountryCode(countryCode) ? getCountryName(countryCode, "en") : "";
     const address = typeof body.address === "string" ? body.address.trim() : "";
     const postalCode = typeof body.postalCode === "string" ? body.postalCode.trim().slice(0,24) : "";
     const city = typeof body.city === "string" ? body.city.trim() : "";
@@ -40,7 +31,7 @@ export async function POST(request: NextRequest) {
         phone.length < 6 || phone.length > 40 || !country ||
         city.length < 1 || city.length > 120 || address.length < 5 || address.length > 500 ||
         postalCode.length < 2 || items.length < 1 || items.length > 50) {
-      return NextResponse.json({ error: "Please complete your contact and European delivery details and check your cart." }, { status: 400 });
+      return NextResponse.json({ error: "Please complete your contact and international delivery details and check your cart." }, { status: 400 });
     }
 
     const normalized: NormalizedOrderItem[] = items.map((item: unknown) => {
