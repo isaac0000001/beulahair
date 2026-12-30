@@ -34,13 +34,13 @@ export default function CurtainTransition() {
       const anchor = target?.closest("a[href]") as HTMLAnchorElement | null;
       if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
       const url = new URL(anchor.href, window.location.href);
-      if (url.origin !== window.location.origin || url.pathname === window.location.pathname && url.search === window.location.search || anchor.hash && url.pathname === window.location.pathname) return;
+      if (url.origin !== window.location.origin || url.pathname === window.location.pathname || anchor.hash && url.pathname === window.location.pathname) return;
       event.preventDefault();
       (window as any).__bhNextPath = url.pathname + url.search + url.hash;
       setPhase("closing");
     }
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
   }, []);
 
   return <div className={`bh-curtain ${phase === "idle" ? "" : phase === "closing" ? "is-closing" : "is-opening"}`} aria-hidden={phase === "idle"}>
