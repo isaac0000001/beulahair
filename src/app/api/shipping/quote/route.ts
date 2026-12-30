@@ -3,11 +3,12 @@ import { createHash } from "node:crypto";
 import { getDb } from "@/lib/db";
 import { getShippingQuote } from "@/lib/shipping-carriers";
 import type { DhlPackage } from "@/lib/dhl";
+import { isCountryCode } from "@/lib/countries";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const countries = new Set(["ES","AT","BE","BG","CY","CZ","DE","DK","EE","FI","FR","GR","HR","HU","IE","IT","LT","LU","LV","MT","NL","PL","PT","RO","SE","SI","SK","GB","AD","AL","AM","AZ","BA","BY","CH","GE","IS","LI","MC","MD","ME","MK","NO","RS","RU","SM","TR","UA","VA","XK"]);
+
 
 export async function POST(request: NextRequest) {
   try {
@@ -16,8 +17,8 @@ export async function POST(request: NextRequest) {
     const postalCode = typeof body.postalCode === "string" ? body.postalCode.trim().slice(0,24) : "";
     const city = typeof body.city === "string" ? body.city.trim().slice(0,120) : "";
     const items = Array.isArray(body.items) ? body.items : [];
-    if (!countries.has(countryCode) || !postalCode || !city || items.length < 1 || items.length > 50) {
-      return NextResponse.json({ error: "Enter a supported European destination and a valid cart." }, { status: 400 });
+    if (!isCountryCode(countryCode) || !postalCode || !city || items.length < 1 || items.length > 50) {
+      return NextResponse.json({ error: "Enter a valid international destination and a valid cart." }, { status: 400 });
     }
     const normalized = items.map((item: any) => ({
       productId: typeof item?.productId === "string" ? item.productId : "",
