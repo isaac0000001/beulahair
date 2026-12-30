@@ -16,7 +16,8 @@ export async function GET() {
     const sql = getDb();
     const products = await sql`
       SELECT id, slug, name_en, name_es, description_en, description_es, category,
-             price_eur, price_ngn, stock_quantity, image_url, package_weight_kg,
+             price_eur, price_ngn, stock_quantity, image_url, seo_title, seo_description,
+             seo_focus_keyword, seo_keywords, seo_image_alt, seo_description_en, package_weight_kg,
              package_length_cm, package_width_cm, package_height_cm, is_active, is_featured,
              created_at, updated_at
       FROM products ORDER BY created_at DESC
@@ -40,6 +41,12 @@ export async function POST(request: NextRequest) {
     const priceEUR = Number(body.priceEUR);
     const stock = Number(body.stock);
     const imageUrl = typeof body.imageUrl === "string" ? body.imageUrl.trim() : "";
+    const seoTitle = typeof body.seoTitle === "string" ? body.seoTitle.trim().slice(0, 180) : "";
+    const seoDescription = typeof body.seoDescription === "string" ? body.seoDescription.trim().slice(0, 160) : "";
+    const seoFocusKeyword = typeof body.seoFocusKeyword === "string" ? body.seoFocusKeyword.trim().slice(0, 160) : "";
+    const seoKeywords = typeof body.seoKeywords === "string" ? body.seoKeywords.trim().slice(0, 1000) : "";
+    const seoImageAlt = typeof body.seoImageAlt === "string" ? body.seoImageAlt.trim().slice(0, 180) : "";
+    const seoDescriptionEn = typeof body.seoDescriptionEn === "string" ? body.seoDescriptionEn.trim().slice(0, 160) : "";
     const packageWeightKg = body.packageWeightKg === "" || body.packageWeightKg == null ? null : Number(body.packageWeightKg);
     const packageLengthCm = body.packageLengthCm === "" || body.packageLengthCm == null ? null : Number(body.packageLengthCm);
     const packageWidthCm = body.packageWidthCm === "" || body.packageWidthCm == null ? null : Number(body.packageWidthCm);
@@ -76,12 +83,14 @@ export async function POST(request: NextRequest) {
           INSERT INTO products
             (slug, name_en, name_es, description_en, description_es, category,
              price_eur, price_ngn, stock_quantity, image_url, package_weight_kg,
-             package_length_cm, package_width_cm, package_height_cm, is_active, is_featured)
+             package_length_cm, package_width_cm, package_height_cm, is_active, is_featured,
+             seo_title, seo_description, seo_focus_keyword, seo_keywords, seo_image_alt, seo_description_en)
           VALUES
             (${finalSlug}, ${nameEn}, ${nameEs}, ${descriptionEn}, ${descriptionEs}, ${category},
              ${priceEUR}, 0, ${stock}, ${imageUrl || null}, ${packageWeightKg},
              ${packageLengthCm}, ${packageWidthCm}, ${packageHeightCm},
-             ${body.isActive !== false}, ${body.isFeatured === true})
+             ${body.isActive !== false}, ${body.isFeatured === true},
+             ${seoTitle || null}, ${seoDescription || null}, ${seoFocusKeyword || null}, ${seoKeywords}, ${seoImageAlt || null}, ${seoDescriptionEn || null})
           RETURNING *
         `;
         savedProduct = rows[0];
