@@ -77,23 +77,23 @@ body { background: var(--bh-ivory); color: var(--bh-olive-deep); }
 .collection-caption h3 { color: var(--bh-olive-deep); }
 .section-heading > p:last-child, .story-copy > p:not(.eyebrow),
 .salon-section > p:not(.eyebrow), .contact-section > p:not(.eyebrow) { color: #686d5b; }
-.collection-image { background: var(--bh-lemon-soft); }
+.collection-image { background: var(--bh-sage); }
 .collection-arrow { color: var(--bh-olive-deep); }
-.collection-card:hover .collection-arrow { background: var(--bh-lemon); color: var(--bh-olive-deep); }
+.collection-card:hover .collection-arrow { background: var(--bh-botanical); color: var(--bh-olive-deep); }
 .collection-caption { border-color: var(--bh-border); }
 .collection-caption span { color: #817864; }
 .story-section { background: #F3F1EA; }
 .story-photo:after { background: linear-gradient(135deg, rgba(140,198,62,.12), transparent 55%, rgba(67,83,49,.08)); }
-.salon-section { background: var(--bh-lemon-soft); color: var(--bh-olive-deep); }
+.salon-section { background: var(--bh-sage); color: var(--bh-olive-deep); }
 .salon-section h2 { color: var(--bh-olive-deep); }
 .salon-section > p:not(.eyebrow) { color: #5f684d; }
 .text-link { color: var(--bh-olive-deep); border-color: var(--bh-blush); }
 .site-footer { background: var(--bh-olive-deep); color: var(--bh-ivory); }
-.site-footer > p { color: var(--bh-lemon); }
+.site-footer > p { color: var(--bh-botanical); }
 .site-footer small { color: rgba(251,250,245,.72); }
 .footer-links a { color: rgba(251,250,245,.9); }
-.footer-links a:hover { color: var(--bh-lemon); }
-.ready-ribbon { background: var(--bh-lemon); color: var(--bh-olive-deep); }
+.footer-links a:hover { color: var(--bh-botanical); }
+.ready-ribbon { background: var(--bh-botanical); color: var(--bh-olive-deep); }
 .newsletter-section { background: #F4F2EC; }
 
 /* Consistent form controls and customer-facing surfaces */
