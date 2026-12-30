@@ -290,6 +290,9 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
               {[["Products", products.length], ["Orders", orders.length], ["Appointments", appointments.length], ["Customers", customers.length]].map(([label, value]) => <div key={String(label)} className="rounded-xl border border-[#E8D8C3] bg-white p-5"><p className="text-sm text-gray-500">{label}</p><p className="mt-2 text-2xl font-semibold">{value}</p></div>)}
             </div>
             {tab === "Products" && <section className="grid gap-6 lg:grid-cols-[minmax(280px,0.8fr)_1.2fr]">
+              {products.some(p => p.is_active && (!p.package_weight_kg || !p.package_length_cm || !p.package_width_cm || !p.package_height_cm)) && <div role="status" className="lg:col-span-2 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
+                <strong>Shipping measurements need attention.</strong> {products.filter(p => p.is_active && (!p.package_weight_kg || !p.package_length_cm || !p.package_width_cm || !p.package_height_cm)).length} active product(s) are missing one or more packed-parcel measurements. Edit each product and enter the actual packed weight, length, width and height. Until measured, checkout can still accept orders, but delivery must be quoted manually on WhatsApp.
+              </div>}
               <form onSubmit={saveProduct} className="space-y-3 rounded-xl border border-[#E8D8C3] bg-white p-5">
                 <h2 className="text-xl font-semibold">{editing ? "Edit product" : "Add a new product"}</h2><p className="rounded-lg bg-[#F3F8E8] p-3 text-sm leading-6 text-gray-700">Simple steps: enter the product names, descriptions, category, price in euros and stock. Then press the large Save button.</p>
                 <label className="block text-sm font-semibold">Product name in English<input required aria-label="Product name in English" placeholder="Example: Black Curly Wig" value={form.nameEn} onChange={e => setForm({...form,nameEn:e.target.value})} onBlur={() => void translateOnBlur("name")} className="w-full rounded-lg border p-3" />
@@ -320,7 +323,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
               </form>
               <div className="space-y-3">
                 {products.map(p => <article key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E8D8C3] bg-white p-4">
-                  <div className="min-w-0"><p className="font-semibold">{p.name_en}</p><p className="text-sm text-gray-500">{p.category} · €{Number(p.price_eur).toFixed(2)} · Stock {p.stock_quantity}</p><p className="text-xs text-gray-400">{p.is_active ? "Visible" : "Hidden"} · {p.package_weight_kg && p.package_length_cm ? "DHL parcel profile set" : "DHL parcel profile missing"}</p></div>
+                  <div className="min-w-0"><p className="font-semibold">{p.name_en}</p><p className="text-sm text-gray-500">{p.category} · €{Number(p.price_eur).toFixed(2)} · Stock {p.stock_quantity}</p><p className="text-xs text-gray-400">{p.is_active ? "Visible" : "Hidden"} · {p.package_weight_kg && p.package_length_cm && p.package_width_cm && p.package_height_cm ? "Carrier parcel profile set" : "Carrier parcel profile missing"}</p></div>
                   <div className="flex gap-2"><button onClick={() => editProduct(p)} className="rounded-lg border px-3 py-2 text-sm">Edit</button><button onClick={() => archiveProduct(p.id)} className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-700">Hide</button></div>
                 </article>)}
                 {!products.length && <p className="rounded-xl bg-white p-6 text-gray-500">No products yet. Add your first product.</p>}
