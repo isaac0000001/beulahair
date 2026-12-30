@@ -58,7 +58,18 @@ export async function PATCH(request: NextRequest, context: Context) {
           AND (
             ${paymentStatus} = t.payment_status
             OR (${paymentStatus} = 'payment_arranged' AND t.payment_status = 'not_paid')
-            OR (${paymentStatus} = 'paid' AND t.payment_status IN ('not_paid', 'payment_arranged') AND ${admin.role} = 'owner')
+            OR (
+              ${paymentStatus} = 'paid'
+              AND t.payment_status IN ('not_paid', 'payment_arranged')
+              AND ${admin.role} = 'owner'
+              AND (
+                NOT EXISTS (SELECT 1 FROM stock_reservations sr WHERE sr.order_id = o.id)
+                OR EXISTS (
+                  SELECT 1 FROM stock_reservations sr
+                  WHERE sr.order_id = o.id AND sr.status = 'reserved' AND sr.expires_at > NOW()
+                )
+              )
+            )
             OR (${paymentStatus} = 'refunded' AND t.payment_status = 'paid' AND ${admin.role} = 'owner')
           )
         RETURNING o.id, o.order_number, o.status, o.payment_status
