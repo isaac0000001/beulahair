@@ -49,29 +49,29 @@ export async function sendOrderNotification(order: OrderNotification) {
   const date = new Date(order.createdAt).toLocaleString("en-GB", { timeZone: "Europe/Madrid" });
   const adminUrl = `${siteUrl}/admin`;
 
-  const html = `<!doctype html><html><body style="margin:0;background:#faf7f2;font-family:Arial,sans-serif;color:#24191b">
-    <div style="max-width:680px;margin:30px auto;background:#fff;border:1px solid #eadfce">
-      <div style="background:#542536;color:#fff;padding:24px 28px">
+  const html = `<!doctype html><html><body style="margin:0;background:#F7F6EF;font-family:Arial,sans-serif;color:#24191b">
+    <div style="max-width:680px;margin:30px auto;background:#fff;border:1px solid #DCE7D8">
+      <div style="background:#365B35;color:#fff;padding:24px 28px">
         <div style="font-family:Georgia,serif;font-size:23px;letter-spacing:4px">BEULAHAIRS</div>
-        <p style="margin:12px 0 0;color:#f3dfc0">A new customer order has been received.</p>
+        <p style="margin:12px 0 0;color:#E8F0E3">A new customer order has been received.</p>
       </div>
       <div style="padding:26px 28px">
-        <h1 style="font-family:Georgia,serif;color:#542536;font-size:25px">New order ${escapeHtml(order.orderNumber)}</h1>
+        <h1 style="font-family:Georgia,serif;color:#365B35;font-size:25px">New order ${escapeHtml(order.orderNumber)}</h1>
         <p style="color:#666">Placed: ${escapeHtml(date)} (Madrid time)</p>
-        <h2 style="font-size:16px;color:#542536">Customer details</h2>
+        <h2 style="font-size:16px;color:#365B35">Customer details</h2>
         <p><strong>Name:</strong> ${escapeHtml(order.customerName)}<br>
         <strong>Email:</strong> ${escapeHtml(order.customerEmail)}<br>
         <strong>Phone:</strong> ${escapeHtml(order.customerPhone)}</p>
-        <h2 style="font-size:16px;color:#542536">Delivery address</h2>
+        <h2 style="font-size:16px;color:#365B35">Delivery address</h2>
         <p>${escapeHtml(order.deliveryAddress)}<br>${escapeHtml(order.country)}</p>
-        <h2 style="font-size:16px;color:#542536">Items ordered</h2>
+        <h2 style="font-size:16px;color:#365B35">Items ordered</h2>
         <table style="width:100%;border-collapse:collapse">
-          <thead><tr style="text-align:left;background:#faf7f2"><th style="padding:10px">Product</th><th style="padding:10px;text-align:center">Qty</th><th style="padding:10px;text-align:right">Total</th></tr></thead>
+          <thead><tr style="text-align:left;background:#F7F6EF"><th style="padding:10px">Product</th><th style="padding:10px;text-align:center">Qty</th><th style="padding:10px;text-align:right">Total</th></tr></thead>
           <tbody>${itemRows}</tbody>
         </table>
-        <p style="text-align:right;font-size:20px;font-weight:bold;color:#542536">Order total: ${money(order.total)}</p>
-        <p style="padding:14px;background:#fff8e8;border:1px solid #f0dfb8"><strong>Payment status:</strong> ${escapeHtml(order.paymentStatus)}. This order email does not confirm that payment has been received.</p>
-        <p style="margin-top:26px"><a href="${adminUrl}" style="display:inline-block;background:#542536;color:#fff;text-decoration:none;padding:13px 20px;border-radius:5px">Open admin dashboard</a></p>
+        <p style="text-align:right;font-size:20px;font-weight:bold;color:#365B35">Order total: ${money(order.total)}</p>
+        <p style="padding:14px;background:#F1F5EC;border:1px solid #DCE7D8"><strong>Payment status:</strong> ${escapeHtml(order.paymentStatus)}. This order email does not confirm that payment has been received.</p>
+        <p style="margin-top:26px"><a href="${adminUrl}" style="display:inline-block;background:#365B35;color:#fff;text-decoration:none;padding:13px 20px;border-radius:5px">Open admin dashboard</a></p>
       </div>
     </div>
   </body></html>`;
@@ -86,7 +86,7 @@ export async function sendOrderNotification(order: OrderNotification) {
     `Total: ${money(order.total)}`,
     `Payment status: ${order.paymentStatus} (not proof of payment)`,
     `Admin dashboard: ${adminUrl}`,
-  ].join("\\n");
+  ].join("\n");
 
   try {
     const response = await fetch("https://api.resend.com/emails", {
