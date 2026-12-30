@@ -4,7 +4,15 @@ import { getDb } from "@/lib/db";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+// Online payments are intentionally disabled until the provider is approved
+// and the owner explicitly enables both independent release flags.
+function gatewayEnabled() {
+  return process.env.PAYMENTS_GATEWAY_ENABLED === "true" &&
+    process.env.PAYMENTS_PROVIDER_APPROVED === "true";
+}
+
 export async function GET(request: NextRequest) {
+  if (!gatewayEnabled()) return NextResponse.json({ error: "Online payment verification is disabled until provider approval. Contact Beulahairs for payment instructions." }, { status: 503 });
   const username = process.env.WORLDPAY_API_USERNAME;
   const password = process.env.WORLDPAY_API_PASSWORD;
   const environment = process.env.WORLDPAY_ENVIRONMENT ?? "try";
