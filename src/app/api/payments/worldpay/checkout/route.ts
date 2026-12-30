@@ -5,6 +5,13 @@ import { getDb } from "@/lib/db";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+// Online payments are intentionally disabled until the provider is approved
+// and the owner explicitly enables both independent release flags.
+function gatewayEnabled() {
+  return process.env.PAYMENTS_GATEWAY_ENABLED === "true" &&
+    process.env.PAYMENTS_PROVIDER_APPROVED === "true";
+}
+
 const HPP_CONTENT_TYPE = "application/vnd.worldpay.payment_pages-v1.hal+json";
 
 function getWorldpayConfig() {
@@ -23,6 +30,7 @@ function getWorldpayConfig() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!gatewayEnabled()) return NextResponse.json({ error: "Online payments are not enabled. Your order has not been charged. Contact Beulahairs on WhatsApp for payment instructions." }, { status: 503 });
   const config = getWorldpayConfig();
   if (!config) {
     return NextResponse.json(
