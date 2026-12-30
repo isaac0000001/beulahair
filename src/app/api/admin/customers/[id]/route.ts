@@ -27,7 +27,7 @@ export async function GET(_request: NextRequest, context: Context) {
     const [summary, orders, appointments, messages] = await Promise.all([
       sql`
         SELECT COUNT(*)::integer AS order_count,
-               COALESCE(SUM(total) FILTER (WHERE payment_status = 'paid'), 0)::numeric(12,2) AS paid_total,
+               COALESCE(SUM(total) FILTER (WHERE payment_status = 'paid' AND currency = 'EUR'), 0)::numeric(12,2) AS paid_total_eur,
                MAX(created_at) AS last_order_at
         FROM orders WHERE lower(customer_email) = lower(${customer.email})
       `,
@@ -51,7 +51,7 @@ export async function GET(_request: NextRequest, context: Context) {
     ]);
     return NextResponse.json({
       customer,
-      summary: summary[0] || { order_count: 0, paid_total: 0, last_order_at: null },
+      summary: summary[0] || { order_count: 0, paid_total_eur: 0, last_order_at: null },
       orders,
       appointments,
       messages,
