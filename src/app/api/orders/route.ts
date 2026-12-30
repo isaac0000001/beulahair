@@ -57,6 +57,53 @@ export async function POST(request: NextRequest) {
 
     const customer = await getCurrentCustomer();
     const sql = getDb();
+
+    // Release expired unpaid holds before checking availability. This makes the
+    // 24-hour deadline effective on the next checkout even if a scheduled worker
+    // has not run yet. The SQL operation is atomic and safe to retry.
+    await sql`
+      WITH expired AS MATERIALIZED (
+        SELECT r.id, r.order_id, r.product_id, r.quantity
+        FROM stock_reservations r
+        INNER JOIN orders o ON o.id = r.order_id
+        WHERE r.status = 'reserved'
+          AND r.expires_at <= NOW()
+          AND o.payment_status NOT IN ('paid', 'refunded')
+          AND o.status IN ('pending', 'confirmed')
+        ORDER BY r.expires_at
+        LIMIT 500
+        FOR UPDATE OF r SKIP LOCKED
+      ),
+      restored AS (
+        UPDATE products p
+        SET stock_quantity = p.stock_quantity + grouped.quantity
+        FROM (
+          SELECT product_id, SUM(quantity)::integer AS quantity
+          FROM expired GROUP BY product_id
+        ) grouped
+        WHERE p.id = grouped.product_id
+        RETURNING p.id
+      ),
+      marked AS (
+        UPDATE stock_reservations r
+        SET status = 'expired'
+        WHERE r.id IN (SELECT id FROM expired)
+        RETURNING r.order_id
+      ),
+      cancelled AS (
+        UPDATE orders o
+        SET status = 'cancelled'
+        WHERE o.id IN (SELECT order_id FROM marked)
+          AND o.status IN ('pending', 'confirmed')
+          AND o.payment_status NOT IN ('paid', 'refunded')
+          AND NOT EXISTS (
+            SELECT 1 FROM stock_reservations active
+            WHERE active.order_id = o.id AND active.status = 'reserved'
+          )
+        RETURNING o.id
+      )
+      SELECT COUNT(*)::integer AS expired_reservations FROM marked
+    `;
     const totalUnits = normalized.reduce((sum, item) => sum + item.quantity, 0);
     let shippingAmount = 0;
     let shippingProvider: string | null = null;
@@ -148,6 +195,12 @@ export async function POST(request: NextRequest) {
                   subtotal, shipping_amount, shipping_provider, shipping_service,
                   shipping_status, delivery_postal_code, delivery_city
       ),
+      reservations_created AS (
+        INSERT INTO stock_reservations (order_id, product_id, quantity, expires_at)
+        SELECT o.id, v.id, v.quantity, NOW() + INTERVAL '24 hours'
+        FROM order_created o CROSS JOIN valid_products v
+        RETURNING id
+      ),
       items_created AS (
         INSERT INTO order_items (order_id, product_id, product_name, quantity, unit_price, line_total)
         SELECT o.id, v.id, v.name_en, v.quantity, v.price_eur, v.price_eur * v.quantity
@@ -155,6 +208,7 @@ export async function POST(request: NextRequest) {
         RETURNING id
       )
       SELECT o.* FROM order_created o
+      WHERE (SELECT COUNT(*) FROM reservations_created) = (SELECT COUNT(*) FROM valid_products)
     `;
 
     if (!result.length) {
