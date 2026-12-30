@@ -214,7 +214,7 @@ export async function POST(request: NextRequest) {
           AND (${discountCode || null}::varchar IS NULL OR EXISTS (SELECT 1 FROM discount_value))
         RETURNING id, order_number, total, currency, status, payment_status, created_at,
                   subtotal, shipping_amount, shipping_provider, shipping_service,
-                  shipping_status, delivery_postal_code, delivery_city, discount_total
+                  shipping_status, delivery_postal_code, delivery_city, discount_total, discount_code
       ),
       discount_usage_updated AS (
         UPDATE discounts d SET times_used = d.times_used + 1, updated_at = NOW()
