@@ -4,26 +4,13 @@ import { useSiteLanguage } from "@/components/use-site-language";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
+import { COUNTRY_CODES, getCountryName } from "@/lib/countries";
 
 type CartItem = { productId: string; name: string; spanish: string; price: number; priceEUR?: number; quantity: number };
 type Form = { name: string; email: string; phone: string; city: string; address: string; postalCode: string; countryCode: string; notes: string };
 type Quote = { provider: string; service: string; amount: number; currency: string; deliveryDate?: string; validUntil: string };
 const WHATSAPP_NUMBER = "34688259800";
-const COUNTRIES = [
-  ["ES","Spain","España"],["AT","Austria","Austria"],["BE","Belgium","Bélgica"],["BG","Bulgaria","Bulgaria"],
-  ["CY","Cyprus","Chipre"],["CZ","Czechia","Chequia"],["DE","Germany","Alemania"],["DK","Denmark","Dinamarca"],
-  ["EE","Estonia","Estonia"],["FI","Finland","Finlandia"],["FR","France","Francia"],["GR","Greece","Grecia"],
-  ["HR","Croatia","Croacia"],["HU","Hungary","Hungría"],["IE","Ireland","Irlanda"],["IT","Italy","Italia"],
-  ["LT","Lithuania","Lituania"],["LU","Luxembourg","Luxemburgo"],["LV","Latvia","Letonia"],["MT","Malta","Malta"],
-  ["NL","Netherlands","Países Bajos"],["PL","Poland","Polonia"],["PT","Portugal","Portugal"],["RO","Romania","Rumanía"],
-  ["SE","Sweden","Suecia"],["SI","Slovenia","Eslovenia"],["SK","Slovakia","Eslovaquia"],["GB","United Kingdom","Reino Unido"],
-  ["AD","Andorra","Andorra"],["AL","Albania","Albania"],["AM","Armenia","Armenia"],["AZ","Azerbaijan","Azerbaiyán"],
-  ["BA","Bosnia and Herzegovina","Bosnia y Herzegovina"],["BY","Belarus","Bielorrusia"],["CH","Switzerland","Suiza"],
-  ["GE","Georgia","Georgia"],["IS","Iceland","Islandia"],["LI","Liechtenstein","Liechtenstein"],["MC","Monaco","Mónaco"],
-  ["MD","Moldova","Moldavia"],["ME","Montenegro","Montenegro"],["MK","North Macedonia","Macedonia del Norte"],
-  ["NO","Norway","Noruega"],["RS","Serbia","Serbia"],["RU","Russia","Rusia"],["SM","San Marino","San Marino"],
-  ["TR","Türkiye","Turquía"],["UA","Ukraine","Ucrania"],["VA","Vatican City","Ciudad del Vaticano"],["XK","Kosovo","Kosovo"],
-] as const;
+
 
 export default function CheckoutPage() {
   const [language] = useSiteLanguage("es");
@@ -50,7 +37,8 @@ export default function CheckoutPage() {
   const subtotal = useMemo(() => cart.reduce((sum, item) => sum + item.price * item.quantity, 0), [cart]);
   const es = language === "es";
   const currency = (value: number) => new Intl.NumberFormat(es ? "es-ES" : "en-IE", { style:"currency", currency:"EUR" }).format(value);
-  const countryName = COUNTRIES.find(([code]) => code === form.countryCode)?.[es ? 2 : 1] || form.countryCode;
+  const countries = COUNTRY_CODES.map(code => ({ code, name: getCountryName(code, es ? "es" : "en") }));
+  const countryName = getCountryName(form.countryCode, es ? "es" : "en");
   const t = es ? {
     title:"Finalizar pedido", name:"Nombre completo", email:"Correo electrónico", phone:"Teléfono",
     city:"Ciudad", address:"Dirección de entrega", postal:"Código postal", country:"País de entrega",
@@ -124,19 +112,19 @@ export default function CheckoutPage() {
     <SiteHeader />
     <section className="mx-auto max-w-3xl px-5 py-16">
       {orderNumber ? <div className="bg-white p-10 text-center shadow-sm">
-        <p className="text-[9px] tracking-[.25em] text-[#b99a6a]">BEULAHAIRS · EUROPE</p>
+        <p className="text-[9px] tracking-[.25em] text-[#b99a6a]">BEULAHAIRS · INTERNATIONAL</p>
         <h1 className="mt-5 font-serif text-3xl text-[#512333]">{t.success}</h1>
         <p className="mt-5 text-lg font-semibold">{orderNumber}</p>
         <a href={whatsappUrl} className="mt-6 inline-block w-full bg-[#527b35] px-8 py-4 text-xs tracking-widest text-white">CONTINUE TO WHATSAPP · +34 688 25 98 00</a>
         <Link href="/shop" className="mt-8 inline-block bg-[#512333] px-8 py-4 text-xs tracking-widest text-white">{t.back}</Link>
       </div> : <div className="bg-white p-7 shadow-sm md:p-12">
-        <p className="text-[9px] tracking-[.25em] text-[#b99a6a]">ORDER REQUEST · EUROPE</p>
+        <p className="text-[9px] tracking-[.25em] text-[#b99a6a]">INTERNATIONAL ORDER</p>
         <h1 className="mb-8 mt-4 font-serif text-4xl text-[#512333]">{t.title}</h1>
         {!cart.length ? <p className="text-[#756963]">{t.empty} <Link href="/shop" className="underline">{t.back}</Link></p> : <form onSubmit={submit} className="space-y-5">
           <div><label className="mb-2 block text-xs">{t.name}</label><input required minLength={2} maxLength={160} autoComplete="name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} className="w-full border border-[#ded3ca] bg-[#fdfbf8] p-4" /></div>
           <div><label className="mb-2 block text-xs">{t.email}</label><input required type="email" maxLength={254} autoComplete="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} className="w-full border border-[#ded3ca] bg-[#fdfbf8] p-4" /></div>
           <div><label className="mb-2 block text-xs">{t.phone}</label><input required type="tel" maxLength={40} autoComplete="tel" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} className="w-full border border-[#ded3ca] bg-[#fdfbf8] p-4" /></div>
-          <div><label className="mb-2 block text-xs">{t.country}</label><select required value={form.countryCode} onChange={e=>{setForm({...form,countryCode:e.target.value});setQuote(null);setQuoteMessage("");}} className="w-full border border-[#ded3ca] bg-[#fdfbf8] p-4">{COUNTRIES.map(([code,en,esName])=><option key={code} value={code}>{es?esName:en}</option>)}</select></div>
+          <div><label className="mb-2 block text-xs">{t.country}</label><select required value={form.countryCode} onChange={e=>{setForm({...form,countryCode:e.target.value});setQuote(null);setQuoteMessage("");}} className="w-full border border-[#ded3ca] bg-[#fdfbf8] p-4">{countries.map(({code,name})=><option key={code} value={code}>{name}</option>)}</select></div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div><label className="mb-2 block text-xs">{t.city}</label><input required maxLength={120} autoComplete="address-level2" value={form.city} onChange={e=>{setForm({...form,city:e.target.value});setQuote(null);}} className="w-full border border-[#ded3ca] bg-[#fdfbf8] p-4" /></div>
             <div><label className="mb-2 block text-xs">{t.postal}</label><input required maxLength={24} autoComplete="postal-code" value={form.postalCode} onChange={e=>{setForm({...form,postalCode:e.target.value});setQuote(null);}} className="w-full border border-[#ded3ca] bg-[#fdfbf8] p-4" /></div>
@@ -154,6 +142,6 @@ export default function CheckoutPage() {
         </form>}
       </div>}
     </section>
-    <footer className="bg-[#351722] p-8 text-center text-xs tracking-widest text-white">BEULAHAIRS · EUROPE © {new Date().getFullYear()}</footer>
+    <footer className="bg-[#351722] p-8 text-center text-xs tracking-widest text-white">BEULAHAIRS · INTERNATIONAL © {new Date().getFullYear()}</footer>
   </main>;
 }
