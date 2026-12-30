@@ -19,8 +19,8 @@ export async function POST(request: NextRequest) {
     const validInput = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254 &&
       password.length > 0 && password.length <= 128;
 
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      request.headers.get("x-real-ip") || "unknown";
+    const ip = request.headers.get("x-real-ip") ||
+      request.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "unknown";
     const ipHash = hash(ip);
     const emailHash = email ? hash(email) : "";
     const keys = [hash("admin-login-ip:" + ip), ...(email ? [hash("admin-login-email:" + email)] : [])];
