@@ -175,3 +175,9 @@ main .border-\[\\#e8ded3\\], main .border-\[\\#ded3ca\\], main .border-\[\\#d9ce
  .bh-curtain { display: none !important; }
  .bh-curtain-panel { animation: none !important; }
 }
+
+/* Explicitly recolour legacy Tailwind utility surfaces used by inner pages. */
+main [class*="bg-[#faf7f2]"], main [class*="bg-[#FAF7F2]"], main [class*="bg-[#fdfbf8]"], main [class*="bg-[#f7f1eb]"] { background-color: #f7fbe9 !important; }
+main [class*="text-[#512333]"], main [class*="text-[#542536]"], main [class*="text-[#351722]"] { color: #34491e !important; }
+main [class*="text-[#756963]"] { color: #626d4e !important; }
+main [class*="border-[#e8ded3]"], main [class*="border-[#ded3ca]"], main [class*="border-[#d9cec4]"] { border-color: rgba(62,84,37,.22) !important; }
