@@ -117,3 +117,61 @@ button:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+
+/* 2026 global lemon-green refresh: consistent across every route */
+:root {
+  --bh-lemon: #d8f36a;
+  --bh-lemon-bright: #c9eb45;
+  --bh-lemon-soft: #eff8cf;
+  --bh-olive: #3e5425;
+  --bh-olive-deep: #273719;
+  --bh-ivory: #f8fbeF;
+  --bh-border: rgba(62,84,37,.2);
+}
+html, body { background: #f4f9df !important; color: var(--bh-olive-deep); }
+body { background-image: radial-gradient(ellipse at 50% 0%, rgba(216,243,106,.26), transparent 58%); }
+main { background-color: #f7fbe9 !important; color: var(--bh-olive-deep) !important; }
+main > section:not(.hero-section):not(.salon-section) { background-color: transparent; }
+.site-header {
+  background: linear-gradient(135deg,#efffb0 0%,#d8f36a 48%,#bde64b 100%) !important;
+  border: 1px solid rgba(78,108,35,.35) !important;
+  border-radius: 18px !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.8), 0 8px 0 rgba(115,151,42,.14), 0 16px 30px rgba(75,102,34,.15) !important;
+}
+.announcement-bar { background: #d8f36a !important; color: #34491e !important; }
+.site-footer, footer { background: #d8f36a !important; color: #34491e !important; }
+.site-footer > p, .site-footer small, .footer-links a, footer small { color: #405727 !important; }
+.site-footer .footer-links a:hover { color: #1f2e13 !important; }
+button:not(:disabled), [role="button"], .button-light, .button-dark, a.button-dark,
+a.button-light { --tw-bg-opacity: 1; }
+.button-light, .button-dark, .button-outline-light {
+  background-color: #d8f36a; color: #273719; border-color: rgba(62,84,37,.35);
+}
+.button-light:hover, .button-dark:hover { background-color: #c9eb45; }
+input, select, textarea { background-color: #fbfdf2 !important; border-color: rgba(62,84,37,.24) !important; color: #273719 !important; }
+input:focus, select:focus, textarea:focus { border-color: #718f2c !important; outline-color: rgba(216,243,106,.65) !important; }
+.shop-product-card, .featured-card { color: #273719; }
+.shop-product-card h2, .featured-details h3 { color: #34491e !important; }
+.shop-product-card button, .featured-details button { border-color: #718f2c !important; color: #34491e !important; }
+.shop-product-card button:hover, .featured-details button:hover { background: #d8f36a !important; color: #273719 !important; }
+.shop-product-card > div:first-child, .featured-photo { background: #edf6ce !important; }
+main .bg-white { background-color: #fbfdf2 !important; }
+main .text-\[\\#512333\\], main .text-\[\\#542536\\], main .text-\[\\#351722\\] { color: #34491e !important; }
+main .bg-\[\\#351722\\], main .bg-\[\\#512333\\], main .bg-\[\\#542536\\] { background-color: #d8f36a !important; color: #273719 !important; }
+main .border-\[\\#e8ded3\\], main .border-\[\\#ded3ca\\], main .border-\[\\#d9cec4\\] { border-color: rgba(62,84,37,.22) !important; }
+
+/* Elegant split-curtain transition, reduced-motion aware */
+.bh-curtain { position: fixed; inset: 0; z-index: 9999; display: grid; grid-template-columns: 1fr 1fr; pointer-events: none; }
+.bh-curtain[aria-hidden="true"] { visibility: hidden; }
+.bh-curtain-panel { background: linear-gradient(145deg,#efffb0,#d8f36a 55%,#b9e34a); width: 100%; height: 100%; box-shadow: inset 0 0 55px rgba(67,91,29,.12); }
+.bh-curtain.is-closing .bh-curtain-panel { animation: bh-curtain-close .24s cubic-bezier(.7,0,.3,1) both; }
+.bh-curtain.is-opening .bh-curtain-panel:first-child { transform-origin: left center; animation: bh-curtain-open .72s cubic-bezier(.76,0,.18,1) both; }
+.bh-curtain.is-opening .bh-curtain-panel:last-child { transform-origin: right center; animation: bh-curtain-open .72s cubic-bezier(.76,0,.18,1) both; }
+.bh-curtain-mark { position: absolute; inset: 0; display: grid; place-items: center; color: #3e5425; font: 24px Georgia,serif; letter-spacing: .28em; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
+@keyframes bh-curtain-close { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes bh-curtain-open { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+ .bh-curtain { display: none !important; }
+ .bh-curtain-panel { animation: none !important; }
+}
