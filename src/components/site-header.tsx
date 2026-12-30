@@ -8,13 +8,13 @@ const links = {
     { href: "/", label: "Home" }, { href: "/shop", label: "Store" },
     { href: "/about", label: "Our story" }, { href: "/services", label: "Services" },
     { href: "/appointments", label: "Appointments" }, { href: "/orders", label: "Track order" },
-    { href: "/contact", label: "Contact" }, { href: "/faq", label: "Help" }
+    { href: "/contact", label: "Contact" }, { href: "/returns", label: "Returns" }, { href: "/faq", label: "Help" }
   ],
   es: [
     { href: "/", label: "Inicio" }, { href: "/shop", label: "Tienda" },
     { href: "/about", label: "Nosotros" }, { href: "/services", label: "Servicios" },
     { href: "/appointments", label: "Citas" }, { href: "/orders", label: "Pedidos" },
-    { href: "/contact", label: "Contacto" }, { href: "/faq", label: "Ayuda" }
+    { href: "/contact", label: "Contacto" }, { href: "/returns", label: "Devoluciones" }, { href: "/faq", label: "Ayuda" }
   ]
 };
 
