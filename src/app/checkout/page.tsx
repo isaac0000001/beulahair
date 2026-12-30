@@ -142,6 +142,6 @@ export default function CheckoutPage() {
         </form>}
       </div>}
     </section>
-    <footer className="bg-[#edf3e9] p-8 text-center text-xs tracking-widest text-white">BEULAHAIRS · INTERNATIONAL © {new Date().getFullYear()}</footer>
+    <footer className="bg-[#edf3e9] p-8 text-center text-xs tracking-widest text-[#405346]">BEULAHAIRS · INTERNATIONAL © {new Date().getFullYear()}</footer>
   </main>;
 }
