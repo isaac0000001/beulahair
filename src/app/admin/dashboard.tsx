@@ -34,6 +34,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
   const [loadingCustomerHistory, setLoadingCustomerHistory] = useState(false);
   const [discounts, setDiscounts] = useState<Row[]>([]);
   const [messages, setMessages] = useState<Row[]>([]);
+  const [serviceRequests, setServiceRequests] = useState<Row[]>([]);
   const [form, setForm] = useState(blank);
   const [editing, setEditing] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
@@ -102,7 +103,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
   async function loadAll() {
     setLoading(true);
     try {
-      const paths = ["/api/admin/products", "/api/admin/orders", "/api/admin/appointments", "/api/admin/customers", "/api/admin/discounts", "/api/admin/messages"];
+      const paths = ["/api/admin/products", "/api/admin/orders", "/api/admin/appointments", "/api/admin/customers", "/api/admin/discounts", "/api/admin/messages", "/api/admin/order-service-requests"];
       const responses = await Promise.all(paths.map(path => fetch(path, { cache: "no-store" })));
       const data = await Promise.all(responses.map(async response => {
         const value = await response.json();
@@ -115,6 +116,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
       setCustomers(data[3].customers || []);
       setDiscounts(data[4].discounts || []);
       setMessages(data[5].messages || []);
+      setServiceRequests(data[6].requests || []);
       setNotice("");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Unable to load data.");
@@ -306,6 +308,16 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
     setNotice("Changes saved."); await loadAll();
   }
 
+  async function saveServiceRequest(item: Row) {
+    const response = await fetch("/api/admin/order-service-requests", {
+      method: "PATCH", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: item.id, status: item.status, resolution: item.resolution || null, adminNotes: item.admin_notes || "" }),
+    });
+    const data = await response.json();
+    if (!response.ok) { setNotice(data.error || "Could not update customer care request."); return; }
+    setNotice("Customer care request updated and audit logged."); await loadAll();
+  }
+
   async function createDiscount(event: FormEvent) {
     event.preventDefault();
     const response = await fetch("/api/admin/discounts", {
@@ -317,7 +329,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
     setNotice("Discount created."); await loadAll();
   }
 
-  const tabs = ["Products", "Orders", "Appointments", "Customers", "Discounts", "Messages", ...(admin.role === "owner" ? ["Administrators"] : [])];
+  const tabs = ["Products", "Orders", "Appointments", "Customers", "Returns & exchanges", "Discounts", "Messages", ...(admin.role === "owner" ? ["Administrators"] : [])];
   return (
     <main className="min-h-screen bg-[#FAF7F2] text-[#24191B]">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8D8C3] bg-white px-5 py-4">
@@ -415,6 +427,16 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
               </article>}
               {customers.map(c=><article key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-4"><div><p className="font-semibold">{c.full_name}</p><p className="text-sm text-gray-600">{c.email} · {c.phone || "No phone"} · {c.country || "Country not set"}</p><p className="text-xs text-gray-500">Status: {c.status} · Email: {c.email_verified_at ? "Verified" : "Not verified"}</p></div><button type="button" onClick={() => void viewCustomerHistory(c)} className="rounded-lg border px-3 py-2 text-sm">View history</button></article>)}
               {!customers.length && <p className="rounded-xl bg-white p-6">No customers yet.</p>}
+            </section>}
+            {tab === "Returns & exchanges" && <section className="space-y-4">
+              <div className="rounded-xl border border-[#DCE7D5] bg-white p-4 text-sm leading-6 text-gray-600">Review return, exchange and replacement requests here. Approving a request records the intended resolution; it does not automatically issue a refund or create a replacement order.</div>
+              {serviceRequests.map(item => <article key={item.id} className="space-y-3 rounded-xl border border-[#DCE7D5] bg-white p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-semibold text-[#405346]">{item.order_number} · {item.request_type}</p><p className="text-sm text-gray-600">{item.customer_name} · {item.customer_email}</p><p className="mt-1 text-xs text-gray-500">{item.product_name || "Whole order"} · {item.requested_quantity ? `Quantity ${item.requested_quantity}` : "All items"} · {item.reason}</p><p className="mt-2 whitespace-pre-wrap text-sm">{item.customer_notes || "No additional details supplied."}</p></div><span className="rounded-full bg-[#F1F6EB] px-3 py-1 text-xs font-semibold text-[#405346]">{item.status}</span></div>
+                <div className="grid gap-3 md:grid-cols-2"><label className="block text-xs font-semibold">Request status<select value={item.status} onChange={e=>setServiceRequests(rows=>rows.map(row=>row.id===item.id?{...row,status:e.target.value}:row))} className="mt-1 w-full rounded-lg border p-3 text-sm">{["submitted","under_review","awaiting_customer","approved","rejected","received","processing","completed","cancelled"].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select></label><label className="block text-xs font-semibold">Resolution<select value={item.resolution || ""} onChange={e=>setServiceRequests(rows=>rows.map(row=>row.id===item.id?{...row,resolution:e.target.value}:row))} className="mt-1 w-full rounded-lg border p-3 text-sm"><option value="">Not decided</option>{["refund","exchange","replacement","store_credit","no_refund"].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select></label></div>
+                <label className="block text-xs font-semibold">Internal administrator notes<textarea rows={2} maxLength={3000} value={item.admin_notes || ""} onChange={e=>setServiceRequests(rows=>rows.map(row=>row.id===item.id?{...row,admin_notes:e.target.value}:row))} className="mt-1 w-full rounded-lg border p-3 text-sm" /></label>
+                <button type="button" onClick={()=>void saveServiceRequest(item)} className="rounded-lg bg-[#405346] px-5 py-3 text-xs font-semibold tracking-wider text-white">SAVE REQUEST UPDATE</button>
+              </article>)}
+              {!serviceRequests.length && <p className="rounded-xl bg-white p-6">No customer care requests yet.</p>}
             </section>}
             {tab === "Discounts" && <section className="grid gap-6 lg:grid-cols-[360px_1fr]"><form onSubmit={createDiscount} className="space-y-3 rounded-xl border bg-white p-5"><h2 className="text-xl font-semibold">Create discount</h2><input required placeholder="Code" value={discountForm.code} onChange={e=>setDiscountForm({...discountForm,code:e.target.value})} className="w-full rounded-lg border p-3" /><select value={discountForm.type} onChange={e=>setDiscountForm({...discountForm,type:e.target.value})} className="w-full rounded-lg border p-3"><option value="percentage">Percentage</option><option value="fixed">Fixed amount</option></select><input required type="number" min="0.01" step="0.01" placeholder="Discount value" value={discountForm.value} onChange={e=>setDiscountForm({...discountForm,value:e.target.value})} className="w-full rounded-lg border p-3" /><input value="EUR" readOnly aria-label="Discount currency" className="w-full rounded-lg border bg-gray-50 p-3" /><input placeholder="Description English" value={discountForm.descriptionEn} onChange={e=>setDiscountForm({...discountForm,descriptionEn:e.target.value})} className="w-full rounded-lg border p-3" /><input placeholder="Description Spanish" value={discountForm.descriptionEs} onChange={e=>setDiscountForm({...discountForm,descriptionEs:e.target.value})} className="w-full rounded-lg border p-3" /><button className="w-full rounded-lg bg-[#542536] p-3 text-white">Create discount</button></form><div className="space-y-3">{discounts.map(d=><article key={d.id} className="rounded-xl border bg-white p-4"><p className="font-semibold">{d.code}</p><p className="text-sm text-gray-600">{d.discount_type} · {d.discount_value} {d.currency || "currency per market"} · {d.is_active ? "Active" : "Inactive"}</p></article>)}{!discounts.length && <p className="rounded-xl bg-white p-6">No discounts yet.</p>}</div></section>}
             {tab === "Administrators" && admin.role === "owner" && <section className="grid gap-6 lg:grid-cols-[minmax(280px,0.8fr)_1.2fr]">
