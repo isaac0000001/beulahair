@@ -98,7 +98,9 @@ export async function POST(request: NextRequest) {
           AND o.payment_status NOT IN ('paid', 'refunded')
           AND NOT EXISTS (
             SELECT 1 FROM stock_reservations active
-            WHERE active.order_id = o.id AND active.status = 'reserved'
+            WHERE active.order_id = o.id
+              AND active.status = 'reserved'
+              AND active.id NOT IN (SELECT id FROM expired)
           )
         RETURNING o.id
       )
