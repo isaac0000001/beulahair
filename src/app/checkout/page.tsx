@@ -16,6 +16,7 @@ export default function CheckoutPage() {
   const [language] = useSiteLanguage("es");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [form, setForm] = useState<Form>({ name:"", email:"", phone:"", city:"", address:"", postalCode:"", countryCode:"ES", notes:"" });
+  const [discountCode, setDiscountCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [quoting, setQuoting] = useState(false);
   const [error, setError] = useState("");
@@ -79,7 +80,7 @@ export default function CheckoutPage() {
       const response = await fetch("/api/orders", {
         method:"POST", headers:{"Content-Type":"application/json"},
         body:JSON.stringify({ name:form.name, email:form.email, phone:form.phone, city:form.city,
-          address:form.address, postalCode:form.postalCode, countryCode:form.countryCode, notes:form.notes,
+          address:form.address, postalCode:form.postalCode, countryCode:form.countryCode, notes:form.notes, discountCode,
           items:cart.map((item)=>({productId:item.productId,quantity:item.quantity})) }),
       });
       const data = await response.json();
@@ -90,11 +91,13 @@ export default function CheckoutPage() {
       const itemLines = savedItems.map((item: { product_name: string; quantity: number; line_total: number | string }) =>
         `• ${item.product_name} × ${item.quantity} — ${currency(Number(item.line_total))}`).join("\n");
       const hasQuote = order.shipping_status === "quoted";
+      const discountLine = Number(order.discount_total) > 0 ? `Discount (${discountCode}): -${currency(Number(order.discount_total))}` : "";
       const message = [
         es ? "Hola Beulahairs, he realizado un pedido y necesito instrucciones para completar el pago." : "Hello Beulahairs, I have placed an order and need instructions to complete payment.",
         `Order: ${number}`, `Name: ${form.name}`, `Email: ${form.email}`, `Phone: ${form.phone}`,
         `Delivery: ${form.address}, ${form.city}, ${form.postalCode}, ${countryName}`,
         `Items:\n${itemLines}`, `Products subtotal: ${currency(Number(order.subtotal))}`,
+        discountLine,
         hasQuote ? `${order.shipping_provider || "Carrier"} delivery (${order.shipping_service || "Standard"}): ${currency(Number(order.shipping_amount))}` : "Delivery charge: carrier quote pending; please confirm shipping cost before payment.",
         `Order total: ${currency(Number(order.total))}`,
         form.notes ? `Notes: ${form.notes}` : "",
@@ -131,6 +134,7 @@ export default function CheckoutPage() {
           </div>
           <div><label className="mb-2 block text-xs">{t.address}</label><textarea required minLength={5} maxLength={500} autoComplete="street-address" rows={3} value={form.address} onChange={e=>setForm({...form,address:e.target.value})} className="w-full border border-[#dbe3d8] bg-[#fdfbf8] p-4" /></div>
           <div><label className="mb-2 block text-xs">{t.notes}</label><textarea maxLength={2000} rows={3} value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})} className="w-full border border-[#dbe3d8] bg-[#fdfbf8] p-4" /></div>
+          <div><label className="mb-2 block text-xs">{es?"Código de descuento":"Discount code"}</label><input value={discountCode} onChange={e=>setDiscountCode(e.target.value.toUpperCase().slice(0,40))} maxLength={40} autoComplete="off" placeholder={es?"Introduce tu código":"Enter your promotion code"} className="w-full border border-[#dbe3d8] bg-[#fdfbf8] p-4 uppercase" /><p className="mt-2 text-xs text-[#69766c]">{es?"El código se validará al realizar el pedido.":"Your code is validated securely when you place the order."}</p></div>
           <div className="bg-[#f3f6ef] p-5">
             <div className="flex flex-wrap items-center justify-between gap-3"><p className="font-serif text-xl text-[#405346]">{es?"Subtotal":"Products subtotal"}: {currency(subtotal)}</p><button type="button" onClick={requestQuote} disabled={quoting||busy||!form.city||!form.postalCode} className="border border-[#8CC63E] px-4 py-3 text-[10px] tracking-widest text-[#8CC63E] disabled:opacity-50">{quoting?(es?"CONSULTANDO TRANSPORTE…":"CHECKING CARRIERS…"):t.quote}</button></div>
             {quote ? <div className="mt-4 border-t border-[#e5d9ce] pt-4 text-sm"><p className="font-semibold text-[#8CC63E]">{quote.provider} · {quote.service}</p><p className="mt-1 text-lg font-semibold text-[#405346]">{currency(quote.amount)}</p>{quote.deliveryDate&&<p className="mt-1 text-xs text-[#69766c]">{es?"Entrega estimada":"Estimated delivery"}: {new Date(quote.deliveryDate).toLocaleDateString(es?"es-ES":"en-IE")}</p>}</div> : <p className="mt-3 text-xs leading-6 text-[#69766c]">{quoteMessage||t.quotePending}</p>}

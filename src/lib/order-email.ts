@@ -16,6 +16,9 @@ type OrderNotification = {
   deliveryAddress: string;
   country: string;
   total: string | number;
+  subtotal?: string | number;
+  discountTotal?: string | number;
+  discountCode?: string | null;
   currency: string;
   paymentStatus: string;
   createdAt: string | Date;
@@ -69,6 +72,8 @@ export async function sendOrderNotification(order: OrderNotification) {
           <thead><tr style="text-align:left;background:#F7F6EF"><th style="padding:10px">Product</th><th style="padding:10px;text-align:center">Qty</th><th style="padding:10px;text-align:right">Total</th></tr></thead>
           <tbody>${itemRows}</tbody>
         </table>
+        <p style="text-align:right">Products subtotal: ${money(order.subtotal ?? order.total)}</p>
+        ${Number(order.discountTotal || 0) > 0 ? `<p style="text-align:right;color:#365B35">Discount${order.discountCode ? ` (${escapeHtml(order.discountCode)})` : ""}: −${money(order.discountTotal || 0)}</p>` : ""}
         <p style="text-align:right;font-size:20px;font-weight:bold;color:#365B35">Order total: ${money(order.total)}</p>
         <p style="padding:14px;background:#F1F5EC;border:1px solid #DCE7D8"><strong>Payment status:</strong> ${escapeHtml(order.paymentStatus)}. This order email does not confirm that payment has been received.</p>
         <p style="margin-top:26px"><a href="${adminUrl}" style="display:inline-block;background:#365B35;color:#fff;text-decoration:none;padding:13px 20px;border-radius:5px">Open admin dashboard</a></p>
@@ -83,6 +88,8 @@ export async function sendOrderNotification(order: OrderNotification) {
     `Phone: ${order.customerPhone}`,
     `Delivery: ${order.deliveryAddress}, ${order.country}`,
     ...order.items.map(item => `${item.product_name} x ${item.quantity}: ${money(item.line_total)}`),
+    `Products subtotal: ${money(order.subtotal ?? order.total)}`,
+    ...(Number(order.discountTotal || 0) > 0 ? [`Discount${order.discountCode ? ` (${order.discountCode})` : ""}: -${money(order.discountTotal || 0)}`] : []),
     `Total: ${money(order.total)}`,
     `Payment status: ${order.paymentStatus} (not proof of payment)`,
     `Admin dashboard: ${adminUrl}`,
