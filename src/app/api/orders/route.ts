@@ -181,6 +181,7 @@ export async function POST(request: NextRequest) {
           LEAST(totals.subtotal, ROUND(CASE WHEN discount_type = 'percentage'
             THEN totals.subtotal * discount_value / 100 ELSE discount_value END, 2))::numeric AS amount
         FROM discount_locked CROSS JOIN cart_totals totals
+        WHERE LEAST(totals.subtotal, ROUND(CASE WHEN discount_type = 'percentage' THEN totals.subtotal * discount_value / 100 ELSE discount_value END, 2)) > 0
       ),
       stock_updated AS (
         UPDATE products p
@@ -244,7 +245,7 @@ export async function POST(request: NextRequest) {
     `;
 
     if (!result.length) {
-      return NextResponse.json({ error: "One or more items are unavailable or no longer have enough stock. Please refresh your cart." }, { status: 409 });
+      return NextResponse.json({ error: discountCode ? "The discount code is no longer available or your cart stock changed. Please review the code and try again." : "One or more items are unavailable or no longer have enough stock. Please refresh your cart." }, { status: 409 });
     }
 
     const createdOrder = result[0];
