@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title,
     description,
-    keywords: [product.seo_focus_keyword, ...keywords].filter(Boolean),
+    keywords: [product.seo_focus_keyword, ...keywords].filter((value): value is string => typeof value === "string" && value.length > 0),
     alternates: { canonical: `https://beulahair.com/products/${product.slug}` },
     openGraph: {
       type: "website",
