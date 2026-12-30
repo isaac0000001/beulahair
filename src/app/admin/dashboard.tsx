@@ -405,7 +405,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
                 </div>
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                   <div className="rounded-lg bg-gray-50 p-3"><p className="text-xs text-gray-500">Orders</p><p className="text-xl font-semibold">{customerHistory.summary.order_count}</p></div>
-                  <div className="rounded-lg bg-gray-50 p-3"><p className="text-xs text-gray-500">Paid total</p><p className="text-xl font-semibold">€{Number(customerHistory.summary.paid_total || 0).toFixed(2)}</p></div>
+                  <div className="rounded-lg bg-gray-50 p-3"><p className="text-xs text-gray-500">Paid total</p><p className="text-xl font-semibold">€{Number(customerHistory.summary.paid_total_eur || 0).toFixed(2)}</p></div>
                   <div className="rounded-lg bg-gray-50 p-3"><p className="text-xs text-gray-500">Appointments</p><p className="text-xl font-semibold">{customerHistory.appointments.length}</p></div>
                   <div className="rounded-lg bg-gray-50 p-3"><p className="text-xs text-gray-500">Messages</p><p className="text-xl font-semibold">{customerHistory.messages.length}</p></div>
                 </div>
