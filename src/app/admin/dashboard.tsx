@@ -7,6 +7,8 @@ import { Eye, EyeOff } from "lucide-react";
 type Product = {
   id: string; slug: string; name_en: string; name_es: string;
   description_en: string; description_es: string; category: string;
+  seo_title: string | null; seo_description: string | null; seo_focus_keyword: string | null;
+  seo_keywords: string; seo_image_alt: string | null; seo_description_en: string | null;
   price_eur: string | number;
   stock_quantity: number; image_url: string | null; package_weight_kg: number | string | null;
   package_length_cm: number | null; package_width_cm: number | null; package_height_cm: number | null;
@@ -15,6 +17,7 @@ type Product = {
 type Row = Record<string, any>;
 const blank = {
   nameEn: "", nameEs: "", descriptionEn: "", descriptionEs: "",
+  seoTitle: "", seoDescription: "", seoFocusKeyword: "", seoKeywords: "", seoImageAlt: "", seoDescriptionEn: "",
   category: "wigs", priceEUR: "", stock: "0", imageUrl: "",
   packageWeightKg: "", packageLengthCm: "", packageWidthCm: "", packageHeightCm: "",
   isActive: true, isFeatured: false,
@@ -37,6 +40,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
   const [loading, setLoading] = useState(true);
   const [discountForm, setDiscountForm] = useState({ code: "", type: "percentage", value: "", currency: "EUR", descriptionEn: "", descriptionEs: "" });
   const [translating, setTranslating] = useState(false);
+  const [generatingSeo, setGeneratingSeo] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [admins, setAdmins] = useState<Row[]>([]);
   const [adminForm, setAdminForm] = useState({ fullName: "", email: "", password: "" });
@@ -132,6 +136,9 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
     setForm({
       nameEn: product.name_en, nameEs: product.name_es,
       descriptionEn: product.description_en || "", descriptionEs: product.description_es || "",
+      seoTitle: product.seo_title || "", seoDescription: product.seo_description || "",
+      seoFocusKeyword: product.seo_focus_keyword || "", seoKeywords: product.seo_keywords || "",
+      seoImageAlt: product.seo_image_alt || "", seoDescriptionEn: product.seo_description_en || "",
       category: product.category, priceEUR: String(product.price_eur),
       stock: String(product.stock_quantity),
       imageUrl: product.image_url || "", isActive: product.is_active, isFeatured: product.is_featured,
@@ -164,6 +171,32 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Translation failed. Please try again.");
     } finally { setTranslating(false); }
+  }
+
+  async function generateSeoContent() {
+    if (!form.nameEn.trim()) { setNotice("Enter the English product name before generating SEO suggestions."); return; }
+    setGeneratingSeo(true); setNotice("");
+    try {
+      const response = await fetch("/api/admin/seo-assist", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nameEn: form.nameEn, descriptionEn: form.descriptionEn, category: form.category, imageAlt: form.seoImageAlt }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "AI SEO assistance is temporarily unavailable.");
+      setForm(current => ({
+        ...current,
+        descriptionEn: data.descriptionEn || current.descriptionEn,
+        seoTitle: data.seoTitle || current.seoTitle,
+        seoDescription: data.seoDescription || current.seoDescription,
+        seoFocusKeyword: data.seoFocusKeyword || current.seoFocusKeyword,
+        seoKeywords: Array.isArray(data.seoKeywords) ? data.seoKeywords.join(", ") : (data.seoKeywords || current.seoKeywords),
+        seoImageAlt: data.seoImageAlt || current.seoImageAlt,
+        seoDescriptionEn: data.seoDescriptionEn || data.seoDescription || current.seoDescriptionEn,
+      }));
+      setNotice("SEO suggestions generated. Review and edit them before saving the product.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "AI SEO assistance is temporarily unavailable.");
+    } finally { setGeneratingSeo(false); }
   }
 
   async function translateOnBlur(field: "name" | "description") {
@@ -317,6 +350,20 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
                 </label><div className="flex flex-wrap items-center justify-between gap-2"><label className="block text-sm font-semibold">Product name in Spanish</label><button type="button" disabled={translating} onClick={translateProductFields} className="rounded-lg border border-[#C6A15B] px-3 py-2 text-xs font-semibold text-[#542536] disabled:opacity-50">{translating ? "Translating…" : "Translate English to Spanish"}</button></div><input required aria-label="Product name in Spanish" placeholder="Nombre del producto en español" value={form.nameEs} onChange={e => setForm({...form,nameEs:e.target.value})} className="w-full rounded-lg border p-3" />
                 <label className="block text-sm font-semibold">Description in English<textarea aria-label="Description in English" placeholder="Describe the product in English" value={form.descriptionEn} onChange={e => setForm({...form,descriptionEn:e.target.value})} onBlur={() => void translateOnBlur("description")} className="w-full rounded-lg border p-3" rows={3} />
                 </label><div className="flex flex-wrap items-center justify-between gap-2"><label className="block text-sm font-semibold">Description in Spanish</label><button type="button" disabled={translating} onClick={translateProductFields} className="rounded-lg border border-[#C6A15B] px-3 py-2 text-xs font-semibold text-[#542536] disabled:opacity-50">{translating ? "Translating…" : "Fill Spanish translation"}</button></div><textarea aria-label="Description in Spanish" placeholder="Describe el producto en español" value={form.descriptionEs} onChange={e => setForm({...form,descriptionEs:e.target.value})} className="w-full rounded-lg border p-3" rows={3} />
+                <section className="space-y-3 rounded-xl border border-[#D8E9B6] bg-[#F8FBF2] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div><h3 className="font-semibold text-[#30451F]">AI SEO assistant</h3><p className="text-xs text-gray-600">Generate editable search-friendly copy. Review every suggestion before saving.</p></div>
+                    <button type="button" disabled={generatingSeo || !form.nameEn.trim()} onClick={() => void generateSeoContent()} className="rounded-lg bg-[#526F31] px-4 py-3 text-xs font-semibold text-white disabled:opacity-50">{generatingSeo ? "GENERATING…" : "GENERATE SEO SUGGESTIONS"}</button>
+                  </div>
+                  <label className="block text-sm font-semibold">SEO page title<input maxLength={180} value={form.seoTitle} onChange={e=>setForm({...form,seoTitle:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Search-friendly product title" /></label>
+                  <label className="block text-sm font-semibold">Meta description<textarea maxLength={160} rows={2} value={form.seoDescription} onChange={e=>setForm({...form,seoDescription:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="A concise search result description (up to 160 characters)" /></label>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="block text-sm font-semibold">Focus keyword<input maxLength={160} value={form.seoFocusKeyword} onChange={e=>setForm({...form,seoFocusKeyword:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
+                    <label className="block text-sm font-semibold">Related keywords<input maxLength={1000} value={form.seoKeywords} onChange={e=>setForm({...form,seoKeywords:e.target.value})} className="mt-1 w-full rounded-lg border p-3" placeholder="Comma-separated keywords" /></label>
+                  </div>
+                  <label className="block text-sm font-semibold">Product image alt text<input maxLength={180} value={form.seoImageAlt} onChange={e=>setForm({...form,seoImageAlt:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
+                  <label className="block text-sm font-semibold">English SEO description<textarea maxLength={160} rows={2} value={form.seoDescriptionEn} onChange={e=>setForm({...form,seoDescriptionEn:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
+                </section>
                 <label className="block text-sm font-semibold">Product category<select aria-label="Product category" value={form.category} onChange={e => setForm({...form,category:e.target.value})} className="w-full rounded-lg border bg-white p-3">
                   <option value="wigs">Wigs</option><option value="human-hair">Human hair</option><option value="extensions">Extensions</option><option value="hair-care">Hair care</option><option value="accessories">Accessories</option>
                 </select>

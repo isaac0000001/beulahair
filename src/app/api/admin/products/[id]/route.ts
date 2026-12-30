@@ -21,8 +21,14 @@ export async function PATCH(request: NextRequest, context: Context) {
     const priceEUR = Number(body.priceEUR);
     const stock = Number(body.stock);
     const imageUrl = typeof body.imageUrl === "string" ? body.imageUrl.trim() : "";
-    const descriptionEn = typeof body.descriptionEn === "string" ? body.descriptionEn.trim() : "";
-    const descriptionEs = typeof body.descriptionEs === "string" ? body.descriptionEs.trim() : "";
+    const descriptionEn = typeof body.descriptionEn === "string" ? body.descriptionEn.trim().slice(0, 4500) : "";
+    const descriptionEs = typeof body.descriptionEs === "string" ? body.descriptionEs.trim().slice(0, 4500) : "";
+    const seoTitle = typeof body.seoTitle === "string" ? body.seoTitle.trim().slice(0, 180) : "";
+    const seoDescription = typeof body.seoDescription === "string" ? body.seoDescription.trim().slice(0, 160) : "";
+    const seoFocusKeyword = typeof body.seoFocusKeyword === "string" ? body.seoFocusKeyword.trim().slice(0, 160) : "";
+    const seoKeywords = typeof body.seoKeywords === "string" ? body.seoKeywords.trim().slice(0, 1000) : "";
+    const seoImageAlt = typeof body.seoImageAlt === "string" ? body.seoImageAlt.trim().slice(0, 180) : "";
+    const seoDescriptionEn = typeof body.seoDescriptionEn === "string" ? body.seoDescriptionEn.trim().slice(0, 160) : "";
     const packageWeightKg = body.packageWeightKg === "" || body.packageWeightKg == null ? null : Number(body.packageWeightKg);
     const packageLengthCm = body.packageLengthCm === "" || body.packageLengthCm == null ? null : Number(body.packageLengthCm);
     const packageWidthCm = body.packageWidthCm === "" || body.packageWidthCm == null ? null : Number(body.packageWidthCm);
@@ -49,14 +55,17 @@ export async function PATCH(request: NextRequest, context: Context) {
         stock_quantity = ${stock}, image_url = ${imageUrl || null},
         package_weight_kg = ${packageWeightKg}, package_length_cm = ${packageLengthCm},
         package_width_cm = ${packageWidthCm}, package_height_cm = ${packageHeightCm},
-        is_active = ${body.isActive !== false}, is_featured = ${body.isFeatured === true}
+        is_active = ${body.isActive !== false}, is_featured = ${body.isFeatured === true},
+        seo_title = ${seoTitle || null}, seo_description = ${seoDescription || null},
+        seo_focus_keyword = ${seoFocusKeyword || null}, seo_keywords = ${seoKeywords},
+        seo_image_alt = ${seoImageAlt || null}, seo_description_en = ${seoDescriptionEn || null}
       WHERE id = ${id}::uuid RETURNING *
     `;
     if (!rows.length) return NextResponse.json({ error: "Product not found." }, { status: 404 });
     await sql`
       INSERT INTO audit_logs (actor_admin_id, action, entity_type, entity_id, details)
       VALUES (${admin.id}::uuid, 'product_updated', 'product', ${id}::uuid,
-        jsonb_build_object('name_en', ${nameEn}))
+        jsonb_build_object('name_en', ${nameEn}, 'seo_updated', TRUE))
     `;
     return NextResponse.json({ ok: true, product: rows[0] });
   } catch {
@@ -68,7 +77,7 @@ export async function DELETE(_request: NextRequest, context: Context) {
   const admin = await getCurrentAdmin();
   if (!admin) return NextResponse.json({ error: "Administrator sign-in required." }, { status: 401 });
   const { id } = await context.params;
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{12}$/i.test(id)) {
     return NextResponse.json({ error: "Invalid product." }, { status: 400 });
   }
   try {
