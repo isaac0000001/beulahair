@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getDb } from "@/lib/db";
-
-const siteUrl = "https://beulahair.com";
+import { siteUrl } from "@/lib/site-url";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const publicPages = [

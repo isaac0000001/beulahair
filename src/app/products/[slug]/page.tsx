@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import SiteHeader from "@/components/site-header";
 import ProductDetails from "@/components/product-details";
 import { getDb } from "@/lib/db";
+import { siteUrl } from "@/lib/site-url";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,16 +31,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description = product.seo_description || product.seo_description_en || product.description_en.slice(0, 160);
   const image = typeof product.image_url === "string" && product.image_url.startsWith("https://") ? product.image_url : undefined;
   const keywords = typeof product.seo_keywords === "string" ? product.seo_keywords.split(",").map((value: string) => value.trim()).filter(Boolean) : [];
+  const productUrl = `${siteUrl}/products/${product.slug}`;
   return {
     title,
     description,
     keywords: [product.seo_focus_keyword, ...keywords].filter((value): value is string => typeof value === "string" && value.length > 0),
-    alternates: { canonical: `https://beulahair.com/products/${product.slug}` },
+    alternates: { canonical: productUrl },
     openGraph: {
       type: "website",
       title,
       description,
       siteName: "Beulahairs",
+      url: productUrl,
       ...(image ? { images: [{ url: image, alt: product.seo_image_alt || product.name_en }] } : {}),
     },
     twitter: { card: image ? "summary_large_image" : "summary", title, description, ...(image ? { images: [image] } : {}) },
@@ -50,6 +53,7 @@ export default async function ProductPage({ params }: PageProps) {
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) notFound();
+  const productUrl = `${siteUrl}/products/${product.slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -60,7 +64,7 @@ export default async function ProductPage({ params }: PageProps) {
     ...(typeof product.image_url === "string" && product.image_url.startsWith("https://") ? { image: [product.image_url] } : {}),
     offers: {
       "@type": "Offer",
-      url: `https://beulahair.com/products/${product.slug}`,
+      url: productUrl,
       priceCurrency: "EUR",
       price: Number(product.price_eur).toFixed(2),
       availability: Number(product.stock_quantity) > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
