@@ -1,26 +1,24 @@
-/* Beulahairs premium lemon-green identity — Phase 1 visual foundation.
-   Lemon green is the signature accent; ivory and warm neutrals keep the
-   storefront editorial, calm and premium rather than neon-heavy. */
+/* Beulahairs approved botanical-green identity — authoritative discovery 30 Dec 2026. */
 :root {
-  --bh-lemon: #d7ef72;
-  --bh-lemon-soft: #edf5c9;
-  --bh-olive: #435331;
-  --bh-olive-deep: #29351f;
-  --bh-ivory: #fbfaf5;
-  --bh-champagne: #d8c5a7;
-  --bh-rose: #c99b91;
-  --bh-border: rgba(67, 83, 49, .16);
-  --bh-shadow: 0 18px 48px rgba(48, 61, 34, .10);
+  --bh-botanical: #8CC63E;
+  --bh-sage: #EEF3E8;
+  --bh-olive: #58664B;
+  --bh-olive-deep: #3F4938;
+  --bh-ivory: #FBFAF5;
+  --bh-blush: #E8CFCB;
+  --bh-rose: #D9B7B2;
+  --bh-border: rgba(88, 102, 75, .18);
+  --bh-shadow: 0 18px 48px rgba(63, 73, 56, .10);
 }
 html { background: var(--bh-ivory); }
 body { background: var(--bh-ivory); color: var(--bh-olive-deep); }
-::selection { background: var(--bh-lemon); color: var(--bh-olive-deep); }
+::selection { background: var(--bh-botanical); color: var(--bh-olive-deep); }
 :focus-visible { outline: 2px solid var(--bh-olive); outline-offset: 4px; }
 
 /* Brand bar and navigation */
 .announcement-bar {
-  background: var(--bh-olive-deep);
-  color: var(--bh-lemon);
+  background: var(--bh-sage);
+  color: var(--bh-olive-deep);
   letter-spacing: .24em;
 }
 .site-header {
@@ -36,13 +34,13 @@ body { background: var(--bh-ivory); color: var(--bh-olive-deep); }
 .main-nav a { color: var(--bh-olive); text-shadow: none; }
 .main-nav a:hover, .main-nav a:focus-visible {
   color: var(--bh-olive-deep);
-  background: var(--bh-lemon-soft);
+  background: var(--bh-sage);
   border-color: rgba(67, 83, 49, .14);
   box-shadow: none;
 }
 .language-switch {
   color: var(--bh-olive-deep);
-  background: var(--bh-lemon-soft);
+  background: var(--bh-sage);
   border: 1px solid var(--bh-border);
   border-radius: 2px;
   box-shadow: none;
@@ -64,7 +62,7 @@ body { background: var(--bh-ivory); color: var(--bh-olive-deep); }
 .hero-art-orb { border-color: rgba(255,255,255,.9); }
 .hero-art-orb:before { color: rgba(67,83,49,.66); }
 .button-light, .button-dark {
-  background: var(--bh-lemon);
+  background: var(--bh-botanical);
   color: var(--bh-olive-deep);
   border: 1px solid rgba(67,83,49,.2);
 }
@@ -73,30 +71,30 @@ body { background: var(--bh-ivory); color: var(--bh-olive-deep); }
   border: 1px solid rgba(67,83,49,.42);
   background: rgba(251,250,245,.48);
 }
-.button-light:hover, .button-dark:hover { background: #c9e65a; }
+.button-light:hover, .button-dark:hover { background: #7FB735; }
 .trust-strip { color: var(--bh-olive); border-color: var(--bh-border); }
 .section-heading h2, .story-copy h2, .salon-section h2, .contact-section h2,
 .collection-caption h3 { color: var(--bh-olive-deep); }
 .section-heading > p:last-child, .story-copy > p:not(.eyebrow),
 .salon-section > p:not(.eyebrow), .contact-section > p:not(.eyebrow) { color: #686d5b; }
-.collection-image { background: var(--bh-lemon-soft); }
+.collection-image { background: var(--bh-sage); }
 .collection-arrow { color: var(--bh-olive-deep); }
-.collection-card:hover .collection-arrow { background: var(--bh-lemon); color: var(--bh-olive-deep); }
+.collection-card:hover .collection-arrow { background: var(--bh-botanical); color: var(--bh-olive-deep); }
 .collection-caption { border-color: var(--bh-border); }
 .collection-caption span { color: #817864; }
-.story-section { background: #f0f0e7; }
-.story-photo:after { background: linear-gradient(135deg, rgba(215,239,114,.12), transparent 55%, rgba(67,83,49,.08)); }
-.salon-section { background: var(--bh-lemon-soft); color: var(--bh-olive-deep); }
+.story-section { background: #F3F1EA; }
+.story-photo:after { background: linear-gradient(135deg, rgba(140,198,62,.12), transparent 55%, rgba(67,83,49,.08)); }
+.salon-section { background: var(--bh-sage); color: var(--bh-olive-deep); }
 .salon-section h2 { color: var(--bh-olive-deep); }
 .salon-section > p:not(.eyebrow) { color: #5f684d; }
-.text-link { color: var(--bh-olive-deep); border-color: var(--bh-champagne); }
+.text-link { color: var(--bh-olive-deep); border-color: var(--bh-blush); }
 .site-footer { background: var(--bh-olive-deep); color: var(--bh-ivory); }
-.site-footer > p { color: var(--bh-lemon); }
+.site-footer > p { color: var(--bh-botanical); }
 .site-footer small { color: rgba(251,250,245,.72); }
 .footer-links a { color: rgba(251,250,245,.9); }
-.footer-links a:hover { color: var(--bh-lemon); }
-.ready-ribbon { background: var(--bh-lemon); color: var(--bh-olive-deep); }
-.newsletter-section { background: #f2f0e8; }
+.footer-links a:hover { color: var(--bh-botanical); }
+.ready-ribbon { background: var(--bh-botanical); color: var(--bh-olive-deep); }
+.newsletter-section { background: #F4F2EC; }
 
 /* Consistent form controls and customer-facing surfaces */
 input, select, textarea {
@@ -107,13 +105,70 @@ input, select, textarea {
 }
 input:focus, select:focus, textarea:focus {
   border-color: var(--bh-olive);
-  outline: 2px solid rgba(215,239,114,.55);
+  outline: 2px solid rgba(140,198,62,.30);
   outline-offset: 1px;
 }
 button:disabled { cursor: not-allowed; }
 @media (max-width: 900px) {
-  .main-nav a { background: rgba(237,245,201,.45); border-color: var(--bh-border); }
+  .main-nav a { background: rgba(238,243,232,.65); border-color: var(--bh-border); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+
+/* Accessible, consistent colour treatment for legacy customer-facing routes. */
+html, body { background: var(--bh-ivory); color: var(--bh-olive-deep); }
+main { background-color: var(--bh-ivory) !important; color: var(--bh-olive-deep); }
+.site-header { background: rgba(251,250,245,.96); border-color: var(--bh-border); }
+.announcement-bar { background: var(--bh-sage); color: var(--bh-olive-deep); }
+.site-footer, footer { background: var(--bh-sage); color: var(--bh-olive-deep); }
+.site-footer > p, .site-footer small, .footer-links a, footer small { color: var(--bh-olive); }
+.site-footer .footer-links a:hover, .footer-links a:hover { color: var(--bh-botanical); }
+.button-light, .button-dark, .button-outline-light,
+button[class*="bg-[#527b35]"], a[class*="bg-[#527b35]"] {
+  background-color: var(--bh-botanical);
+  color: #24301F;
+  border-color: rgba(88,102,75,.24);
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--bh-botanical);
+  outline-color: rgba(140,198,62,.35);
+}
+::selection { background: var(--bh-botanical); color: #24301F; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+
+/* Map legacy hard-coded Tailwind palette utilities onto the approved identity.
+   This keeps older routes (cart, checkout, account and editorial pages) aligned
+   while they are progressively migrated to semantic design tokens. */
+[class*="bg-[#faf7f2]"],
+[class*="bg-[#fbfaf5]"],
+[class*="bg-[#fdfbf8]"],
+[class*="bg-[#f4f2ec]"] {
+  background-color: var(--bh-ivory) !important;
+}
+[class*="bg-[#512333]"],
+[class*="bg-[#527b35]"] {
+  background-color: var(--bh-botanical) !important;
+  color: #24301F !important;
+  border-color: rgba(88,102,75,.24) !important;
+}
+[class*="bg-[#351722]"] {
+  background-color: var(--bh-sage) !important;
+  color: var(--bh-olive-deep) !important;
+}
+[class*="text-[#512333]"],
+[class*="text-[#351722]"] { color: var(--bh-olive-deep) !important; }
+[class*="text-[#b99a6a]"],
+[class*="text-[#756963]"],
+[class*="text-[#686d5b]"] { color: var(--bh-olive) !important; }
+[class*="text-[#527b35]"] { color: #547D2D !important; }
+[class*="border-[#ded3ca]"],
+[class*="border-[#eee6df]"] { border-color: var(--bh-border) !important; }
+footer[class*="bg-[#351722]"] *,
+footer[class*="bg-[#351722]"] a { color: var(--bh-olive-deep) !important; }
+[class*="bg-[#512333]"][class*="text-white"],
+[class*="bg-[#527b35]"][class*="text-white"] { color: #24301F !important; }
