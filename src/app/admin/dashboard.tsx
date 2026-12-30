@@ -27,6 +27,8 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
   const [orders, setOrders] = useState<Row[]>([]);
   const [appointments, setAppointments] = useState<Row[]>([]);
   const [customers, setCustomers] = useState<Row[]>([]);
+  const [customerHistory, setCustomerHistory] = useState<Row | null>(null);
+  const [loadingCustomerHistory, setLoadingCustomerHistory] = useState(false);
   const [discounts, setDiscounts] = useState<Row[]>([]);
   const [messages, setMessages] = useState<Row[]>([]);
   const [form, setForm] = useState(blank);
@@ -76,6 +78,22 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
     }
   }
 
+
+  async function viewCustomerHistory(customer: Row) {
+    setLoadingCustomerHistory(true);
+    setCustomerHistory(null);
+    setNotice("");
+    try {
+      const response = await fetch(`/api/admin/customers/${encodeURIComponent(String(customer.id))}`, { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load customer history.");
+      setCustomerHistory(data);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not load customer history.");
+    } finally {
+      setLoadingCustomerHistory(false);
+    }
+  }
 
   async function loadAll() {
     setLoading(true);
@@ -328,7 +346,26 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
             </section>}
             {tab === "Orders" && <section className="space-y-3">{orders.map(o => <article key={o.id} className="rounded-xl border bg-white p-5"><div className="flex flex-wrap justify-between gap-3"><div><h2 className="font-semibold">{o.order_number}</h2><p className="text-sm text-gray-600">{o.customer_name} · {o.customer_email} · {o.country}</p><p className="mt-1 text-sm font-semibold">{o.currency} {Number(o.total).toLocaleString()}</p><p className="mt-2 text-xs text-gray-500">{(o.items || []).map((i: Row) => `${i.productName} × ${i.quantity}`).join(" · ")}</p><p className="mt-2 text-xs text-gray-600">Delivery: {o.shipping_status === "quoted" ? `DHL ${o.shipping_service || ""} · €${Number(o.shipping_amount).toFixed(2)}` : "DHL quote pending — confirm on WhatsApp"} · {o.delivery_city || o.country} {o.delivery_postal_code || ""}</p></div><div className="flex flex-wrap gap-2"><select aria-label="Order status" defaultValue={o.status} onChange={e => updateStatus("/api/admin/orders",o.id,{status:e.target.value,paymentStatus:o.payment_status})} className="rounded-lg border p-2 text-sm">{["pending","confirmed","processing","shipped","completed","cancelled"].map(s=><option key={s}>{s}</option>)}</select><select aria-label="Payment status" defaultValue={o.payment_status} onChange={e => updateStatus("/api/admin/orders",o.id,{status:o.status,paymentStatus:e.target.value})} className="rounded-lg border p-2 text-sm">{["not_paid","payment_arranged","paid","refunded"].map(s=><option key={s}>{s}</option>)}</select></div></div></article>)}{!orders.length && <p className="rounded-xl bg-white p-6">No orders yet.</p>}</section>}
             {tab === "Appointments" && <section className="space-y-3">{appointments.map(a=><article key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-5"><div><h2 className="font-semibold">{a.customer_name} · {a.service}</h2><p className="text-sm text-gray-600">{a.customer_email} · {a.customer_phone} · {a.country}</p><p className="text-sm">{new Date(a.appointment_at).toLocaleString()} ({a.timezone})</p></div><select aria-label="Appointment status" defaultValue={a.status} onChange={e=>updateStatus("/api/admin/appointments",a.id,{status:e.target.value})} className="rounded-lg border p-2 text-sm">{["pending","confirmed","completed","cancelled","no_show"].map(s=><option key={s}>{s}</option>)}</select></article>)}{!appointments.length && <p className="rounded-xl bg-white p-6">No appointments yet.</p>}</section>}
-            {tab === "Customers" && <section className="space-y-3">{customers.map(c=><article key={c.id} className="rounded-xl border bg-white p-4"><p className="font-semibold">{c.full_name}</p><p className="text-sm text-gray-600">{c.email} · {c.phone || "No phone"} · {c.country || "Country not set"}</p><p className="text-xs text-gray-500">Status: {c.status} · Email: {c.email_verified_at ? "Verified" : "Not verified"}</p></article>)}{!customers.length && <p className="rounded-xl bg-white p-6">No customers yet.</p>}</section>}
+            {tab === "Customers" && <section className="space-y-4">
+              {loadingCustomerHistory && <p role="status" className="rounded-xl bg-white p-4 text-sm">Loading customer history…</p>}
+              {customerHistory && <article className="space-y-4 rounded-xl border bg-white p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div><p className="text-xs uppercase tracking-widest text-gray-500">Customer profile</p><h2 className="mt-1 text-xl font-semibold">{customerHistory.customer.full_name}</h2><p className="text-sm text-gray-600">{customerHistory.customer.email} · {customerHistory.customer.phone || "No phone"} · {customerHistory.customer.country || "Country not set"}</p><p className="mt-1 text-xs text-gray-500">Preferred language: {customerHistory.customer.preferred_language || "Not set"} · Customer since {new Date(customerHistory.customer.created_at).toLocaleDateString()}</p></div>
+                  <button type="button" onClick={() => setCustomerHistory(null)} className="rounded-lg border px-3 py-2 text-sm">Close history</button>
+                </div>
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                  <div className="rounded-lg bg-gray-50 p-3"><p className="text-xs text-gray-500">Orders</p><p className="text-xl font-semibold">{customerHistory.summary.order_count}</p></div>
+                  <div className="rounded-lg bg-gray-50 p-3"><p className="text-xs text-gray-500">Paid total</p><p className="text-xl font-semibold">€{Number(customerHistory.summary.paid_total || 0).toFixed(2)}</p></div>
+                  <div className="rounded-lg bg-gray-50 p-3"><p className="text-xs text-gray-500">Appointments</p><p className="text-xl font-semibold">{customerHistory.appointments.length}</p></div>
+                  <div className="rounded-lg bg-gray-50 p-3"><p className="text-xs text-gray-500">Messages</p><p className="text-xl font-semibold">{customerHistory.messages.length}</p></div>
+                </div>
+                <div><h3 className="font-semibold">Order history</h3>{customerHistory.orders.length ? customerHistory.orders.map((o: Row)=><div key={o.id} className="mt-2 rounded-lg border p-3 text-sm"><div className="flex flex-wrap justify-between gap-2"><strong>{o.order_number}</strong><span>{o.currency} {Number(o.total).toFixed(2)} · {o.status} · {o.payment_status}</span></div><p className="mt-1 text-xs text-gray-500">{new Date(o.created_at).toLocaleString()}</p><p className="mt-1 text-xs">{(o.items || []).map((i: Row)=>`${i.productName} × ${i.quantity}`).join(" · ")}</p></div>):<p className="mt-2 text-sm text-gray-500">No orders recorded.</p>}</div>
+                <div><h3 className="font-semibold">Appointments</h3>{customerHistory.appointments.length ? customerHistory.appointments.map((a: Row)=><div key={a.id} className="mt-2 rounded-lg border p-3 text-sm"><strong>{a.service}</strong> · {a.status}<p className="text-xs text-gray-500">{new Date(a.appointment_at).toLocaleString()} ({a.timezone})</p>{a.notes && <p className="mt-1 text-xs">{a.notes}</p>}</div>):<p className="mt-2 text-sm text-gray-500">No appointments recorded.</p>}</div>
+                <div><h3 className="font-semibold">Website enquiries</h3>{customerHistory.messages.length ? customerHistory.messages.map((m: Row)=><div key={m.id} className="mt-2 rounded-lg border p-3 text-sm"><div className="flex justify-between gap-2"><strong>{m.topic}</strong><span>{m.status}</span></div><p className="mt-1 whitespace-pre-wrap">{m.message}</p><p className="mt-1 text-xs text-gray-500">{new Date(m.created_at).toLocaleString()}</p></div>):<p className="mt-2 text-sm text-gray-500">No website enquiries recorded.</p>}</div>
+              </article>}
+              {customers.map(c=><article key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-4"><div><p className="font-semibold">{c.full_name}</p><p className="text-sm text-gray-600">{c.email} · {c.phone || "No phone"} · {c.country || "Country not set"}</p><p className="text-xs text-gray-500">Status: {c.status} · Email: {c.email_verified_at ? "Verified" : "Not verified"}</p></div><button type="button" onClick={() => void viewCustomerHistory(c)} className="rounded-lg border px-3 py-2 text-sm">View history</button></article>)}
+              {!customers.length && <p className="rounded-xl bg-white p-6">No customers yet.</p>}
+            </section>}
             {tab === "Discounts" && <section className="grid gap-6 lg:grid-cols-[360px_1fr]"><form onSubmit={createDiscount} className="space-y-3 rounded-xl border bg-white p-5"><h2 className="text-xl font-semibold">Create discount</h2><input required placeholder="Code" value={discountForm.code} onChange={e=>setDiscountForm({...discountForm,code:e.target.value})} className="w-full rounded-lg border p-3" /><select value={discountForm.type} onChange={e=>setDiscountForm({...discountForm,type:e.target.value})} className="w-full rounded-lg border p-3"><option value="percentage">Percentage</option><option value="fixed">Fixed amount</option></select><input required type="number" min="0.01" step="0.01" placeholder="Discount value" value={discountForm.value} onChange={e=>setDiscountForm({...discountForm,value:e.target.value})} className="w-full rounded-lg border p-3" /><input value="EUR" readOnly aria-label="Discount currency" className="w-full rounded-lg border bg-gray-50 p-3" /><input placeholder="Description English" value={discountForm.descriptionEn} onChange={e=>setDiscountForm({...discountForm,descriptionEn:e.target.value})} className="w-full rounded-lg border p-3" /><input placeholder="Description Spanish" value={discountForm.descriptionEs} onChange={e=>setDiscountForm({...discountForm,descriptionEs:e.target.value})} className="w-full rounded-lg border p-3" /><button className="w-full rounded-lg bg-[#542536] p-3 text-white">Create discount</button></form><div className="space-y-3">{discounts.map(d=><article key={d.id} className="rounded-xl border bg-white p-4"><p className="font-semibold">{d.code}</p><p className="text-sm text-gray-600">{d.discount_type} · {d.discount_value} {d.currency || "currency per market"} · {d.is_active ? "Active" : "Inactive"}</p></article>)}{!discounts.length && <p className="rounded-xl bg-white p-6">No discounts yet.</p>}</div></section>}
             {tab === "Administrators" && admin.role === "owner" && <section className="grid gap-6 lg:grid-cols-[minmax(280px,0.8fr)_1.2fr]">
               <form onSubmit={createAdministrator} className="space-y-4 rounded-xl border border-[#D8E9B6] bg-white p-5 shadow-sm">
