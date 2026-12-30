@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./beulahairs-brand.css";
 import CurtainTransition from "@/components/curtain-transition";
+import { siteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://beulahair.com"),
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Beulahairs | Luxury Hair & Beauty in Spain",
     template: "%s | Beulahairs"
