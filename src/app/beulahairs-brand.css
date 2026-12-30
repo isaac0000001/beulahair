@@ -157,9 +157,6 @@ input:focus, select:focus, textarea:focus { border-color: #718f2c !important; ou
 .shop-product-card button:hover, .featured-details button:hover { background: #d8f36a !important; color: #273719 !important; }
 .shop-product-card > div:first-child, .featured-photo { background: #edf6ce !important; }
 main .bg-white { background-color: #fbfdf2 !important; }
-main .text-\[\\#512333\\], main .text-\[\\#542536\\], main .text-\[\\#351722\\] { color: #34491e !important; }
-main .bg-\[\\#351722\\], main .bg-\[\\#512333\\], main .bg-\[\\#542536\\] { background-color: #d8f36a !important; color: #273719 !important; }
-main .border-\[\\#e8ded3\\], main .border-\[\\#ded3ca\\], main .border-\[\\#d9cec4\\] { border-color: rgba(62,84,37,.22) !important; }
 
 /* Elegant split-curtain transition, reduced-motion aware */
 .bh-curtain { position: fixed; inset: 0; z-index: 9999; display: grid; grid-template-columns: 1fr 1fr; pointer-events: none; }
@@ -177,7 +174,3 @@ main .border-\[\\#e8ded3\\], main .border-\[\\#ded3ca\\], main .border-\[\\#d9ce
 }
 
 /* Explicitly recolour legacy Tailwind utility surfaces used by inner pages. */
-main [class*="bg-[#faf7f2]"], main [class*="bg-[#FAF7F2]"], main [class*="bg-[#fdfbf8]"], main [class*="bg-[#f7f1eb]"] { background-color: #f7fbe9 !important; }
-main [class*="text-[#512333]"], main [class*="text-[#542536]"], main [class*="text-[#351722]"] { color: #34491e !important; }
-main [class*="text-[#756963]"] { color: #626d4e !important; }
-main [class*="border-[#e8ded3]"], main [class*="border-[#ded3ca]"], main [class*="border-[#d9cec4]"] { border-color: rgba(62,84,37,.22) !important; }
