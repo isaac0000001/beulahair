@@ -24,12 +24,14 @@ export async function POST(request: NextRequest) {
     const postalCode = typeof body.postalCode === "string" ? body.postalCode.trim().slice(0,24) : "";
     const city = typeof body.city === "string" ? body.city.trim() : "";
     const notes = typeof body.notes === "string" ? body.notes.trim().slice(0, 2000) : "";
+    const discountCode = typeof body.discountCode === "string" ? body.discountCode.trim().toUpperCase() : "";
     const items: unknown[] = Array.isArray(body.items) ? body.items : [];
 
     if (name.length < 2 || name.length > 160 ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
         phone.length < 6 || phone.length > 40 || !country ||
         city.length < 1 || city.length > 120 || address.length < 5 || address.length > 500 ||
+        discountCode.length > 40 || (discountCode !== "" && !/^[A-Z0-9_-]{3,40}$/.test(discountCode)) ||
         postalCode.length < 2 || items.length < 1 || items.length > 50) {
       return NextResponse.json({ error: "Please complete your contact and international delivery details and check your cart." }, { status: 400 });
     }
@@ -48,6 +50,12 @@ export async function POST(request: NextRequest) {
 
     const customer = await getCurrentCustomer();
     const sql = getDb();
+    if (discountCode) {
+      const eligible = await sql`SELECT id FROM discounts WHERE code = ${discountCode} AND is_active = TRUE
+        AND (starts_at IS NULL OR starts_at <= NOW()) AND (ends_at IS NULL OR ends_at > NOW())
+        AND (usage_limit IS NULL OR times_used < usage_limit) AND (currency IS NULL OR currency = 'EUR') LIMIT 1`;
+      if (!eligible.length) return NextResponse.json({ error: "This discount code is invalid, expired or no longer available." }, { status: 400 });
+    }
 
     // Release expired unpaid holds before checking availability.
     await sql`
@@ -152,18 +160,41 @@ export async function POST(request: NextRequest) {
       valid_products AS MATERIALIZED (
         SELECT * FROM locked_products WHERE stock_quantity >= quantity
       ),
+      cart_totals AS MATERIALIZED (
+        SELECT COALESCE(SUM(price_eur * quantity), 0)::numeric AS subtotal
+        FROM valid_products
+        WHERE (SELECT COUNT(*) FROM valid_products) = (SELECT COUNT(*) FROM requested)
+      ),
+      discount_locked AS MATERIALIZED (
+        SELECT id, code, discount_type, discount_value, usage_limit, times_used
+        FROM discounts
+        WHERE ${discountCode || null}::varchar IS NOT NULL AND code = ${discountCode || null}
+          AND is_active = TRUE
+          AND (starts_at IS NULL OR starts_at <= NOW())
+          AND (ends_at IS NULL OR ends_at > NOW())
+          AND (usage_limit IS NULL OR times_used < usage_limit)
+          AND (currency IS NULL OR currency = 'EUR')
+        FOR UPDATE
+      ),
+      discount_value AS MATERIALIZED (
+        SELECT id, code,
+          LEAST(totals.subtotal, ROUND(CASE WHEN discount_type = 'percentage'
+            THEN totals.subtotal * discount_value / 100 ELSE discount_value END, 2))::numeric AS amount
+        FROM discount_locked CROSS JOIN cart_totals totals
+      ),
       stock_updated AS (
         UPDATE products p
         SET stock_quantity = p.stock_quantity - v.quantity
         FROM valid_products v
         WHERE p.id = v.id
           AND (SELECT COUNT(*) FROM valid_products) = (SELECT COUNT(*) FROM requested)
+          AND (${discountCode || null}::varchar IS NULL OR EXISTS (SELECT 1 FROM discount_value))
         RETURNING p.id
       ),
       order_created AS (
         INSERT INTO orders (
           order_number, customer_id, customer_name, customer_email, customer_phone,
-          delivery_address, country, currency, subtotal, discount_total, total,
+          delivery_address, country, currency, subtotal, discount_total, total, discount_id, discount_code,
           customer_notes, shipping_amount, shipping_provider, shipping_service,
           shipping_status, shipping_quote_id, delivery_postal_code, delivery_city
         )
@@ -171,17 +202,30 @@ export async function POST(request: NextRequest) {
           'BEU-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12)),
           ${customer?.id ?? null}::uuid, ${name}, ${email}, ${phone},
           ${address}, ${country}, 'EUR',
-          SUM(v.price_eur * v.quantity),
-          0,
-          SUM(v.price_eur * v.quantity) + ${shippingAmount},
+          totals.subtotal,
+          COALESCE((SELECT amount FROM discount_value), 0),
+          totals.subtotal - COALESCE((SELECT amount FROM discount_value), 0) + ${shippingAmount},
+          (SELECT id FROM discount_value), (SELECT code FROM discount_value),
           ${notes}, ${shippingAmount}, ${shippingProvider}, ${shippingService},
           ${shippingStatus}, ${shippingQuoteId}, ${postalCode}, ${city}
-        FROM valid_products v
+        FROM (SELECT 1) seed CROSS JOIN cart_totals totals
         WHERE (SELECT COUNT(*) FROM stock_updated) = (SELECT COUNT(*) FROM requested)
-        GROUP BY ${customer?.id ?? null}::uuid
+          AND (${discountCode || null}::varchar IS NULL OR EXISTS (SELECT 1 FROM discount_value))
         RETURNING id, order_number, total, currency, status, payment_status, created_at,
                   subtotal, shipping_amount, shipping_provider, shipping_service,
-                  shipping_status, delivery_postal_code, delivery_city
+                  shipping_status, delivery_postal_code, delivery_city, discount_total
+      ),
+      discount_usage_updated AS (
+        UPDATE discounts d SET times_used = d.times_used + 1, updated_at = NOW()
+        WHERE d.id = (SELECT id FROM discount_value) AND EXISTS (SELECT 1 FROM order_created)
+        RETURNING d.id
+      ),
+      redemptions_created AS (
+        INSERT INTO discount_redemptions (discount_id, order_id, code_snapshot, currency, subtotal, discount_amount)
+        SELECT d.id, o.id, d.code, o.currency, o.subtotal, o.discount_total
+        FROM order_created o CROSS JOIN discount_value d
+        WHERE o.discount_total > 0 AND EXISTS (SELECT 1 FROM discount_usage_updated)
+        RETURNING id
       ),
       reservations_created AS (
         INSERT INTO stock_reservations (order_id, product_id, quantity, expires_at)
