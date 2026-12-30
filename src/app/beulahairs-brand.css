@@ -139,3 +139,36 @@ input:focus, select:focus, textarea:focus {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Map legacy hard-coded Tailwind palette utilities onto the approved identity.
+   This keeps older routes (cart, checkout, account and editorial pages) aligned
+   while they are progressively migrated to semantic design tokens. */
+[class*="bg-[#faf7f2]"],
+[class*="bg-[#fbfaf5]"],
+[class*="bg-[#fdfbf8]"],
+[class*="bg-[#f4f2ec]"] {
+  background-color: var(--bh-ivory) !important;
+}
+[class*="bg-[#512333]"],
+[class*="bg-[#527b35]"] {
+  background-color: var(--bh-botanical) !important;
+  color: #24301F !important;
+  border-color: rgba(88,102,75,.24) !important;
+}
+[class*="bg-[#351722]"] {
+  background-color: var(--bh-sage) !important;
+  color: var(--bh-olive-deep) !important;
+}
+[class*="text-[#512333]"],
+[class*="text-[#351722]"] { color: var(--bh-olive-deep) !important; }
+[class*="text-[#b99a6a]"],
+[class*="text-[#756963]"],
+[class*="text-[#686d5b]"] { color: var(--bh-olive) !important; }
+[class*="text-[#527b35]"] { color: #547D2D !important; }
+[class*="border-[#ded3ca]"],
+[class*="border-[#eee6df]"] { border-color: var(--bh-border) !important; }
+footer[class*="bg-[#351722]"] *,
+footer[class*="bg-[#351722]"] a { color: var(--bh-olive-deep) !important; }
+[class*="bg-[#512333]"][class*="text-white"],
+[class*="bg-[#527b35]"][class*="text-white"] { color: #24301F !important; }
