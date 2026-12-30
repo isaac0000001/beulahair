@@ -172,3 +172,17 @@ footer[class*="bg-[#351722]"] *,
 footer[class*="bg-[#351722]"] a { color: var(--bh-olive-deep) !important; }
 [class*="bg-[#512333]"][class*="text-white"],
 [class*="bg-[#527b35]"][class*="text-white"] { color: #24301F !important; }
+
+
+/* Extend the approved palette to legacy admin/dashboard utility classes. */
+[class*="bg-[#542536]"] {
+  background-color: var(--bh-botanical) !important;
+  color: #24301F !important;
+}
+[class*="text-[#542536]"] { color: var(--bh-olive-deep) !important; }
+[class*="text-[#C6A15B]"] { color: var(--bh-olive) !important; }
+[class*="border-[#C6A15B]"],
+[class*="border-[#E8D8C3]"] { border-color: var(--bh-border) !important; }
+[class*="bg-[#F3F8E8]"],
+[class*="bg-[#F8FBF2]"] { background-color: var(--bh-sage) !important; }
+[class*="text-[#30451F]"] { color: var(--bh-olive-deep) !important; }
