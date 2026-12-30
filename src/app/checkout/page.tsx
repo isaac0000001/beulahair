@@ -108,40 +108,40 @@ export default function CheckoutPage() {
     } finally { setBusy(false); }
   }
 
-  return <main className="min-h-screen bg-[#faf7f2]">
+  return <main className="min-h-screen bg-[#fbfaf5]">
     <SiteHeader />
     <section className="mx-auto max-w-3xl px-5 py-16">
       {orderNumber ? <div className="bg-white p-10 text-center shadow-sm">
-        <p className="text-[9px] tracking-[.25em] text-[#b99a6a]">BEULAHAIRS · INTERNATIONAL</p>
-        <h1 className="mt-5 font-serif text-3xl text-[#512333]">{t.success}</h1>
+        <p className="text-[9px] tracking-[.25em] text-[#718b70]">BEULAHAIRS · INTERNATIONAL</p>
+        <h1 className="mt-5 font-serif text-3xl text-[#405346]">{t.success}</h1>
         <p className="mt-5 text-lg font-semibold">{orderNumber}</p>
-        <a href={whatsappUrl} className="mt-6 inline-block w-full bg-[#527b35] px-8 py-4 text-xs tracking-widest text-white">CONTINUE TO WHATSAPP · +34 688 25 98 00</a>
-        <Link href="/shop" className="mt-8 inline-block bg-[#512333] px-8 py-4 text-xs tracking-widest text-white">{t.back}</Link>
+        <a href={whatsappUrl} className="mt-6 inline-block w-full bg-[#8CC63E] px-8 py-4 text-xs tracking-widest text-white">CONTINUE TO WHATSAPP · +34 688 25 98 00</a>
+        <Link href="/shop" className="mt-8 inline-block bg-[#405346] px-8 py-4 text-xs tracking-widest text-white">{t.back}</Link>
       </div> : <div className="bg-white p-7 shadow-sm md:p-12">
-        <p className="text-[9px] tracking-[.25em] text-[#b99a6a]">INTERNATIONAL ORDER</p>
-        <h1 className="mb-8 mt-4 font-serif text-4xl text-[#512333]">{t.title}</h1>
-        {!cart.length ? <p className="text-[#756963]">{t.empty} <Link href="/shop" className="underline">{t.back}</Link></p> : <form onSubmit={submit} className="space-y-5">
-          <div><label className="mb-2 block text-xs">{t.name}</label><input required minLength={2} maxLength={160} autoComplete="name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} className="w-full border border-[#ded3ca] bg-[#fdfbf8] p-4" /></div>
-          <div><label className="mb-2 block text-xs">{t.email}</label><input required type="email" maxLength={254} autoComplete="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} className="w-full border border-[#ded3ca] bg-[#fdfbf8] p-4" /></div>
-          <div><label className="mb-2 block text-xs">{t.phone}</label><input required type="tel" maxLength={40} autoComplete="tel" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} className="w-full border border-[#ded3ca] bg-[#fdfbf8] p-4" /></div>
-          <div><label className="mb-2 block text-xs">{t.country}</label><select required value={form.countryCode} onChange={e=>{setForm({...form,countryCode:e.target.value});setQuote(null);setQuoteMessage("");}} className="w-full border border-[#ded3ca] bg-[#fdfbf8] p-4">{countries.map(({code,name})=><option key={code} value={code}>{name}</option>)}</select></div>
+        <p className="text-[9px] tracking-[.25em] text-[#718b70]">INTERNATIONAL ORDER</p>
+        <h1 className="mb-8 mt-4 font-serif text-4xl text-[#405346]">{t.title}</h1>
+        {!cart.length ? <p className="text-[#69766c]">{t.empty} <Link href="/shop" className="underline">{t.back}</Link></p> : <form onSubmit={submit} className="space-y-5">
+          <div><label className="mb-2 block text-xs">{t.name}</label><input required minLength={2} maxLength={160} autoComplete="name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} className="w-full border border-[#dbe3d8] bg-[#fdfbf8] p-4" /></div>
+          <div><label className="mb-2 block text-xs">{t.email}</label><input required type="email" maxLength={254} autoComplete="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} className="w-full border border-[#dbe3d8] bg-[#fdfbf8] p-4" /></div>
+          <div><label className="mb-2 block text-xs">{t.phone}</label><input required type="tel" maxLength={40} autoComplete="tel" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} className="w-full border border-[#dbe3d8] bg-[#fdfbf8] p-4" /></div>
+          <div><label className="mb-2 block text-xs">{t.country}</label><select required value={form.countryCode} onChange={e=>{setForm({...form,countryCode:e.target.value});setQuote(null);setQuoteMessage("");}} className="w-full border border-[#dbe3d8] bg-[#fdfbf8] p-4">{countries.map(({code,name})=><option key={code} value={code}>{name}</option>)}</select></div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div><label className="mb-2 block text-xs">{t.city}</label><input required maxLength={120} autoComplete="address-level2" value={form.city} onChange={e=>{setForm({...form,city:e.target.value});setQuote(null);}} className="w-full border border-[#ded3ca] bg-[#fdfbf8] p-4" /></div>
-            <div><label className="mb-2 block text-xs">{t.postal}</label><input required maxLength={24} autoComplete="postal-code" value={form.postalCode} onChange={e=>{setForm({...form,postalCode:e.target.value});setQuote(null);}} className="w-full border border-[#ded3ca] bg-[#fdfbf8] p-4" /></div>
+            <div><label className="mb-2 block text-xs">{t.city}</label><input required maxLength={120} autoComplete="address-level2" value={form.city} onChange={e=>{setForm({...form,city:e.target.value});setQuote(null);}} className="w-full border border-[#dbe3d8] bg-[#fdfbf8] p-4" /></div>
+            <div><label className="mb-2 block text-xs">{t.postal}</label><input required maxLength={24} autoComplete="postal-code" value={form.postalCode} onChange={e=>{setForm({...form,postalCode:e.target.value});setQuote(null);}} className="w-full border border-[#dbe3d8] bg-[#fdfbf8] p-4" /></div>
           </div>
-          <div><label className="mb-2 block text-xs">{t.address}</label><textarea required minLength={5} maxLength={500} autoComplete="street-address" rows={3} value={form.address} onChange={e=>setForm({...form,address:e.target.value})} className="w-full border border-[#ded3ca] bg-[#fdfbf8] p-4" /></div>
-          <div><label className="mb-2 block text-xs">{t.notes}</label><textarea maxLength={2000} rows={3} value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})} className="w-full border border-[#ded3ca] bg-[#fdfbf8] p-4" /></div>
-          <div className="bg-[#f7f1eb] p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3"><p className="font-serif text-xl text-[#512333]">{es?"Subtotal":"Products subtotal"}: {currency(subtotal)}</p><button type="button" onClick={requestQuote} disabled={quoting||busy||!form.city||!form.postalCode} className="border border-[#527b35] px-4 py-3 text-[10px] tracking-widest text-[#527b35] disabled:opacity-50">{quoting?(es?"CONSULTANDO TRANSPORTE…":"CHECKING CARRIERS…"):t.quote}</button></div>
-            {quote ? <div className="mt-4 border-t border-[#e5d9ce] pt-4 text-sm"><p className="font-semibold text-[#527b35]">{quote.provider} · {quote.service}</p><p className="mt-1 text-lg font-semibold text-[#512333]">{currency(quote.amount)}</p>{quote.deliveryDate&&<p className="mt-1 text-xs text-[#756963]">{es?"Entrega estimada":"Estimated delivery"}: {new Date(quote.deliveryDate).toLocaleDateString(es?"es-ES":"en-IE")}</p>}</div> : <p className="mt-3 text-xs leading-6 text-[#756963]">{quoteMessage||t.quotePending}</p>}
-            <p className="mt-4 border-t border-[#e5d9ce] pt-4 text-sm font-semibold text-[#512333]">{t.payment}</p>
-            <p className="mt-2 text-xs font-semibold text-[#527b35]">WhatsApp: +34 688 25 98 00</p>
+          <div><label className="mb-2 block text-xs">{t.address}</label><textarea required minLength={5} maxLength={500} autoComplete="street-address" rows={3} value={form.address} onChange={e=>setForm({...form,address:e.target.value})} className="w-full border border-[#dbe3d8] bg-[#fdfbf8] p-4" /></div>
+          <div><label className="mb-2 block text-xs">{t.notes}</label><textarea maxLength={2000} rows={3} value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})} className="w-full border border-[#dbe3d8] bg-[#fdfbf8] p-4" /></div>
+          <div className="bg-[#f3f6ef] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3"><p className="font-serif text-xl text-[#405346]">{es?"Subtotal":"Products subtotal"}: {currency(subtotal)}</p><button type="button" onClick={requestQuote} disabled={quoting||busy||!form.city||!form.postalCode} className="border border-[#8CC63E] px-4 py-3 text-[10px] tracking-widest text-[#8CC63E] disabled:opacity-50">{quoting?(es?"CONSULTANDO TRANSPORTE…":"CHECKING CARRIERS…"):t.quote}</button></div>
+            {quote ? <div className="mt-4 border-t border-[#e5d9ce] pt-4 text-sm"><p className="font-semibold text-[#8CC63E]">{quote.provider} · {quote.service}</p><p className="mt-1 text-lg font-semibold text-[#405346]">{currency(quote.amount)}</p>{quote.deliveryDate&&<p className="mt-1 text-xs text-[#69766c]">{es?"Entrega estimada":"Estimated delivery"}: {new Date(quote.deliveryDate).toLocaleDateString(es?"es-ES":"en-IE")}</p>}</div> : <p className="mt-3 text-xs leading-6 text-[#69766c]">{quoteMessage||t.quotePending}</p>}
+            <p className="mt-4 border-t border-[#e5d9ce] pt-4 text-sm font-semibold text-[#405346]">{t.payment}</p>
+            <p className="mt-2 text-xs font-semibold text-[#8CC63E]">WhatsApp: +34 688 25 98 00</p>
           </div>
           {error&&<p role="alert" className="bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-          <button disabled={busy} className="w-full bg-[#512333] py-5 text-[10px] tracking-[.2em] text-white disabled:opacity-60">{busy?(es?"ENVIANDO…":"SUBMITTING…"):t.submit}</button>
+          <button disabled={busy} className="w-full bg-[#405346] py-5 text-[10px] tracking-[.2em] text-white disabled:opacity-60">{busy?(es?"ENVIANDO…":"SUBMITTING…"):t.submit}</button>
         </form>}
       </div>}
     </section>
-    <footer className="bg-[#351722] p-8 text-center text-xs tracking-widest text-white">BEULAHAIRS · INTERNATIONAL © {new Date().getFullYear()}</footer>
+    <footer className="bg-[#edf3e9] p-8 text-center text-xs tracking-widest text-white">BEULAHAIRS · INTERNATIONAL © {new Date().getFullYear()}</footer>
   </main>;
 }
