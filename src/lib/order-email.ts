@@ -1,3 +1,5 @@
+import { siteUrl } from "@/lib/site-url";
+
 type OrderEmailItem = {
   product_name: string;
   quantity: number;
@@ -45,6 +47,7 @@ export async function sendOrderNotification(order: OrderNotification) {
       <td style="padding:10px;border-bottom:1px solid #eee;text-align:right">${money(item.line_total)}</td></tr>`
   ).join("");
   const date = new Date(order.createdAt).toLocaleString("en-GB", { timeZone: "Europe/Madrid" });
+  const adminUrl = `${siteUrl}/admin`;
 
   const html = `<!doctype html><html><body style="margin:0;background:#faf7f2;font-family:Arial,sans-serif;color:#24191b">
     <div style="max-width:680px;margin:30px auto;background:#fff;border:1px solid #eadfce">
@@ -68,7 +71,7 @@ export async function sendOrderNotification(order: OrderNotification) {
         </table>
         <p style="text-align:right;font-size:20px;font-weight:bold;color:#542536">Order total: ${money(order.total)}</p>
         <p style="padding:14px;background:#fff8e8;border:1px solid #f0dfb8"><strong>Payment status:</strong> ${escapeHtml(order.paymentStatus)}. This order email does not confirm that payment has been received.</p>
-        <p style="margin-top:26px"><a href="https://beulahair.com/admin" style="display:inline-block;background:#542536;color:#fff;text-decoration:none;padding:13px 20px;border-radius:5px">Open admin dashboard</a></p>
+        <p style="margin-top:26px"><a href="${adminUrl}" style="display:inline-block;background:#542536;color:#fff;text-decoration:none;padding:13px 20px;border-radius:5px">Open admin dashboard</a></p>
       </div>
     </div>
   </body></html>`;
@@ -82,8 +85,8 @@ export async function sendOrderNotification(order: OrderNotification) {
     ...order.items.map(item => `${item.product_name} x ${item.quantity}: ${money(item.line_total)}`),
     `Total: ${money(order.total)}`,
     `Payment status: ${order.paymentStatus} (not proof of payment)`,
-    "Admin dashboard: https://beulahair.com/admin",
-  ].join("\n");
+    `Admin dashboard: ${adminUrl}`,
+  ].join("\\n");
 
   try {
     const response = await fetch("https://api.resend.com/emails", {
