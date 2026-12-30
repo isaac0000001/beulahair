@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./beulahairs-brand.css";
+import CurtainTransition from "@/components/curtain-transition";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://beulahair.com"),
@@ -23,5 +24,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({children}:{children:React.ReactNode}) {
-  return <html lang="es"><body>{children}</body></html>;
+  return <html lang="es"><body><CurtainTransition />{children}</body></html>;
 }
