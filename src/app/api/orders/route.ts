@@ -62,16 +62,25 @@ export async function POST(request: NextRequest) {
     // 24-hour deadline effective on the next checkout even if a scheduled worker
     // has not run yet. The SQL operation is atomic and safe to retry.
     await sql`
-      WITH expired AS MATERIALIZED (
+      WITH expired_orders AS MATERIALIZED (
+        SELECT o.id
+        FROM orders o
+        WHERE o.status IN ('pending', 'confirmed')
+          AND o.payment_status NOT IN ('paid', 'refunded')
+          AND EXISTS (
+            SELECT 1 FROM stock_reservations r
+            WHERE r.order_id = o.id AND r.status = 'reserved' AND r.expires_at <= NOW()
+          )
+        ORDER BY o.created_at
+        LIMIT 500
+        FOR UPDATE OF o SKIP LOCKED
+      ),
+      expired AS MATERIALIZED (
         SELECT r.id, r.order_id, r.product_id, r.quantity
         FROM stock_reservations r
-        INNER JOIN orders o ON o.id = r.order_id
-        WHERE r.status = 'reserved'
-          AND r.expires_at <= NOW()
-          AND o.payment_status NOT IN ('paid', 'refunded')
-          AND o.status IN ('pending', 'confirmed')
+        INNER JOIN expired_orders eo ON eo.id = r.order_id
+        WHERE r.status = 'reserved' AND r.expires_at <= NOW()
         ORDER BY r.expires_at
-        LIMIT 500
         FOR UPDATE OF r SKIP LOCKED
       ),
       restored AS (
