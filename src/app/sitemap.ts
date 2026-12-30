@@ -14,8 +14,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/faq",
   ];
 
-  const sql = getDb();
-  const products = await sql`SELECT slug, updated_at FROM products WHERE is_active = TRUE ORDER BY updated_at DESC`;
+  let products: Array<{ slug: string; updated_at: Date }> = [];
+  try {
+    const sql = getDb();
+    products = await sql`SELECT slug, updated_at FROM products WHERE is_active = TRUE ORDER BY updated_at DESC`;
+  } catch {
+    // Keep the static sitemap available if the product database is temporarily unavailable.
+  }
   return [...publicPages.map((path) => ({
     url: siteUrl + path,
     lastModified: new Date(),
