@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS order_service_requests (
   request_type varchar(20) NOT NULL
     CHECK (request_type IN ('return', 'exchange', 'replacement')),
   reason varchar(80) NOT NULL,
-  requested_quantity integer NOT NULL DEFAULT 1 CHECK (requested_quantity > 0),
+  requested_quantity integer NULL CHECK (requested_quantity IS NULL OR requested_quantity > 0),
   customer_notes text NOT NULL DEFAULT '',
   status varchar(24) NOT NULL DEFAULT 'submitted'
     CHECK (status IN ('submitted', 'under_review', 'awaiting_customer', 'approved', 'rejected', 'received', 'processing', 'completed', 'cancelled')),
