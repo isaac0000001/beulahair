@@ -35,7 +35,7 @@ const categories = [
 
 export default function Home() {
   const [language,setLanguage] = useSiteLanguage("es");
-  const t = copy[language];
+  const t = language === "es" ? copy.es : copy.en;
   return <main className="min-h-screen overflow-hidden">
     <div className="announcement-bar">{t.note}</div>
     <SiteHeader />
