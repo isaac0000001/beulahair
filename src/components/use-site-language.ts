@@ -4,7 +4,8 @@ import { useContext } from "react";
 import { SiteLanguageContext, type SiteLanguage } from "./site-language-provider";
 
 export const SITE_LANGUAGES = ["en", "es", "fr", "de", "it", "pt", "nl"] as const;
-export type { SiteLanguage };\nexport type SiteLocale = SiteLanguage;
+export type { SiteLanguage };
+export type SiteLocale = SiteLanguage;
 
 export function isSiteLanguage(value: unknown): value is SiteLanguage {
   return typeof value === "string" && SITE_LANGUAGES.includes(value as SiteLanguage);
