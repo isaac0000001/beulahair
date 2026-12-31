@@ -55,7 +55,7 @@ export default function AccountPage() {
       .then((data) => {
         if (active && data.authenticated && data.customer) {
           setCustomer(data.customer as Customer);
-          if (!window.localStorage.getItem("beulahairs_language")) setLanguage(data.customer.preferredLanguage === "es" ? "es" : "en");
+          if (!window.localStorage.getItem("beulahairs_language") && ["en", "es", "fr", "de", "it", "pt", "nl"].includes(data.customer.preferredLanguage)) setLanguage(data.customer.preferredLanguage);
         }
       })
       .catch(() => {
