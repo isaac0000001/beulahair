@@ -4,6 +4,8 @@ import { createContext, useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { isSiteLanguage, localizedPath } from "@/lib/site-language";
 import type { SiteLanguage } from "@/lib/site-language";
+export { isSiteLanguage, localizedPath, SITE_LANGUAGES };
+export type { SiteLanguage };
 
 type LanguageContextValue = { language: SiteLanguage; changeLanguage: (next: SiteLanguage) => void };
 export const SiteLanguageContext = createContext<LanguageContextValue | null>(null);
