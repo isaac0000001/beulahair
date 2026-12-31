@@ -9,8 +9,8 @@ import SiteHeader from "@/components/site-header";
 
 const COUNTRY_CODES = EUROPEAN_COUNTRY_CODES;
 
-function getCountryOptions(language: "en" | "es") {
-  const names = new Intl.DisplayNames([language === "es" ? "es" : "en"], { type: "region" });
+function getCountryOptions(language: SiteLocale) {
+  const names = new Intl.DisplayNames([language], { type: "region" });
   return COUNTRY_CODES.map((code) => ({ code, name: code === "XK" ? "Kosovo" : names.of(code) || code })).sort((a, b) => a.name.localeCompare(b.name, language));
 }
 
