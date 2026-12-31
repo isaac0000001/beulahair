@@ -42,7 +42,7 @@ export default function SiteLanguageProvider({ initialLanguage, children }: { in
     const next = pathLanguage || initialLanguage;
     persistLanguage(next);
     setLanguage(next);
-    document.documentElement.lang = htmlLanguages[next];
+    document.documentElement.lang = htmlLanguages[next];\n    void fetch("/api/auth/preferences", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ preferredLanguage: next }) }).catch(() => { /* Guests keep the local preference. */ });
   }, [initialLanguage]);
 
   const changeLanguage = useCallback((next: SiteLanguage) => {
