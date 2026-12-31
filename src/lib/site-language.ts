@@ -14,3 +14,8 @@ export function localizedPath(language: SiteLanguage, pathname: string): string 
   const suffix = parts.length > 0 ? `/${parts.join("/")}` : "/";
   return language === "es" ? suffix : `/${language}${suffix === "/" ? "" : suffix}`;
 }
+
+/** Admin pages intentionally remain unprefixed; customer journeys keep their locale. */
+export function isAdminPath(pathname: string): boolean {
+  return pathname === "/admin" || pathname.startsWith("/admin/");
+}
