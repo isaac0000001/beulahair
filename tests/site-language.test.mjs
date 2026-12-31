@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SITE_LANGUAGES, isSiteLanguage, localizedPath } from "../src/lib/site-language.ts";
+import { SITE_LANGUAGES, isSiteLanguage, isAdminPath, localizedPath } from "../src/lib/site-language.ts";
 
 test("supports exactly the seven configured storefront languages", () => {
   assert.deepEqual(SITE_LANGUAGES, ["en", "es", "fr", "de", "it", "pt", "nl"]);
@@ -29,4 +29,13 @@ test("switching language replaces an existing locale prefix instead of nesting i
 test("preserves non-locale route segments", () => {
   assert.equal(localizedPath("it", "/products/curly-hair-bundle"), "/it/products/curly-hair-bundle");
   assert.equal(localizedPath("en", "/admin/products"), "/en/admin/products");
+});
+
+test("keeps customer journeys localized while identifying admin routes separately", () => {
+  for (const path of ["/cart", "/checkout", "/orders", "/account", "/appointments"]) {
+    assert.equal(isAdminPath(path), false);
+  }
+  assert.equal(isAdminPath("/admin"), true);
+  assert.equal(isAdminPath("/admin/products"), true);
+  assert.equal(isAdminPath("/administrator"), false);
 });
