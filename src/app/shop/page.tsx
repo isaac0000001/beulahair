@@ -22,7 +22,7 @@ export default async function ShopPage() {
       SELECT id, slug, name_en, name_es, description_en, description_es,
              name_fr, name_de, name_it, name_pt, name_nl,
              description_fr, description_de, description_it, description_pt, description_nl,
-             category, price_eur, stock_quantity, reserved_stock, image_url, is_featured
+             category, price_eur, stock_quantity, image_url, is_featured
       FROM products
       WHERE is_active = TRUE
       ORDER BY is_featured DESC, created_at DESC
@@ -38,7 +38,7 @@ export default async function ShopPage() {
         nameFR: String(p.name_fr || ""), nameDE: String(p.name_de || ""), nameIT: String(p.name_it || ""), namePT: String(p.name_pt || ""), nameNL: String(p.name_nl || ""),
         description: String(description || p.description_en || ""), descriptionEn: String(p.description_en || ""), descriptionEs: String(p.description_es || ""),
         descriptionFR: String(p.description_fr || ""), descriptionDE: String(p.description_de || ""), descriptionIT: String(p.description_it || ""), descriptionPT: String(p.description_pt || ""), descriptionNL: String(p.description_nl || ""),
-        category: String(p.category || ""), priceEUR: Number(p.price_eur), stock: Math.max(0, Number(p.stock_quantity || 0) - Number(p.reserved_stock || 0)),
+        category: String(p.category || ""), priceEUR: Number(p.price_eur), stock: Math.max(0, Number(p.stock_quantity || 0)),
         imageUrl: p.image_url ? String(p.image_url) : null, featured: Boolean(p.is_featured),
       };
     });
