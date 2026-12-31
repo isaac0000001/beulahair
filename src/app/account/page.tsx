@@ -79,7 +79,7 @@ export default function AccountPage() {
             fullName: form.name,
             email: form.email,
             password: form.password,
-            preferredLanguage: language === "es" ? "es" : "en",
+            preferredLanguage: language,
             country: form.country,
           }
         : { email: form.email, password: form.password };
