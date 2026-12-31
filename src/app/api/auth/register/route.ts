@@ -15,7 +15,8 @@ export async function POST(request: NextRequest) {
     const password = typeof body.password === "string" ? body.password : "";
     const phone = typeof body.phone === "string" ? body.phone.trim() : null;
     const country = typeof body.country === "string" ? body.country.trim() : null;
-    const supportedLanguages = ["en", "es", "fr", "de", "it", "pt", "nl"] as const;\n    const preferredLanguage = supportedLanguages.includes(body.preferredLanguage) ? body.preferredLanguage : "en";
+    const supportedLanguages = ["en", "es", "fr", "de", "it", "pt", "nl"] as const;
+    const preferredLanguage = supportedLanguages.includes(body.preferredLanguage) ? body.preferredLanguage : "en";
 
     if (fullName.length < 2 || fullName.length > 160) {
       return NextResponse.json({ error: "Enter your full name." }, { status: 400 });
