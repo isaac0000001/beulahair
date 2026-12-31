@@ -64,7 +64,13 @@ export async function GET(request: NextRequest) {
       ORDER BY
         CASE WHEN ${sort} = 'price-asc' THEN price_eur END ASC,
         CASE WHEN ${sort} = 'price-desc' THEN price_eur END DESC,
-        CASE WHEN ${sort} = 'name' AND ${language} = 'en' THEN name_en END ASC,\n        CASE WHEN ${sort} = 'name' AND ${language} = 'es' THEN name_es END ASC,\n        CASE WHEN ${sort} = 'name' AND ${language} = 'fr' THEN name_fr END ASC,\n        CASE WHEN ${sort} = 'name' AND ${language} = 'de' THEN name_de END ASC,\n        CASE WHEN ${sort} = 'name' AND ${language} = 'it' THEN name_it END ASC,\n        CASE WHEN ${sort} = 'name' AND ${language} = 'pt' THEN name_pt END ASC,\n        CASE WHEN ${sort} = 'name' AND ${language} = 'nl' THEN name_nl END ASC,
+        CASE WHEN ${sort} = 'name' AND ${language} = 'en' THEN name_en END ASC,
+        CASE WHEN ${sort} = 'name' AND ${language} = 'es' THEN name_es END ASC,
+        CASE WHEN ${sort} = 'name' AND ${language} = 'fr' THEN name_fr END ASC,
+        CASE WHEN ${sort} = 'name' AND ${language} = 'de' THEN name_de END ASC,
+        CASE WHEN ${sort} = 'name' AND ${language} = 'it' THEN name_it END ASC,
+        CASE WHEN ${sort} = 'name' AND ${language} = 'pt' THEN name_pt END ASC,
+        CASE WHEN ${sort} = 'name' AND ${language} = 'nl' THEN name_nl END ASC,
         CASE WHEN ${sort} = 'featured' THEN is_featured::int END DESC,
         created_at DESC
       LIMIT ${pageSize + 1} OFFSET ${offset}
@@ -76,8 +82,8 @@ export async function GET(request: NextRequest) {
         id: p.id, slug: p.slug, name: localized(p, "name", language),
         description: localized(p, "description", language),
         nameEn: p.name_en, nameEs: p.name_es, nameFR: p.name_fr, nameDE: p.name_de, nameIT: p.name_it, namePT: p.name_pt, nameNL: p.name_nl,
-        descriptionEn: p.description_en, descriptionEs: p.description_es, descriptionFr: p.description_fr,
-        descriptionDe: p.description_de, descriptionIt: p.description_it, descriptionPt: p.description_pt, descriptionNl: p.description_nl,
+        descriptionEn: p.description_en, descriptionEs: p.description_es, descriptionFR: p.description_fr,
+        descriptionDE: p.description_de, descriptionIT: p.description_it, descriptionPT: p.description_pt, descriptionNL: p.description_nl,
         category: p.category, priceEUR: Number(p.price_eur), stock: Number(p.stock_quantity),
         imageUrl: p.image_url, featured: p.is_featured,
       };
