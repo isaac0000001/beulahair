@@ -2,7 +2,7 @@
 
 import { EUROPEAN_COUNTRY_CODES } from "@/lib/european-countries";
 
-import { useSiteLanguage } from "@/components/use-site-language";
+import { useSiteLanguage, type SiteLocale, isSiteLocale } from "@/components/use-site-language";
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
@@ -18,7 +18,7 @@ type Customer = {
   id: string;
   fullName: string;
   email: string;
-  preferredLanguage: "en" | "es";
+  preferredLanguage: SiteLocale;
   emailVerified?: boolean;
 };
 
@@ -76,7 +76,7 @@ export default function AccountPage() {
       .then((data) => {
         if (active && data.authenticated && data.customer) {
           setCustomer(data.customer as Customer);
-          setLanguage(data.customer.preferredLanguage === "es" ? "es" : "en");
+          if (isSiteLocale(data.customer.preferredLanguage)) setLanguage(data.customer.preferredLanguage);
         }
       })
       .catch(() => {
