@@ -64,7 +64,7 @@ export async function GET(request: NextRequest) {
       ORDER BY
         CASE WHEN ${sort} = 'price-asc' THEN price_eur END ASC,
         CASE WHEN ${sort} = 'price-desc' THEN price_eur END DESC,
-        CASE WHEN ${sort} = 'name' THEN COALESCE(name_${language}, name_en, name_es) END ASC,
+        CASE WHEN ${sort} = 'name' AND ${language} = 'en' THEN name_en END ASC,\n        CASE WHEN ${sort} = 'name' AND ${language} = 'es' THEN name_es END ASC,\n        CASE WHEN ${sort} = 'name' AND ${language} = 'fr' THEN name_fr END ASC,\n        CASE WHEN ${sort} = 'name' AND ${language} = 'de' THEN name_de END ASC,\n        CASE WHEN ${sort} = 'name' AND ${language} = 'it' THEN name_it END ASC,\n        CASE WHEN ${sort} = 'name' AND ${language} = 'pt' THEN name_pt END ASC,\n        CASE WHEN ${sort} = 'name' AND ${language} = 'nl' THEN name_nl END ASC,
         CASE WHEN ${sort} = 'featured' THEN is_featured::int END DESC,
         created_at DESC
       LIMIT ${pageSize + 1} OFFSET ${offset}
