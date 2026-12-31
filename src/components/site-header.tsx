@@ -48,7 +48,7 @@ export default function SiteHeader() {
     window.localStorage.setItem("beulahairs_language", next);
     document.documentElement.lang = next;
     setLanguage(next);
-    window.dispatchEvent(new CustomEvent("beulahairs-language-change", { detail: next }));
+    window.dispatchEvent(new CustomEvent("beulahairs-language-change", { detail: next }));\n    void fetch("/api/auth/preferences", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ preferredLanguage: next }) }).catch(() => { /* Guest language remains saved locally. */ });
   }
   const navLabel: Record<SiteLocale,string> = {en:"Main navigation",es:"Navegación principal",fr:"Navigation principale",de:"Hauptnavigation",it:"Navigazione principale",pt:"Navegação principal",nl:"Hoofdnavigatie"};
   const account: Record<SiteLocale,string> = {en:"Account",es:"Cuenta",fr:"Compte",de:"Konto",it:"Account",pt:"Conta",nl:"Account"};
