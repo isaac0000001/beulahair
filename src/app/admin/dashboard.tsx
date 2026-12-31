@@ -16,7 +16,8 @@ type Product = {
 };
 type Row = Record<string, any>;
 const blank = {
-  nameEn: "", nameEs: "", descriptionEn: "", descriptionEs: "",\n  name_fr: "", description_fr: "", name_de: "", description_de: "", name_it: "", description_it: "", name_pt: "", description_pt: "", name_nl: "", description_nl: "",
+  nameEn: "", nameEs: "", descriptionEn: "", descriptionEs: "",
+  name_fr: "", description_fr: "", name_de: "", description_de: "", name_it: "", description_it: "", name_pt: "", description_pt: "", name_nl: "", description_nl: "",
   seoTitle: "", seoDescription: "", seoFocusKeyword: "", seoKeywords: "", seoImageAlt: "", seoDescriptionEn: "",
   category: "wigs", priceEUR: "", stock: "0", imageUrl: "",
   packageWeightKg: "", packageLengthCm: "", packageWidthCm: "", packageHeightCm: "",
@@ -135,7 +136,10 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
     setEditing(product.id);
     setForm({
       nameEn: product.name_en, nameEs: product.name_es,
-      descriptionEn: product.description_en || "", descriptionEs: product.description_es || "",\n      name_fr: product.name_fr || "", description_fr: product.description_fr || "", name_de: product.name_de || "", description_de: product.description_de || "",\n      name_it: product.name_it || "", description_it: product.description_it || "", name_pt: product.name_pt || "", description_pt: product.description_pt || "",\n      name_nl: product.name_nl || "", description_nl: product.description_nl || "",
+      descriptionEn: product.description_en || "", descriptionEs: product.description_es || "",
+      name_fr: product.name_fr || "", description_fr: product.description_fr || "", name_de: product.name_de || "", description_de: product.description_de || "",
+      name_it: product.name_it || "", description_it: product.description_it || "", name_pt: product.name_pt || "", description_pt: product.description_pt || "",
+      name_nl: product.name_nl || "", description_nl: product.description_nl || "",
       seoTitle: product.seo_title || "", seoDescription: product.seo_description || "",
       seoFocusKeyword: product.seo_focus_keyword || "", seoKeywords: product.seo_keywords || "",
       seoImageAlt: product.seo_image_alt || "", seoDescriptionEn: product.seo_description_en || "",
