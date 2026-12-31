@@ -13,7 +13,7 @@ type PageProps = { params: Promise<{ slug: string }> };
 async function getProduct(slug: string) {
   const sql = getDb();
   const rows = await sql`
-    SELECT id, slug, name_en, name_es, description_en, description_es, category,
+    SELECT id, slug, name_en, name_es, name_fr, name_de, name_it, name_pt, name_nl,\n           description_en, description_es, description_fr, description_de, description_it, description_pt, description_nl, category,
            price_eur, stock_quantity, image_url, seo_title, seo_description,
            seo_focus_keyword, seo_keywords, seo_image_alt, seo_description_en
     FROM products
