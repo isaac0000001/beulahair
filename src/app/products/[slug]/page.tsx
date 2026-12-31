@@ -21,7 +21,7 @@ type Product = {
   name_it: string | null; description_it: string | null; name_pt: string | null; description_pt: string | null;
   name_nl: string | null; description_nl: string | null; category: string; price_eur: string | number;
   stock_quantity: number; image_url: string | null; updated_at: string | Date;
-  seo_title: string | null; seo_description: string | null; seo_image_alt: string | null;
+  seo_title: string | null; seo_description: string | null; seo_image_alt: string | null;\n  seo_title_en: string | null; seo_description_en: string | null; seo_image_alt_en: string | null;\n  seo_title_es: string | null; seo_description_es: string | null; seo_image_alt_es: string | null;\n  seo_title_fr: string | null; seo_description_fr: string | null; seo_image_alt_fr: string | null;\n  seo_title_de: string | null; seo_description_de: string | null; seo_image_alt_de: string | null;\n  seo_title_it: string | null; seo_description_it: string | null; seo_image_alt_it: string | null;\n  seo_title_pt: string | null; seo_description_pt: string | null; seo_image_alt_pt: string | null;\n  seo_title_nl: string | null; seo_description_nl: string | null; seo_image_alt_nl: string | null;
 };
 
 async function getProduct(slug: string): Promise<Product | null> {
@@ -30,7 +30,7 @@ async function getProduct(slug: string): Promise<Product | null> {
     SELECT id, slug, name_en, name_es, description_en, description_es,
            name_fr, description_fr, name_de, description_de, name_it, description_it,
            name_pt, description_pt, name_nl, description_nl, category, price_eur,
-           stock_quantity, image_url, updated_at, seo_title, seo_description, seo_image_alt
+           stock_quantity, image_url, updated_at, seo_title, seo_description, seo_image_alt,\n           seo_title_en, seo_description_en, seo_image_alt_en, seo_title_es, seo_description_es, seo_image_alt_es,\n           seo_title_fr, seo_description_fr, seo_image_alt_fr, seo_title_de, seo_description_de, seo_image_alt_de,\n           seo_title_it, seo_description_it, seo_image_alt_it, seo_title_pt, seo_description_pt, seo_image_alt_pt,\n           seo_title_nl, seo_description_nl, seo_image_alt_nl
     FROM products WHERE slug = ${slug} AND is_active = TRUE LIMIT 1
   `;
   return (rows[0] as Product | undefined) ?? null;
@@ -78,7 +78,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     alternates: { canonical, languages },
     openGraph: {
       type: "website", title, description, url: canonical, siteName: "Beulahairs", locale: openGraphLocale,
-      ...(image ? { images: [{ url: image, alt: localizedName }] } : {}),
+      ...(image ? { images: [{ url: image, alt: product[fields.seoImageAlt]?.trim() || localizedName }] } : {}),
     },
     twitter: { card: image ? "summary_large_image" : "summary", title, description, ...(image ? { images: [image] } : {}) },
   };
