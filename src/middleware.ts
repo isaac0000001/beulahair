@@ -20,7 +20,9 @@ export function middleware(request: NextRequest) {
   if (languages.includes(firstSegment as Language)) {
     const language = firstSegment as Language;
     const rewrittenPath = pathname.slice(language.length + 1) || "/";
-    if (!isPublicPath(rewrittenPath)) {
+    // Locale-prefixed customer flows (cart, checkout, orders and account) must
+    // keep their locale. Only the admin area remains intentionally unprefixed.
+    if (rewrittenPath === "/admin" || rewrittenPath.startsWith("/admin/")) {
       return NextResponse.redirect(new URL(rewrittenPath + request.nextUrl.search, request.url), 308);
     }
 
