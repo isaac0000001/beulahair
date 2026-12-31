@@ -52,7 +52,9 @@ export function middleware(request: NextRequest) {
   }
 
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-beulahairs-locale", "es");
+  const savedLanguage = request.cookies.get("beulahairs_language")?.value;
+  const requestLocale: Language = languages.includes(savedLanguage as Language) ? savedLanguage as Language : "es";
+  requestHeaders.set("x-beulahairs-locale", requestLocale);
   requestHeaders.set("x-beulahairs-path", pathname);
   return NextResponse.next({ request: { headers: requestHeaders } });
 }
