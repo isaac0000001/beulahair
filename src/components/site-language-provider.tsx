@@ -43,7 +43,6 @@ export default function SiteLanguageProvider({ initialLanguage, children }: { in
     persistLanguage(next);
     setLanguage(next);
     document.documentElement.lang = htmlLanguages[next];
-    void fetch("/api/auth/preferences", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ preferredLanguage: next }) }).catch(() => { /* Guests keep the local preference. */ });
   }, [initialLanguage]);
 
   const changeLanguage = useCallback((next: SiteLanguage) => {
@@ -54,7 +53,9 @@ export default function SiteLanguageProvider({ initialLanguage, children }: { in
     const parts = window.location.pathname.split("/").filter(Boolean);
     if (isSiteLanguage(parts[0])) parts.shift();
     const target = next === "es" ? (`/${parts.join("/")}` || "/") : `/${next}${parts.length ? `/${parts.join("/")}` : ""}`;
-    window.location.assign(target + window.location.search + window.location.hash);
+    void fetch("/api/auth/preferences", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ preferredLanguage: next }) })
+      .catch(() => { /* Guests keep the local preference. */ })
+      .finally(() => window.location.assign(target + window.location.search + window.location.hash));
   }, []);
 
   return <SiteLanguageContext.Provider value={{ language, changeLanguage }}>{children}</SiteLanguageContext.Provider>;
