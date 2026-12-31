@@ -6,7 +6,7 @@ import { Eye, EyeOff } from "lucide-react";
 
 type Product = {
   id: string; slug: string; name_en: string; name_es: string;
-  description_en: string; description_es: string; category: string;
+  description_en: string; description_es: string; name_fr: string | null; description_fr: string | null; name_de: string | null; description_de: string | null; name_it: string | null; description_it: string | null; name_pt: string | null; description_pt: string | null; name_nl: string | null; description_nl: string | null; category: string;
   seo_title: string | null; seo_description: string | null; seo_focus_keyword: string | null;
   seo_keywords: string; seo_image_alt: string | null; seo_description_en: string | null;
   price_eur: string | number;
@@ -16,7 +16,7 @@ type Product = {
 };
 type Row = Record<string, any>;
 const blank = {
-  nameEn: "", nameEs: "", descriptionEn: "", descriptionEs: "",
+  nameEn: "", nameEs: "", descriptionEn: "", descriptionEs: "",\n  name_fr: "", description_fr: "", name_de: "", description_de: "", name_it: "", description_it: "", name_pt: "", description_pt: "", name_nl: "", description_nl: "",
   seoTitle: "", seoDescription: "", seoFocusKeyword: "", seoKeywords: "", seoImageAlt: "", seoDescriptionEn: "",
   category: "wigs", priceEUR: "", stock: "0", imageUrl: "",
   packageWeightKg: "", packageLengthCm: "", packageWidthCm: "", packageHeightCm: "",
@@ -135,7 +135,7 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
     setEditing(product.id);
     setForm({
       nameEn: product.name_en, nameEs: product.name_es,
-      descriptionEn: product.description_en || "", descriptionEs: product.description_es || "",
+      descriptionEn: product.description_en || "", descriptionEs: product.description_es || "",\n      name_fr: product.name_fr || "", description_fr: product.description_fr || "", name_de: product.name_de || "", description_de: product.description_de || "",\n      name_it: product.name_it || "", description_it: product.description_it || "", name_pt: product.name_pt || "", description_pt: product.description_pt || "",\n      name_nl: product.name_nl || "", description_nl: product.description_nl || "",
       seoTitle: product.seo_title || "", seoDescription: product.seo_description || "",
       seoFocusKeyword: product.seo_focus_keyword || "", seoKeywords: product.seo_keywords || "",
       seoImageAlt: product.seo_image_alt || "", seoDescriptionEn: product.seo_description_en || "",
@@ -350,6 +350,15 @@ export default function AdminDashboard({ admin }: { admin: { full_name: string; 
                 </label><div className="flex flex-wrap items-center justify-between gap-2"><label className="block text-sm font-semibold">Product name in Spanish</label><button type="button" disabled={translating} onClick={translateProductFields} className="rounded-lg border border-[#C6A15B] px-3 py-2 text-xs font-semibold text-[#542536] disabled:opacity-50">{translating ? "Translating…" : "Translate English to Spanish"}</button></div><input required aria-label="Product name in Spanish" placeholder="Nombre del producto en español" value={form.nameEs} onChange={e => setForm({...form,nameEs:e.target.value})} className="w-full rounded-lg border p-3" />
                 <label className="block text-sm font-semibold">Description in English<textarea aria-label="Description in English" placeholder="Describe the product in English" value={form.descriptionEn} onChange={e => setForm({...form,descriptionEn:e.target.value})} onBlur={() => void translateOnBlur("description")} className="w-full rounded-lg border p-3" rows={3} />
                 </label><div className="flex flex-wrap items-center justify-between gap-2"><label className="block text-sm font-semibold">Description in Spanish</label><button type="button" disabled={translating} onClick={translateProductFields} className="rounded-lg border border-[#C6A15B] px-3 py-2 text-xs font-semibold text-[#542536] disabled:opacity-50">{translating ? "Translating…" : "Fill Spanish translation"}</button></div><textarea aria-label="Description in Spanish" placeholder="Describe el producto en español" value={form.descriptionEs} onChange={e => setForm({...form,descriptionEs:e.target.value})} className="w-full rounded-lg border p-3" rows={3} />
+                <section className="space-y-4 rounded-xl border border-[#D8E9B6] bg-[#F8FBF2] p-4">
+                  <div><h3 className="font-semibold text-[#30451F]">Additional product languages</h3><p className="text-xs leading-5 text-gray-600">Add reviewed translations for French, German, Italian, Portuguese and Dutch. Empty fields safely fall back to English on the storefront.</p></div>
+                  {([
+                    ["French","name_fr","description_fr"],["German","name_de","description_de"],["Italian","name_it","description_it"],["Portuguese","name_pt","description_pt"],["Dutch","name_nl","description_nl"]
+                  ] as const).map(([label,nameKey,descriptionKey])=><div key={nameKey} className="grid gap-2 border-t border-[#dbe8c9] pt-3">
+                    <label className="block text-sm font-semibold">{label} product name<input maxLength={180} value={form[nameKey]} onChange={e=>setForm({...form,[nameKey]:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
+                    <label className="block text-sm font-semibold">{label} product description<textarea maxLength={5000} rows={3} value={form[descriptionKey]} onChange={e=>setForm({...form,[descriptionKey]:e.target.value})} className="mt-1 w-full rounded-lg border p-3" /></label>
+                  </div>)}
+                </section>
                 <section className="space-y-3 rounded-xl border border-[#D8E9B6] bg-[#F8FBF2] p-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div><h3 className="font-semibold text-[#30451F]">AI SEO assistant</h3><p className="text-xs text-gray-600">Generate editable search-friendly copy. Review every suggestion before saving.</p></div>
