@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
     let verificationEmailSent = false;
     try {
       const token = await createEmailVerificationToken(String(customer.id));
-      verificationEmailSent = await sendVerificationEmail(String(customer.email), fullName, token);
+      verificationEmailSent = await sendVerificationEmail(String(customer.email), fullName, token, preferredLanguage);
     } catch {
       verificationEmailSent = false;
     }
