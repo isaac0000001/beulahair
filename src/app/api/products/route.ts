@@ -75,7 +75,7 @@ export async function GET(request: NextRequest) {
       return {
         id: p.id, slug: p.slug, name: localized(p, "name", language),
         description: localized(p, "description", language),
-        nameEn: p.name_en, nameEs: p.name_es, nameFr: p.name_fr, nameDe: p.name_de, nameIt: p.name_it, namePt: p.name_pt, nameNl: p.name_nl,
+        nameEn: p.name_en, nameEs: p.name_es, nameFR: p.name_fr, nameDE: p.name_de, nameIT: p.name_it, namePT: p.name_pt, nameNL: p.name_nl,
         descriptionEn: p.description_en, descriptionEs: p.description_es, descriptionFr: p.description_fr,
         descriptionDe: p.description_de, descriptionIt: p.description_it, descriptionPt: p.description_pt, descriptionNl: p.description_nl,
         category: p.category, priceEUR: Number(p.price_eur), stock: Number(p.stock_quantity),
