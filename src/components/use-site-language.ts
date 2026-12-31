@@ -33,7 +33,7 @@ export function useSiteLanguage(initial: SiteLocale = "es") {
     window.localStorage.setItem("beulahairs_language", next);
     document.documentElement.lang = next;
     setLanguage(next);
-    window.dispatchEvent(new CustomEvent("beulahairs-language-change", { detail: next }));
+    window.dispatchEvent(new CustomEvent("beulahairs-language-change", { detail: next }));\n    void fetch("/api/auth/preferences", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ preferredLanguage: next }) }).catch(() => { /* Guest language remains saved locally. */ });
   }
 
   return [language, changeLanguage] as const;
