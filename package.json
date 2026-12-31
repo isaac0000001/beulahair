@@ -2,9 +2,7 @@
   "name": "beulahairs",
   "version": "1.0.0",
   "private": true,
-  "engines": {
-    "node": "22.x"
-  },
+  "engines": { "node": "22.x" },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -25,6 +23,6 @@
     "typescript": "^5.7.2",
     "tailwindcss": "^3.4.17",
     "postcss": "^8.4.49",
-    "autoprefixer": "^10.4.0"
+    "autoprefixer": "^10.4.20"
   }
 }
