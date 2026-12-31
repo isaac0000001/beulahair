@@ -22,7 +22,7 @@ export async function PATCH(request: NextRequest, context: Context) {
     const stock = Number(body.stock);
     const imageUrl = typeof body.imageUrl === "string" ? body.imageUrl.trim() : "";
     const descriptionEn = typeof body.descriptionEn === "string" ? body.descriptionEn.trim().slice(0, 4500) : "";
-    const descriptionEs = typeof body.descriptionEs === "string" ? body.descriptionEs.trim().slice(0, 4500) : "";
+    const descriptionEs = typeof body.descriptionEs === "string" ? body.descriptionEs.trim().slice(0, 4500) : "";\n    const translations = {\n      name_fr: typeof body.name_fr === "string" ? body.name_fr.trim().slice(0, 180) : "", description_fr: typeof body.description_fr === "string" ? body.description_fr.trim().slice(0, 5000) : "",\n      name_de: typeof body.name_de === "string" ? body.name_de.trim().slice(0, 180) : "", description_de: typeof body.description_de === "string" ? body.description_de.trim().slice(0, 5000) : "",\n      name_it: typeof body.name_it === "string" ? body.name_it.trim().slice(0, 180) : "", description_it: typeof body.description_it === "string" ? body.description_it.trim().slice(0, 5000) : "",\n      name_pt: typeof body.name_pt === "string" ? body.name_pt.trim().slice(0, 180) : "", description_pt: typeof body.description_pt === "string" ? body.description_pt.trim().slice(0, 5000) : "",\n      name_nl: typeof body.name_nl === "string" ? body.name_nl.trim().slice(0, 180) : "", description_nl: typeof body.description_nl === "string" ? body.description_nl.trim().slice(0, 5000) : "",\n    };
     const seoTitle = typeof body.seoTitle === "string" ? body.seoTitle.trim().slice(0, 180) : "";
     const seoDescription = typeof body.seoDescription === "string" ? body.seoDescription.trim().slice(0, 160) : "";
     const seoFocusKeyword = typeof body.seoFocusKeyword === "string" ? body.seoFocusKeyword.trim().slice(0, 160) : "";
@@ -50,7 +50,7 @@ export async function PATCH(request: NextRequest, context: Context) {
     const rows = await sql`
       UPDATE products SET
         name_en = ${nameEn}, name_es = ${nameEs},
-        description_en = ${descriptionEn}, description_es = ${descriptionEs},
+        description_en = ${descriptionEn}, description_es = ${descriptionEs},\n        name_fr = ${translations.name_fr || null}, description_fr = ${translations.description_fr},\n        name_de = ${translations.name_de || null}, description_de = ${translations.description_de},\n        name_it = ${translations.name_it || null}, description_it = ${translations.description_it},\n        name_pt = ${translations.name_pt || null}, description_pt = ${translations.description_pt},\n        name_nl = ${translations.name_nl || null}, description_nl = ${translations.description_nl},
         category = ${category}, price_eur = ${priceEUR}, price_ngn = 0,
         stock_quantity = ${stock}, image_url = ${imageUrl || null},
         package_weight_kg = ${packageWeightKg}, package_length_cm = ${packageLengthCm},
