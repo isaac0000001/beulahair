@@ -4,144 +4,200 @@ import { useSiteLanguage } from "@/components/use-site-language";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
-import { COUNTRY_CODES, getCountryName } from "@/lib/countries";
 
-type CartItem = { productId: string; name: string; spanish: string; price: number; priceEUR?: number; quantity: number };
-type Form = { name: string; email: string; phone: string; city: string; address: string; postalCode: string; countryCode: string; notes: string };
-type Quote = { provider: string; service: string; amount: number; currency: string; deliveryDate?: string; validUntil: string };
-const WHATSAPP_NUMBER = "34688259800";
+type CartItem = {
+  productId: string;
+  name: string;
+  spanish: string;
+  price: number;
+  priceEUR?: number;
+  quantity: number;
+};
 
+type FormValues = {
+  name: string;
+  email: string;
+  phone: string;
+  city: string;
+  address: string;
+  notes: string;
+};
 
 export default function CheckoutPage() {
   const [language] = useSiteLanguage("es");
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [form, setForm] = useState<Form>({ name:"", email:"", phone:"", city:"", address:"", postalCode:"", countryCode:"ES", notes:"" });
+  const [form, setForm] = useState<FormValues>({
+    name: "", email: "", phone: "", city: "", address: "", notes: "",
+  });
   const [busy, setBusy] = useState(false);
-  const [quoting, setQuoting] = useState(false);
   const [error, setError] = useState("");
-  const [quoteMessage, setQuoteMessage] = useState("");
-  const [quote, setQuote] = useState<Quote | null>(null);
   const [orderNumber, setOrderNumber] = useState("");
-  const [whatsappUrl, setWhatsappUrl] = useState("");
+  const [paymentMessage, setPaymentMessage] = useState("");
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem("beulahairs_cart");
       const items = raw ? JSON.parse(raw) : [];
-      setCart(Array.isArray(items) ? items.filter((x) => x && typeof x.productId === "string").map((x) => ({
-        ...x, price: Number(x.priceEUR ?? x.price) || 0, quantity: Math.max(1, Math.min(20, Number(x.quantity) || 1)),
-      })) : []);
-    } catch { setCart([]); }
+      setCart(Array.isArray(items)
+        ? items.filter((item) => item && typeof item.productId === "string").map((item) => ({
+            ...item,
+            price: Number(item.priceEUR ?? item.price) || 0,
+            quantity: Math.max(1, Math.min(20, Number(item.quantity) || 1)),
+          }))
+        : []);
+    } catch {
+      setCart([]);
+    }
   }, []);
 
-  const subtotal = useMemo(() => cart.reduce((sum, item) => sum + item.price * item.quantity, 0), [cart]);
-  const es = language === "es";
-  const currency = (value: number) => new Intl.NumberFormat(es ? "es-ES" : "en-IE", { style:"currency", currency:"EUR" }).format(value);
-  const countries = COUNTRY_CODES.map(code => ({ code, name: getCountryName(code, es ? "es" : "en") }));
-  const countryName = getCountryName(form.countryCode, es ? "es" : "en");
-  const t = es ? {
-    title:"Finalizar pedido", name:"Nombre completo", email:"Correo electrónico", phone:"Teléfono",
-    city:"Ciudad", address:"Dirección de entrega", postal:"Código postal", country:"País de entrega",
-    notes:"Información adicional", submit:"REALIZAR PEDIDO POR WHATSAPP", quote:"CALCULAR ENVÍO",
-    quotePending:"El coste de envío se confirmará por WhatsApp antes del pago.",
-    payment:"No se realizará ningún cargo en línea. Nuestro equipo te enviará las instrucciones de pago por WhatsApp.",
-    success:"¡Hemos recibido tu pedido!", back:"Volver a la tienda", empty:"Tu cesta está vacía.",
-  } : {
-    title:"Complete your order", name:"Full name", email:"Email address", phone:"Phone number",
-    city:"City", address:"Delivery address", postal:"Postcode", country:"Delivery country",
-    notes:"Additional information", submit:"PLACE ORDER VIA WHATSAPP", quote:"GET DELIVERY QUOTE",
-    quotePending:"The delivery cost will be confirmed on WhatsApp before payment.",
-    payment:"No online payment will be taken. Our team will send your payment instructions through WhatsApp.",
-    success:"Your order has been received!", back:"Return to shop", empty:"Your shopping bag is empty.",
-  };
+  const total = useMemo(
+    () => cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
+    [cart]
+  );
+  const locale = language;
+  const copy = {
+    en: { title:"Complete your order", name:"Full name", email:"Email address", phone:"Phone number", city:"City", address:"Delivery address in Spain", notes:"Additional information", submit:"CONTINUE TO PAYMENT", success:"Your order has been received!", message:"Your order has been saved. If payment did not start, no charge has been taken; you can try again.", back:"Return to shop", empty:"Your shopping bag is empty.", payment:"Secure payment with Stripe. Choose an available payment method on the payment page.", paymentTitle:"Stripe secure checkout", paymentNote:"Payment is processed securely by Stripe. Available methods are shown at checkout.", retry:"RETRY PAYMENT", sending:"SUBMITTING…", connecting:"CONNECTING…", total:"Order total", secure:"{copy.secure}", paymentPausedButton:"ONLINE ORDERING PAUSED", paymentPaused:"Online ordering is temporarily unavailable while payment setup is completed. Your cart remains saved; no payment will be taken.", stripeError:"Stripe could not start the payment.", retryError:"Unable to restart payment. Please contact Beulahairs." },
+    es: { title:"Finalizar pedido", name:"Nombre completo", email:"Correo electrónico", phone:"Teléfono", city:"Ciudad", address:"Dirección de entrega en España", notes:"Información adicional", submit:"CONTINUAR AL PAGO", success:"¡Hemos recibido tu pedido!", message:"Tu pedido se ha guardado. Si el pago no se ha iniciado, no se ha realizado ningún cargo; puedes volver a intentarlo.", back:"Volver a la tienda", empty:"Tu cesta está vacía.", payment:"Pago seguro con Stripe. Elige un método de pago disponible en la página de pago.", paymentTitle:"Pago seguro con Stripe", paymentNote:"Stripe procesa el pago de forma segura. Los métodos disponibles aparecen en el pago.", retry:"REINTENTAR PAGO", sending:"ENVIANDO…", connecting:"CONECTANDO…", total:"Total del pedido", secure:"SOLICITUD DE PEDIDO SEGURA · ESPAÑA", paymentPausedButton:"PEDIDOS EN LÍNEA PAUSADOS", paymentPaused:"Los pedidos en línea no están disponibles temporalmente mientras completamos la configuración del pago. Tu cesta se conserva; no se realizará ningún cargo.", stripeError:"Stripe no pudo iniciar el pago.", retryError:"No se pudo reiniciar el pago. Contacta con Beulahairs." },
+    fr: { title:"Finaliser votre commande", name:"Nom complet", email:"Adresse e-mail", phone:"Téléphone", city:"Ville", address:"Adresse de livraison en Espagne", notes:"Informations complémentaires", submit:"CONTINUER VERS LE PAIEMENT", success:"Votre commande a été reçue !", message:"Votre commande a été enregistrée. Si le paiement n'a pas commencé, aucun montant n'a été prélevé ; vous pouvez réessayer.", back:"Retour à la boutique", empty:"Votre panier est vide.", payment:"Paiement sécurisé avec Stripe. Les moyens disponibles seront affichés sur la page de paiement.", paymentTitle:"Paiement sécurisé Stripe", paymentNote:"Le paiement est traité en toute sécurité par Stripe. Les moyens disponibles s'affichent au paiement.", retry:"RÉESSAYER LE PAIEMENT", sending:"ENVOI…", connecting:"CONNEXION…", total:"Total de la commande", secure:"DEMANDE DE COMMANDE SÉCURISÉE · ESPAGNE", paymentPausedButton:"COMMANDES EN LIGNE SUSPENDUES", paymentPaused:"Les commandes en ligne sont temporairement indisponibles pendant la configuration du paiement. Votre panier reste enregistré ; aucun paiement ne sera effectué.", stripeError:"Stripe n'a pas pu démarrer le paiement.", retryError:"Impossible de relancer le paiement. Contactez Beulahairs." },
+    de: { title:"Bestellung abschließen", name:"Vollständiger Name", email:"E-Mail-Adresse", phone:"Telefonnummer", city:"Stadt", address:"Lieferadresse in Spanien", notes:"Zusätzliche Informationen", submit:"WEITER ZUR ZAHLUNG", success:"Ihre Bestellung ist eingegangen!", message:"Ihre Bestellung wurde gespeichert. Wenn die Zahlung nicht gestartet wurde, wurde nichts abgebucht. Sie können es erneut versuchen.", back:"Zurück zum Shop", empty:"Ihr Warenkorb ist leer.", payment:"Sichere Zahlung mit Stripe. Verfügbare Zahlungsmethoden werden auf der Zahlungsseite angezeigt.", paymentTitle:"Sicherer Stripe-Checkout", paymentNote:"Die Zahlung wird sicher über Stripe abgewickelt. Verfügbare Methoden werden beim Bezahlen angezeigt.", retry:"ZAHLUNG ERNEUT VERSUCHEN", sending:"WIRD GESENDET…", connecting:"VERBINDUNG…", total:"Bestellsumme", secure:"SICHERE BESTELLANFRAGE · SPANIEN", paymentPausedButton:"ONLINE-BESTELLUNGEN PAUSIERT", paymentPaused:"Online-Bestellungen sind während der Einrichtung der Zahlung vorübergehend nicht verfügbar. Ihr Warenkorb bleibt gespeichert; es wird nichts abgebucht.", stripeError:"Stripe konnte die Zahlung nicht starten.", retryError:"Zahlung konnte nicht erneut gestartet werden. Bitte kontaktieren Sie Beulahairs." },
+    it: { title:"Completa l'ordine", name:"Nome completo", email:"Indirizzo email", phone:"Telefono", city:"Città", address:"Indirizzo di consegna in Spagna", notes:"Informazioni aggiuntive", submit:"CONTINUA AL PAGAMENTO", success:"Il tuo ordine è stato ricevuto!", message:"Il tuo ordine è stato salvato. Se il pagamento non è iniziato, non è stato effettuato alcun addebito; puoi riprovare.", back:"Torna al negozio", empty:"Il carrello è vuoto.", payment:"Pagamento sicuro con Stripe. I metodi disponibili saranno mostrati nella pagina di pagamento.", paymentTitle:"Checkout sicuro Stripe", paymentNote:"Il pagamento viene elaborato in sicurezza da Stripe. I metodi disponibili sono mostrati al checkout.", retry:"RIPROVA IL PAGAMENTO", sending:"INVIO…", connecting:"CONNESSIONE…", total:"Totale ordine", secure:"RICHIESTA ORDINE SICURA · SPAGNA", paymentPausedButton:"ORDINI ONLINE SOSPESI", paymentPaused:"Gli ordini online non sono temporaneamente disponibili mentre completiamo la configurazione dei pagamenti. Il carrello resta salvato; non verrà effettuato alcun addebito.", stripeError:"Stripe non è riuscito ad avviare il pagamento.", retryError:"Impossibile riavviare il pagamento. Contatta Beulahairs." },
+    pt: { title:"Concluir encomenda", name:"Nome completo", email:"Endereço de e-mail", phone:"Telefone", city:"Cidade", address:"Morada de entrega em Espanha", notes:"Informações adicionais", submit:"CONTINUAR PARA PAGAMENTO", success:"A sua encomenda foi recebida!", message:"A sua encomenda foi guardada. Se o pagamento não foi iniciado, não foi efetuada qualquer cobrança; pode tentar novamente.", back:"Voltar à loja", empty:"O seu carrinho está vazio.", payment:"Pagamento seguro com Stripe. Os métodos disponíveis serão apresentados na página de pagamento.", paymentTitle:"Checkout seguro Stripe", paymentNote:"O pagamento é processado em segurança pela Stripe. Os métodos disponíveis aparecem no checkout.", retry:"TENTAR PAGAMENTO NOVAMENTE", sending:"A ENVIAR…", connecting:"A LIGAR…", total:"Total da encomenda", secure:"PEDIDO SEGURO · ESPANHA", paymentPausedButton:"ENCOMENDAS ONLINE SUSPENSAS", paymentPaused:"As encomendas online estão temporariamente indisponíveis enquanto concluímos a configuração dos pagamentos. O carrinho permanece guardado; não será efetuada qualquer cobrança.", stripeError:"A Stripe não conseguiu iniciar o pagamento.", retryError:"Não foi possível reiniciar o pagamento. Contacte a Beulahairs." },
+    nl: { title:"Bestelling afronden", name:"Volledige naam", email:"E-mailadres", phone:"Telefoonnummer", city:"Stad", address:"Bezorgadres in Spanje", notes:"Aanvullende informatie", submit:"DOORGAAN NAAR BETALING", success:"Je bestelling is ontvangen!", message:"Je bestelling is opgeslagen. Als de betaling niet is gestart, is er niets afgeschreven. Je kunt het opnieuw proberen.", back:"Terug naar de winkel", empty:"Je winkelwagen is leeg.", payment:"Veilig betalen met Stripe. Beschikbare betaalmethoden worden op de betaalpagina getoond.", paymentTitle:"Veilig afrekenen via Stripe", paymentNote:"De betaling wordt veilig verwerkt door Stripe. Beschikbare methoden worden bij het afrekenen getoond.", retry:"BETALING OPNIEUW PROBEREN", sending:"BEZIG MET VERZENDEN…", connecting:"VERBINDING MAKEN…", total:"Besteltotaal", secure:"VEILIGE BESTELAANVRAAG · SPANJE", paymentPausedButton:"ONLINE BESTELLEN GEPAUZEERD", paymentPaused:"Online bestellingen zijn tijdelijk niet beschikbaar terwijl we de betalingen instellen. Je winkelwagen blijft bewaard; er wordt niets afgeschreven.", stripeError:"Stripe kon de betaling niet starten.", retryError:"De betaling kon niet opnieuw worden gestart. Neem contact op met Beulahairs." }
+  }[locale];
+  const t = copy;
+  const currencyLocale = ({ en:"en-IE", es:"es-ES", fr:"fr-FR", de:"de-DE", it:"it-IT", pt:"pt-PT", nl:"nl-NL" } as const)[locale];
 
-  async function requestQuote() {
-    setError(""); setQuoteMessage(""); setQuote(null); setQuoting(true);
-    try {
-      const response = await fetch("/api/shipping/quote", {
-        method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({ countryCode:form.countryCode, postalCode:form.postalCode, city:form.city,
-          items:cart.map((item)=>({productId:item.productId,quantity:item.quantity})) }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Delivery quotation is unavailable.");
-      setQuote(data.quote);
-    } catch (e) {
-      setQuoteMessage(e instanceof Error ? e.message : "Delivery quotation is unavailable.");
-    } finally { setQuoting(false); }
+
+  async function startStripePayment(targetOrderNumber: string) {
+    const response = await fetch("/api/payments/stripe/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orderNumber: targetOrderNumber, email: form.email }),
+    });
+    const data = await response.json();
+    if (!response.ok || typeof data.redirectUrl !== "string") {
+      throw new Error(data.error || copy.stripeError);
+    }
+    localStorage.removeItem("beulahairs_cart");
+    window.location.assign(data.redirectUrl);
   }
 
-  async function submit(event: FormEvent) {
-    event.preventDefault(); setError("");
-    if (!cart.length) { setError(t.empty); return; }
+  async function retryPayment() {
+    if (!orderNumber || !form.email) return;
+    setBusy(true);
+    setPaymentMessage("");
+    try {
+      await startStripePayment(orderNumber);
+    } catch (cause) {
+      setPaymentMessage(cause instanceof Error ? cause.message : "Unable to restart payment. Please contact Beulahairs.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    if (!cart.length) {
+      setError(t.empty);
+      return;
+    }
+
     setBusy(true);
     try {
       const response = await fetch("/api/orders", {
-        method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({ name:form.name, email:form.email, phone:form.phone, city:form.city,
-          address:form.address, postalCode:form.postalCode, countryCode:form.countryCode, notes:form.notes,
-          items:cart.map((item)=>({productId:item.productId,quantity:item.quantity})) }),
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...form,
+          country: "Spain",
+          items: cart.map((item) => ({ productId: item.productId, quantity: item.quantity })),
+        }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Unable to place order.");
-      const order = data.order;
-      const number = String(order.order_number);
-      const savedItems = Array.isArray(data.items) ? data.items : [];
-      const itemLines = savedItems.map((item: { product_name: string; quantity: number; line_total: number | string }) =>
-        `• ${item.product_name} × ${item.quantity} — ${currency(Number(item.line_total))}`).join("\n");
-      const hasQuote = order.shipping_status === "quoted";
-      const message = [
-        es ? "Hola Beulahairs, he realizado un pedido y necesito instrucciones para completar el pago." : "Hello Beulahairs, I have placed an order and need instructions to complete payment.",
-        `Order: ${number}`, `Name: ${form.name}`, `Email: ${form.email}`, `Phone: ${form.phone}`,
-        `Delivery: ${form.address}, ${form.city}, ${form.postalCode}, ${countryName}`,
-        `Items:\n${itemLines}`, `Products subtotal: ${currency(Number(order.subtotal))}`,
-        hasQuote ? `${order.shipping_provider || "Carrier"} delivery (${order.shipping_service || "Standard"}): ${currency(Number(order.shipping_amount))}` : "Delivery charge: carrier quote pending; please confirm shipping cost before payment.",
-        `Order total: ${currency(Number(order.total))}`,
-        form.notes ? `Notes: ${form.notes}` : "",
-        es ? "Por favor, enviadme las instrucciones de pago y confirmad el envío." : "Please send payment instructions and confirm delivery.",
-      ].filter(Boolean).join("\n");
-      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-      localStorage.removeItem("beulahairs_cart"); setCart([]); setOrderNumber(number); setWhatsappUrl(url);
-      window.location.assign(url);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to place order.");
-    } finally { setBusy(false); }
+      if (!response.ok || !data.order?.order_number) {
+        throw new Error(data.error || "Unable to place order.");
+      }
+
+      const newOrderNumber = String(data.order.order_number);
+      setOrderNumber(newOrderNumber);
+      try {
+        await startStripePayment(newOrderNumber);
+      } catch (cause) {
+        setPaymentMessage(cause instanceof Error
+          ? cause.message
+          : "Your order is saved, but online payment could not be started. No payment has been taken.");
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to place order.");
+    } finally {
+      setBusy(false);
+    }
   }
 
-  return <main className="min-h-screen bg-[#fbfaf5]">
-    <SiteHeader />
-    <section className="mx-auto max-w-3xl px-5 py-16">
-      {orderNumber ? <div className="bg-white p-10 text-center shadow-sm">
-        <p className="text-[9px] tracking-[.25em] text-[#718b70]">BEULAHAIRS · INTERNATIONAL</p>
-        <h1 className="mt-5 font-serif text-3xl text-[#405346]">{t.success}</h1>
-        <p className="mt-5 text-lg font-semibold">{orderNumber}</p>
-        <a href={whatsappUrl} className="mt-6 inline-block w-full bg-[#8CC63E] px-8 py-4 text-xs tracking-widest text-white">CONTINUE TO WHATSAPP · +34 688 25 98 00</a>
-        <Link href="/shop" className="mt-8 inline-block bg-[#405346] px-8 py-4 text-xs tracking-widest text-white">{t.back}</Link>
-      </div> : <div className="bg-white p-7 shadow-sm md:p-12">
-        <p className="text-[9px] tracking-[.25em] text-[#718b70]">INTERNATIONAL ORDER</p>
-        <h1 className="mb-8 mt-4 font-serif text-4xl text-[#405346]">{t.title}</h1>
-        {!cart.length ? <p className="text-[#69766c]">{t.empty} <Link href="/shop" className="underline">{t.back}</Link></p> : <form onSubmit={submit} className="space-y-5">
-          <div><label className="mb-2 block text-xs">{t.name}</label><input required minLength={2} maxLength={160} autoComplete="name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} className="w-full border border-[#dbe3d8] bg-[#fdfbf8] p-4" /></div>
-          <div><label className="mb-2 block text-xs">{t.email}</label><input required type="email" maxLength={254} autoComplete="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} className="w-full border border-[#dbe3d8] bg-[#fdfbf8] p-4" /></div>
-          <div><label className="mb-2 block text-xs">{t.phone}</label><input required type="tel" maxLength={40} autoComplete="tel" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} className="w-full border border-[#dbe3d8] bg-[#fdfbf8] p-4" /></div>
-          <div><label className="mb-2 block text-xs">{t.country}</label><select required value={form.countryCode} onChange={e=>{setForm({...form,countryCode:e.target.value});setQuote(null);setQuoteMessage("");}} className="w-full border border-[#dbe3d8] bg-[#fdfbf8] p-4">{countries.map(({code,name})=><option key={code} value={code}>{name}</option>)}</select></div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div><label className="mb-2 block text-xs">{t.city}</label><input required maxLength={120} autoComplete="address-level2" value={form.city} onChange={e=>{setForm({...form,city:e.target.value});setQuote(null);}} className="w-full border border-[#dbe3d8] bg-[#fdfbf8] p-4" /></div>
-            <div><label className="mb-2 block text-xs">{t.postal}</label><input required maxLength={24} autoComplete="postal-code" value={form.postalCode} onChange={e=>{setForm({...form,postalCode:e.target.value});setQuote(null);}} className="w-full border border-[#dbe3d8] bg-[#fdfbf8] p-4" /></div>
+  const inputClass = "w-full border border-[#dce8d6] bg-[#fbfef9] p-4 text-[#34483a] outline-none transition focus:border-[#a9d96b] focus:ring-2 focus:ring-[#d8efb8]";
+
+  return (
+    <main className="min-h-screen bg-[#f5faf1]">
+      <SiteHeader />
+      <section className="mx-auto max-w-3xl px-5 py-16">
+        {orderNumber ? (
+          <div className="bg-white p-8 text-center shadow-sm md:p-10">
+            <p className="text-[9px] tracking-[.25em] text-[#78a95b]">BEULAHAIRS · SPAIN</p>
+            <h1 className="mt-5 font-serif text-3xl text-[#34483a]">{t.success}</h1>
+            <p className="mt-5 text-lg font-semibold text-[#34483a]">{orderNumber}</p>
+            <p className="mt-5 text-sm leading-7 text-[#647267]">{paymentMessage || t.message}</p>
+            {paymentMessage && (
+              <button type="button" onClick={retryPayment} disabled={busy}
+                className="mt-6 w-full bg-[#a9d96b] px-8 py-4 text-xs font-semibold tracking-widest text-[#26372a] disabled:opacity-60">
+                {busy ? t.connecting : t.retry}
+              </button>
+            )}
+            <Link href="/shop" className="mt-8 inline-block bg-[#eaf5e5] px-8 py-4 text-xs tracking-widest text-[#34483a]">{t.back}</Link>
           </div>
-          <div><label className="mb-2 block text-xs">{t.address}</label><textarea required minLength={5} maxLength={500} autoComplete="street-address" rows={3} value={form.address} onChange={e=>setForm({...form,address:e.target.value})} className="w-full border border-[#dbe3d8] bg-[#fdfbf8] p-4" /></div>
-          <div><label className="mb-2 block text-xs">{t.notes}</label><textarea maxLength={2000} rows={3} value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})} className="w-full border border-[#dbe3d8] bg-[#fdfbf8] p-4" /></div>
-          <div className="bg-[#f3f6ef] p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3"><p className="font-serif text-xl text-[#405346]">{es?"Subtotal":"Products subtotal"}: {currency(subtotal)}</p><button type="button" onClick={requestQuote} disabled={quoting||busy||!form.city||!form.postalCode} className="border border-[#8CC63E] px-4 py-3 text-[10px] tracking-widest text-[#8CC63E] disabled:opacity-50">{quoting?(es?"CONSULTANDO TRANSPORTE…":"CHECKING CARRIERS…"):t.quote}</button></div>
-            {quote ? <div className="mt-4 border-t border-[#e5d9ce] pt-4 text-sm"><p className="font-semibold text-[#8CC63E]">{quote.provider} · {quote.service}</p><p className="mt-1 text-lg font-semibold text-[#405346]">{currency(quote.amount)}</p>{quote.deliveryDate&&<p className="mt-1 text-xs text-[#69766c]">{es?"Entrega estimada":"Estimated delivery"}: {new Date(quote.deliveryDate).toLocaleDateString(es?"es-ES":"en-IE")}</p>}</div> : <p className="mt-3 text-xs leading-6 text-[#69766c]">{quoteMessage||t.quotePending}</p>}
-            <p className="mt-4 border-t border-[#e5d9ce] pt-4 text-sm font-semibold text-[#405346]">{t.payment}</p>
-            <p className="mt-2 text-xs font-semibold text-[#8CC63E]">WhatsApp: +34 688 25 98 00</p>
+        ) : (
+          <div className="bg-white p-7 shadow-sm md:p-12">
+            <p className="text-[9px] tracking-[.25em] text-[#78a95b]">{copy.secure}</p>
+            <h1 className="mb-8 mt-4 font-serif text-4xl text-[#34483a]">{t.title}</h1>
+            {!cart.length ? (
+              <p className="text-[#647267]">{t.empty} <Link href="/shop" className="underline">{t.back}</Link></p>
+            ) : (
+              <form onSubmit={submit} className="space-y-5">
+                <div><label className="mb-2 block text-xs text-[#34483a]">{t.name}</label>
+                  <input required minLength={2} maxLength={160} autoComplete="name" value={form.name}
+                    onChange={(event) => setForm({ ...form, name: event.target.value })} className={inputClass} /></div>
+                <div><label className="mb-2 block text-xs text-[#34483a]">{t.email}</label>
+                  <input required type="email" maxLength={254} autoComplete="email" value={form.email}
+                    onChange={(event) => setForm({ ...form, email: event.target.value })} className={inputClass} /></div>
+                <div><label className="mb-2 block text-xs text-[#34483a]">{t.phone}</label>
+                  <input required type="tel" maxLength={40} autoComplete="tel" value={form.phone}
+                    onChange={(event) => setForm({ ...form, phone: event.target.value })} className={inputClass} /></div>
+                <div><label className="mb-2 block text-xs text-[#34483a]">{t.city}</label>
+                  <input required maxLength={120} autoComplete="address-level2" value={form.city}
+                    onChange={(event) => setForm({ ...form, city: event.target.value })} className={inputClass} /></div>
+                <div><label className="mb-2 block text-xs text-[#34483a]">{t.address}</label>
+                  <textarea required minLength={5} maxLength={500} autoComplete="street-address" rows={3} value={form.address}
+                    onChange={(event) => setForm({ ...form, address: event.target.value })} className={inputClass} /></div>
+                <div><label className="mb-2 block text-xs text-[#34483a]">{t.notes}</label>
+                  <textarea maxLength={2000} rows={3} value={form.notes}
+                    onChange={(event) => setForm({ ...form, notes: event.target.value })} className={inputClass} /></div>
+                <div className="bg-[#edf7e9] p-5">
+                  <p className="font-serif text-xl text-[#34483a]">{copy.total}:{" "}
+                    {new Intl.NumberFormat(currencyLocale, { style: "currency", currency: "EUR" }).format(total)}</p>
+                  <div role="status" className="mt-3 border border-[#e4d5b6] bg-[#fffaf0] p-4 text-sm leading-6 text-[#6b5735]">{t.paymentPaused}</div>
+                </div>
+                {error && <p role="alert" className="bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+                <button type="button" disabled className="w-full cursor-not-allowed bg-[#dce8d6] py-5 text-[10px] font-semibold tracking-[.12em] text-[#52624f] opacity-80">
+                  {t.paymentPausedButton}
+                </button>
+              </form>
+            )}
           </div>
-          {error&&<p role="alert" className="bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-          <button disabled={busy} className="w-full bg-[#405346] py-5 text-[10px] tracking-[.2em] text-white disabled:opacity-60">{busy?(es?"ENVIANDO…":"SUBMITTING…"):t.submit}</button>
-        </form>}
-      </div>}
-    </section>
-    <footer className="bg-[#edf3e9] p-8 text-center text-xs tracking-widest text-[#405346]">BEULAHAIRS · INTERNATIONAL © {new Date().getFullYear()}</footer>
-  </main>;
+        )}
+      </section>
+      <footer className="bg-[#eaf5e5] p-8 text-center text-xs tracking-widest text-[#34483a]">
+        BEULAHAIRS · SPAIN © {new Date().getFullYear()}
+      </footer>
+    </main>
+  );
 }

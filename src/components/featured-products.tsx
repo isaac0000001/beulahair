@@ -2,9 +2,11 @@
 
 import { useEffect,useState } from "react";
 
+import type { SiteLanguage } from "@/components/use-site-language";
+
 type Product={id:string;slug:string;nameEn:string;nameEs:string;priceEUR:number;imageUrl:string|null;stock:number;featured:boolean};
 
-export default function FeaturedProducts({language}:{language:"en"|"es"}) {
+export default function FeaturedProducts({language}:{language:SiteLanguage}) {
   const [products,setProducts]=useState<Product[]>([]);
   useEffect(()=>{let active=true;fetch("/api/products?language="+language,{cache:"no-store"}).then(r=>r.json()).then(data=>{if(active&&Array.isArray(data.products))setProducts(data.products.filter((p:Product)=>p.featured&&p.stock>0).slice(0,4));}).catch(()=>{});return()=>{active=false;};},[language]);
   function addToBag(p:Product){

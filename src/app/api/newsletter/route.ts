@@ -8,9 +8,10 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-    const language = body.language === "es" ? "es" : "en";
+    const supportedLanguages = ["en", "es", "fr", "de", "it", "pt", "nl"] as const;
+    const language = supportedLanguages.includes(body.language) ? body.language : "en";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
-      return NextResponse.json({ error: language === "es" ? "Introduce un correo electrónico válido." : "Please enter a valid email address." }, { status: 400 });
+      return NextResponse.json({ error: language === "es" ? "Introduce un correo electrónico válido." : language === "fr" ? "Veuillez saisir une adresse e-mail valide." : language === "de" ? "Bitte geben Sie eine gültige E-Mail-Adresse ein." : language === "it" ? "Inserisci un indirizzo email valido." : language === "pt" ? "Introduza um endereço de e-mail válido." : language === "nl" ? "Vul een geldig e-mailadres in." : "Please enter a valid email address." }, { status: 400 });
     }
     const sql = getDb();
     await sql`CREATE TABLE IF NOT EXISTS newsletter_subscribers (
