@@ -52,9 +52,27 @@ export default function Shop({ initialProducts, initialHasMore }: { initialProdu
   nl:{title:"Beulahairs winkel",intro:"Schoonheid, kwaliteit en elegantie in elk detail.",add:"IN WINKELWAGEN",added:"TOEGEVOEGD",empty:"Onze winkel wordt voorbereid. Kom binnenkort terug.",cart:"Winkelwagen bekijken",account:"Account",loading:"Producten laden…",error:"Producten konden niet worden geladen.",quantity:"Aantal",inStock:"Op voorraad",sold:"Uitverkocht",search:"Producten zoeken",searchPlaceholder:"Zoeken…",category:"Categorie",all:"Alle categorieën",sort:"Sorteren op",featured:"Uitgelicht",newest:"Nieuwste",lowHigh:"Prijs: laag naar hoog",highLow:"Prijs: hoog naar laag",name:"Naam",onlyStock:"Alleen op voorraad",minPrice:"Minimumprijs (€)",maxPrice:"Maximumprijs (€)",decrease:"Aantal verlagen",increase:"Aantal verhogen",more:"MEER PRODUCTEN LADEN",loadingMore:"LADEN…",cartError:"Je winkelwagen kon niet worden bijgewerkt.",view:"Bekijken"}
  } as const)[language];
  const locale = ({en:"en-IE",es:"es-ES",fr:"fr-FR",de:"de-DE",it:"it-IT",pt:"pt-PT",nl:"nl-NL"} as const)[language];
+ const heroProduct = products.find((product) => product.imageUrl && product.stock > 0) || products.find((product) => product.imageUrl);
  return <main className="min-h-screen bg-[#faf7f2] text-[#302522]">
   <SiteHeader />
-  <section className="px-5 py-16 text-center md:py-24"><p className="text-[9px] tracking-[.3em] text-[#b99a6a]">BEULAHAIRS · SPAIN</p><h1 className="mt-5 font-serif text-4xl text-[#512333] md:text-6xl">{t.title}</h1><p className="mt-5 text-sm text-[#756963]">{t.intro}</p><p className="mt-3 text-xs tracking-widest text-[#9b806d]">PRICES IN EUR · €</p></section>
+  <section className="relative isolate overflow-hidden bg-[#f3f7ec]">
+   <div className="mx-auto grid min-h-[480px] max-w-7xl items-center gap-10 px-5 py-12 md:min-h-[570px] md:grid-cols-[.9fr_1.1fr] md:px-12 md:py-16">
+    <div className="relative z-10 max-w-xl py-5 md:py-10">
+     <p className="text-[10px] font-semibold tracking-[.32em] text-[#527b35]">BEULAHAIRS · SPAIN</p>
+     <h1 className="mt-6 max-w-lg font-serif text-5xl leading-[1.06] tracking-[-.035em] text-[#26351f] md:text-7xl">{t.title}</h1>
+     <p className="mt-6 max-w-md text-base leading-7 text-[#596653] md:text-lg">{t.intro}</p>
+     <div className="mt-8 flex flex-wrap items-center gap-4">
+      <a href="#collection" className="inline-flex min-h-12 items-center justify-center bg-[#527b35] px-7 py-4 text-[10px] font-semibold tracking-[.2em] text-white transition hover:bg-[#3f6129]">DISCOVER THE COLLECTION <span className="ml-3" aria-hidden="true">→</span></a>
+      <span className="text-[10px] tracking-[.18em] text-[#66735d]">PRICES IN EUR · €</span>
+     </div>
+    </div>
+    <div className="relative mx-auto h-[330px] w-full max-w-[610px] overflow-hidden rounded-[2rem] bg-[#dce9ce] shadow-[0_28px_70px_rgba(38,53,31,.16)] md:h-[470px]">
+     {heroProduct?.imageUrl ? <img src={heroProduct.imageUrl} alt={heroProduct.name} fetchPriority="high" decoding="async" className="h-full w-full object-cover"/> : <div className="flex h-full items-center justify-center bg-[radial-gradient(ellipse_at_65%_35%,#f9fbf4_0%,#dce9ce_52%,#b8d39c_100%)]"><span className="font-serif text-4xl tracking-[.2em] text-[#527b35]">BEULAHAIRS</span></div>}
+     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#26351f]/25 via-transparent to-white/10"/>
+     <div className="absolute bottom-5 left-5 rounded-full border border-white/60 bg-white/85 px-4 py-2 text-[9px] tracking-[.2em] text-[#314a25] backdrop-blur-sm">BEAUTY IN EVERY DETAIL</div>
+    </div>
+   </div>
+  </section>
   <section className="mx-auto max-w-7xl px-5 pb-8 md:px-12">
    <div className="grid gap-3 rounded-xl border border-[#e8ded3] bg-white p-4 sm:grid-cols-2 lg:grid-cols-6">
     <label className="text-xs text-[#756963]">{t.search}<input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t.searchPlaceholder} className="mt-2 w-full border border-[#d9cec4] bg-[#fffdfa] px-3 py-3 text-sm outline-none focus:border-[#527b35]"/></label>
@@ -66,7 +84,7 @@ export default function Shop({ initialProducts, initialHasMore }: { initialProdu
     <label className="flex items-end gap-2 pb-3 text-xs text-[#756963]"><input type="checkbox" checked={inStock} onChange={e=>setInStock(e.target.checked)} className="h-4 w-4 accent-[#527b35]"/>{t.onlyStock}</label>
    </div>
   </section>
-  <section className="mx-auto max-w-7xl px-5 pb-24 md:px-12">
+  <section id="collection" className="mx-auto max-w-7xl px-5 pb-24 md:px-12">
    {loading&&products.length===0?<p className="py-16 text-center text-[#756963]">{t.loading}</p>:error&&products.length===0?<p role="alert" className="bg-white p-8 text-center text-red-700">{error}</p>:products.length===0?<p className="bg-white p-12 text-center text-[#756963]">{t.empty}</p>:(
     <>
      <div className="mb-4 flex min-h-5 items-center justify-end text-xs text-[#756963]" aria-live="polite">{loading?t.loading:error}</div>
@@ -87,7 +105,7 @@ export default function Shop({ initialProducts, initialHasMore }: { initialProdu
     </>
    )}
   </section>
-  <footer className="bg-[#351722] p-8 text-center text-xs tracking-widest text-white">BEULAHAIRS · SPAIN © {new Date().getFullYear()}</footer>
+  <footer className="border-t border-[#dce8d1] bg-[#f3f7ec] p-8 text-center text-xs tracking-widest text-[#527b35]">BEULAHAIRS · SPAIN © {new Date().getFullYear()}</footer>
   <Link href="/cart" className="fixed bottom-5 right-5 z-[60] flex items-center gap-3 rounded-full bg-[#512333] px-6 py-4 text-xs font-semibold tracking-widest text-white shadow-2xl">{t.cart}<span aria-hidden="true">→</span></Link>
  </main>;
 }
