@@ -90,14 +90,14 @@ export default function Shop({ initialProducts, initialHasMore }: { initialProdu
      <div className="mb-4 flex min-h-5 items-center justify-end text-xs text-[#756963]" aria-live="polite">{loading?t.loading:error}</div>
      <div className="grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
       {products.map((p,index)=>{const quantity=quantities[p.id]||1;return <article key={p.id} className="group shop-product-card">
-       <Link href={"/products/"+encodeURIComponent(p.slug)} className="block overflow-hidden bg-[#eee6df]" aria-label={t.view+" "+p.name}>{p.imageUrl?<img src={p.imageUrl} alt={p.name} loading={index<2?"eager":"lazy"} decoding="async" fetchPriority={index<2?"high":"auto"} className="h-[390px] w-full object-cover transition duration-700 group-hover:scale-[1.035]"/>:<div className="flex h-[390px] items-center justify-center font-serif text-3xl text-[#512333]">BEULAHAIRS</div>}</Link>
+       <Link href={"/products/"+encodeURIComponent(p.slug)} className="block overflow-hidden bg-[#eee6df]" aria-label={t.view+" "+p.name}>{p.imageUrl?<img src={p.imageUrl} alt={p.name} loading={index<2?"eager":"lazy"} decoding="async" fetchPriority={index<2?"high":"auto"} className="h-[390px] w-full object-cover transition duration-700 group-hover:scale-[1.035]"/>:<div className="flex h-[390px] items-center justify-center font-serif text-3xl text-[#314a25]">BEULAHAIRS</div>}</Link>
        <div className="pt-5">
-        <p className="text-[9px] uppercase tracking-[.2em] text-[#b99a6a]">{p.category.replaceAll("-"," ")}</p>
-        <h2 className="mt-2 font-serif text-2xl text-[#512333]"><Link href={"/products/"+encodeURIComponent(p.slug)} className="hover:underline">{p.name}</Link></h2>
+        <p className="text-[9px] uppercase tracking-[.2em] text-[#527b35]">{p.category.replaceAll("-"," ")}</p>
+        <h2 className="mt-2 font-serif text-2xl text-[#314a25]"><Link href={"/products/"+encodeURIComponent(p.slug)} className="hover:underline">{p.name}</Link></h2>
         <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#756963]">{p.description}</p>
-        <div className="mt-4 flex items-center justify-between"><span className="font-serif text-xl text-[#512333]">{new Intl.NumberFormat(locale,{style:"currency",currency:"EUR"}).format(Number(p.priceEUR)||0)}</span><span className="text-[9px] uppercase tracking-widest text-[#8a7770]">{p.stock>0?(t.inStock):(t.sold)}</span></div>
+        <div className="mt-4 flex items-center justify-between"><span className="font-serif text-xl text-[#314a25]">{new Intl.NumberFormat(locale,{style:"currency",currency:"EUR"}).format(Number(p.priceEUR)||0)}</span><span className="text-[9px] uppercase tracking-widest text-[#66735d]">{p.stock>0?(t.inStock):(t.sold)}</span></div>
         <div className="mt-5 flex items-center justify-between gap-4"><span className="text-xs text-[#756963]">{t.quantity}</span><div className="flex items-center border border-[#d9cec4] bg-white"><button type="button" disabled={p.stock<1||quantity<=1} onClick={()=>setQuantity(p,quantity-1)} aria-label={t.decrease} className="px-4 py-2 text-lg disabled:opacity-30">−</button><span className="min-w-9 text-center text-sm tabular-nums">{quantity}</span><button type="button" disabled={p.stock<1||quantity>=Math.min(20,p.stock)} onClick={()=>setQuantity(p,quantity+1)} aria-label={t.increase} className="px-4 py-2 text-lg disabled:opacity-30">+</button></div></div>
-        <button disabled={p.stock<1} onClick={()=>addToCart(p)} className="mt-4 w-full border border-[#512333] py-4 text-[9px] tracking-[.18em] text-[#512333] transition hover:bg-[#512333] hover:text-white disabled:cursor-not-allowed disabled:opacity-40">{added===p.id?t.added:t.add}</button>
+        <button disabled={p.stock<1} onClick={()=>addToCart(p)} className="mt-4 w-full border border-[#314a25] py-4 text-[9px] tracking-[.18em] text-[#314a25] transition hover:bg-[#314a25] hover:text-white disabled:cursor-not-allowed disabled:opacity-40">{added===p.id?t.added:t.add}</button>
        </div>
       </article>})}
      </div>
@@ -106,6 +106,6 @@ export default function Shop({ initialProducts, initialHasMore }: { initialProdu
    )}
   </section>
   <footer className="border-t border-[#dce8d1] bg-[#f3f7ec] p-8 text-center text-xs tracking-widest text-[#527b35]">BEULAHAIRS · SPAIN © {new Date().getFullYear()}</footer>
-  <Link href="/cart" className="fixed bottom-5 right-5 z-[60] flex items-center gap-3 rounded-full bg-[#512333] px-6 py-4 text-xs font-semibold tracking-widest text-white shadow-2xl">{t.cart}<span aria-hidden="true">→</span></Link>
+  <Link href="/cart" className="fixed bottom-5 right-5 z-[60] flex items-center gap-3 rounded-full bg-[#314a25] px-6 py-4 text-xs font-semibold tracking-widest text-white shadow-2xl">{t.cart}<span aria-hidden="true">→</span></Link>
  </main>;
 }
