@@ -19,7 +19,7 @@ export default function CurtainTransition() {
     if (phase !== "closing") return;
     const timer = window.setTimeout(() => {
       if (nextPathRef.current) router.push(nextPathRef.current);
-    }, 760);
+    }, 850);
     return () => window.clearTimeout(timer);
   }, [phase, router]);
 
@@ -54,6 +54,7 @@ export default function CurtainTransition() {
       }
       event.preventDefault();
       nextPathRef.current = url.pathname + url.search + url.hash;
+      phaseRef.current = "closing";
       setPhase("closing");
     }
     document.addEventListener("click", onClick, true);
