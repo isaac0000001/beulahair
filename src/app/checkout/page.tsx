@@ -143,10 +143,17 @@ export default function CheckoutPage() {
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat(currencyLocale, { style: "currency", currency: "EUR" }).format(amount);
   const inputClass = "w-full border border-[#dce8d6] bg-[#fbfef9] p-4 text-[#34483a] outline-none transition focus:border-[#a9d96b] focus:ring-2 focus:ring-[#d8efb8]";
+  const fallbackCopy = ({
+    en: { intro: "Hello Beulahairs, I could not complete the checkout form. Could you help me place the order manually? No order number has been created.", action: "GET HELP ON WHATSAPP", note: "This fallback does not create an order. Our team will need to help register it." },
+    es: { intro: "Hola Beulahairs, no pude completar el formulario de pedido. ¿Podrían ayudarme a realizar el pedido manualmente? Aún no se ha creado ningún número de pedido.", action: "PEDIR AYUDA POR WHATSAPP", note: "Esta alternativa no crea un pedido. Nuestro equipo deberá ayudarte a registrarlo." },
+    fr: { intro: "Bonjour Beulahairs, je n'ai pas pu terminer le formulaire. Pourriez-vous m'aider à passer commande manuellement ? Aucun numéro de commande n'a été créé.", action: "OBTENIR DE L'AIDE SUR WHATSAPP", note: "Cette solution ne crée pas de commande. Votre équipe devra m'aider à l'enregistrer." },
+    de: { intro: "Hallo Beulahairs, ich konnte das Bestellformular nicht abschließen. Können Sie mir helfen, die Bestellung manuell aufzugeben? Es wurde noch keine Bestellnummer erstellt.", action: "HILFE ÜBER WHATSAPP", note: "Diese Alternative erstellt keine Bestellung. Ihr Team muss mir bei der Registrierung helfen." },
+    it: { intro: "Ciao Beulahairs, non sono riuscito a completare il modulo. Potreste aiutarmi a effettuare l'ordine manualmente? Non è stato creato alcun numero d'ordine.", action: "RICHIEDI AIUTO SU WHATSAPP", note: "Questa alternativa non crea un ordine. Il vostro team dovrà aiutarmi a registrarlo." },
+    pt: { intro: "Olá Beulahairs, não consegui concluir o formulário. Podem ajudar-me a fazer o pedido manualmente? Ainda não foi criado qualquer número de encomenda.", action: "PEDIR AJUDA PELO WHATSAPP", note: "Esta alternativa não cria uma encomenda. A vossa equipa terá de me ajudar a registá-la." },
+    nl: { intro: "Hallo Beulahairs, het bestelformulier kon niet worden voltooid. Kunt u mij helpen de bestelling handmatig te plaatsen? Er is nog geen bestelnummer aangemaakt.", action: "HULP VIA WHATSAPP", note: "Deze optie maakt geen bestelling aan. Uw team moet mij helpen de bestelling te registreren." },
+  } as const)[locale];
   const fallbackWhatsAppMessage = [
-    locale === "es"
-      ? "Hola Beulahairs, no pude completar el formulario de pedido. ¿Podrían ayudarme a realizar el pedido manualmente? Aún no se ha creado ningún número de pedido."
-      : "Hello Beulahairs, I could not complete the checkout form. Could you help me place this order manually? No order number has been created.",
+    fallbackCopy.intro,
     `Name: ${form.name}`,
     `Email: ${form.email}`,
     `Phone: ${form.phone}`,
@@ -286,12 +293,10 @@ export default function CheckoutPage() {
                   <p>{error}</p>
                   <a href={fallbackWhatsAppUrl} target="_blank" rel="noopener noreferrer"
                     className="inline-flex bg-[#527b35] px-5 py-3 text-xs font-semibold tracking-wider text-white">
-                    {locale === "es" ? "PEDIR AYUDA POR WHATSAPP" : "GET HELP ON WHATSAPP"} · +34 688 25 98 00
+                    {fallbackCopy.action} · +34 688 25 98 00
                   </a>
                   <p className="text-xs leading-5 text-red-800">
-                    {locale === "es"
-                      ? "Esta alternativa no crea un pedido. Nuestro equipo deberá ayudarte a registrarlo."
-                      : "This fallback does not create an order. Our team will need to help register it."}
+                    {fallbackCopy.note}
                   </p>
                 </div>}
                 <button type="submit" disabled={busy}
