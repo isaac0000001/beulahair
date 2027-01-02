@@ -143,6 +143,19 @@ export default function CheckoutPage() {
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat(currencyLocale, { style: "currency", currency: "EUR" }).format(amount);
   const inputClass = "w-full border border-[#dce8d6] bg-[#fbfef9] p-4 text-[#34483a] outline-none transition focus:border-[#a9d96b] focus:ring-2 focus:ring-[#d8efb8]";
+  const fallbackWhatsAppMessage = [
+    locale === "es"
+      ? "Hola Beulahairs, no pude completar el formulario de pedido. ¿Podrían ayudarme a realizar el pedido manualmente? Aún no se ha creado ningún número de pedido."
+      : "Hello Beulahairs, I could not complete the checkout form. Could you help me place this order manually? No order number has been created.",
+    `Name: ${form.name}`,
+    `Email: ${form.email}`,
+    `Phone: ${form.phone}`,
+    `Delivery address: ${[form.address, form.postalCode, form.city, "Spain"].filter(Boolean).join(", ")}`,
+    `Items:\\n${cart.map((item) => `• ${item.name} × ${item.quantity}`).join("\\n")}`,
+    `Estimated products subtotal: ${formatCurrency(total)}`,
+    form.notes ? `Notes: ${form.notes}` : "",
+  ].filter(Boolean).join("\\n");
+  const fallbackWhatsAppUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(fallbackWhatsAppMessage)}`;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -269,7 +282,18 @@ export default function CheckoutPage() {
                   <p className="mt-2 text-xs leading-6 text-[#647267]">{copy.payment}</p>
                   <p className="mt-3 text-xs font-semibold text-[#527b35]">WhatsApp: +34 688 25 98 00</p>
                 </div>
-                {error && <p role="alert" className="bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+                {error && <div role="alert" className="space-y-3 bg-red-50 p-4 text-sm text-red-700">
+                  <p>{error}</p>
+                  <a href={fallbackWhatsAppUrl} target="_blank" rel="noopener noreferrer"
+                    className="inline-flex bg-[#527b35] px-5 py-3 text-xs font-semibold tracking-wider text-white">
+                    {locale === "es" ? "PEDIR AYUDA POR WHATSAPP" : "GET HELP ON WHATSAPP"} · +34 688 25 98 00
+                  </a>
+                  <p className="text-xs leading-5 text-red-800">
+                    {locale === "es"
+                      ? "Esta alternativa no crea un pedido. Nuestro equipo deberá ayudarte a registrarlo."
+                      : "This fallback does not create an order. Our team will need to help register it."}
+                  </p>
+                </div>}
                 <button type="submit" disabled={busy}
                   className="w-full bg-[#8CC63E] py-5 text-[10px] font-semibold tracking-[.12em] text-[#26372a] disabled:opacity-60">
                   {busy ? copy.sending : copy.submit}
