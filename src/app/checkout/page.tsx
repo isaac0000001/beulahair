@@ -151,10 +151,10 @@ export default function CheckoutPage() {
     `Email: ${form.email}`,
     `Phone: ${form.phone}`,
     `Delivery address: ${[form.address, form.postalCode, form.city, "Spain"].filter(Boolean).join(", ")}`,
-    `Items:\\n${cart.map((item) => `• ${item.name} × ${item.quantity}`).join("\\n")}`,
+    `Items:\n${cart.map((item) => `• ${item.name} × ${item.quantity}`).join("\n")}`,
     `Estimated products subtotal: ${formatCurrency(total)}`,
     form.notes ? `Notes: ${form.notes}` : "",
-  ].filter(Boolean).join("\\n");
+  ].filter(Boolean).join("\n");
   const fallbackWhatsAppUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(fallbackWhatsAppMessage)}`;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
